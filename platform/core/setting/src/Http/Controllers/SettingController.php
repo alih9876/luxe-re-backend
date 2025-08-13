@@ -62,14 +62,64 @@ class SettingController extends BaseController
      * @param BaseHttpResponse $response
      * @return BaseHttpResponse
      */
-    public function postEdit(Request $request, BaseHttpResponse $response)
+    // public function postEdit(Request $request, BaseHttpResponse $response)
+    // {
+    //     $this->saveSettings($request->except(['_token']));
+
+    //     return $response
+    //         ->setPreviousUrl(route('settings.options'))
+    //         ->setMessage(trans('core/base::notices.update_success_message'));
+    // }
+
+
+      public function postEdit(Request $request, BaseHttpResponse $response)
     {
-        $this->saveSettings($request->except(['_token']));
+          // Validate the request
+        $validated = $request->validate([
+            'home_title' => 'nullable|string|max:255',
+            'home_sub_title' => 'nullable|string|max:255',
+            'homepage_media_type' => 'required|in:image,video',
+            // Add validation for image fields if needed
+            'homepage_image_*' => 'nullable|string',
+            'homepage_video_*' => 'nullable|url', // or appropriate validation
+            'faq_question.*' => 'nullable|string|max:1000',
+            'faq_answer.*'   => 'nullable|string|max:5000',
+        ]);
+   
+         // Build FAQ array from incoming arrays
+        $questions = $request->input('faq_question', []);
+        $answers = $request->input('faq_answer', []);
+        $faqs = [];
+
+         // iterate by index, keep rows that have at least question or answer
+        $max = max(count($questions), count($answers));
+        for ($i = 0; $i < $max; $i++) {
+            $q = isset($questions[$i]) ? trim($questions[$i]) : '';
+            $a = isset($answers[$i]) ? trim($answers[$i]) : '';
+
+            // ignore completely empty rows
+            if ($q === '' && $a === '') {
+                continue;
+            }
+
+            $faqs[] = [
+                'question' => $q,
+                'answer'   => $a,
+            ];
+        }
+
+        // Prepare data to save: take all request settings except token and faq arrays
+        $all = $request->except(['_token', 'faq_question', 'faq_answer']);
+         // Save faqs as a JSON string under key 'faqs'
+        $all['faqs'] = json_encode($faqs, JSON_UNESCAPED_UNICODE);
+          
+        $this->saveSettings($all);
 
         return $response
             ->setPreviousUrl(route('settings.options'))
             ->setMessage(trans('core/base::notices.update_success_message'));
     }
+
 
     /**
      * @param array $data

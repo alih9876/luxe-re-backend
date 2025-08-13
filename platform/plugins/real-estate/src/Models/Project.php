@@ -136,6 +136,13 @@ class Project extends BaseModel
 
 
 
+       public function dubai_location(): BelongsTo
+    {
+        return $this->belongsTo(DubaiLocations::class, 'dubai_location_id')->withDefault();
+    }
+
+    
+
 
     /**
      * @param string $value

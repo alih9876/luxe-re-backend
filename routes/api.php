@@ -10,7 +10,7 @@ Route::group([
 ], function () {
 
 
-    Route::get('home', 'HomeController@home');
+    Route::get('home', 'HomeController@home')->name('home');
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
     Route::get('disclaimer', 'HomeController@disclaimer');

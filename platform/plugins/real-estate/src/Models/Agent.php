@@ -71,4 +71,10 @@ public function properties(){
         return $this->hasMany('Botble\RealEstate\Models\Property','agent_id','id');
     } 
     
+
+
+    public function projects(){
+        return $this->hasMany('Botble\RealEstate\Models\Project','agent_id','id');
+    } 
+
 }

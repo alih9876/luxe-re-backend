@@ -45,6 +45,7 @@
                             @endforeach
                         </div>
                     @endforeach
+          
                 </div>
             </div>
             <div class="theme-option-sticky">
