@@ -1489,6 +1489,7 @@ class HomeController extends Controller
            $instagram =setting('theme-flex-home-instagram') ?? null;
            $linkedin =setting('theme-flex-home-linkedin') ?? null;
            $youtube =setting('theme-flex-home-youtube') ?? null;
+            $middleVideo =setting('middle_video') ?? null;
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
@@ -1504,7 +1505,7 @@ class HomeController extends Controller
             'media_image_or_video_2' => $media_image_or_video_2,
             'media_image_or_video_3' => $media_image_or_video_3,
             'media_image_or_video_4' => $media_image_or_video_4,
-            'media_image_or_video_5' => $media_image_or_video_5,
+            'middle_video_part' => $middleVideo,
             'top_review_users' => $topUsers,
             'average_rating' => round($averageRating, 2),
             'total_reviews' => $totalReviews,

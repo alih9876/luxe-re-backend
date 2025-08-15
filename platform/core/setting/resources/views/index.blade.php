@@ -92,7 +92,7 @@
 
                            <!-- Image upload fields (visible when media type is image) -->
                         <div id="image-fields" style="{{ setting('homepage_media_type', 'image') !== 'image' ? 'display:none;' : '' }}">
-                            @for($i = 1; $i <= 6; $i++)
+                            @for($i = 1; $i <= 4; $i++)
                                 <div class="form-group">
                                     <label class="text-title-field" for="homepage_image_{{ $i }}">{{ trans('Homepage Image ' . $i) }}</label>
                                     <div class="media-image-setting">
@@ -105,7 +105,7 @@
 
                              <!-- Video upload fields (visible when media type is video) -->
                         <div id="video-fields" style="{{ setting('homepage_media_type', 'image') !== 'video' ? 'display:none;' : '' }}">
-                            @for($i = 1; $i <= 6; $i++)
+                            @for($i = 1; $i <= 4; $i++)
                                 <div class="form-group">
                                     <label class="text-title-field" for="homepage_video_{{ $i }}">{{ trans('Homepage Video ' . $i) }}</label>
                                     <input type="text" class="next-input" name="homepage_video_{{ $i }}" 
@@ -123,6 +123,24 @@
                                 </div>
                             @endfor
 
+
+
+
+                            <div class="form-group">
+                                    <label class="text-title-field" for="middle_video">{{ trans('Middle Video') }}</label>
+                                    <input type="text" class="next-input" name="middle_video" 
+                                           id="middle_video" 
+                                           value="{{ setting('middle_video') }}"
+                                           placeholder="Enter video URL or path">
+                                    @if(setting('middle_video'))
+                                    <div class="video-preview mt-2">
+                                        <video width="320" height="240" controls>
+                                            <source src="{{ setting('middle_video') }}" type="video/mp4">
+                                            Your browser does not support the video tag.
+                                        </video>
+                                    </div>
+                                    @endif
+                            </div>
 
 
                             <div class="form-group">
