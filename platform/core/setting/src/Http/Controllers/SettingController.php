@@ -6,8 +6,10 @@ use Assets;
 use Botble\Base\Supports\Core;
 use Botble\Setting\Http\Requests\EmailTemplateRequest;
 use Botble\Setting\Http\Requests\LicenseSettingRequest;
+use Illuminate\Support\Str;
 use Botble\Setting\Http\Requests\MediaSettingRequest;
 use Botble\Setting\Http\Requests\SendTestEmailRequest;
+use Illuminate\Support\Facades\Storage;
 use Botble\Setting\Repositories\Interfaces\SettingInterface;
 use Botble\Setting\Supports\SettingStore;
 use Carbon\Carbon;
@@ -84,6 +86,9 @@ class SettingController extends BaseController
             'homepage_video_*' => 'nullable|url', // or appropriate validation
             'faq_question.*' => 'nullable|string|max:1000',
             'faq_answer.*'   => 'nullable|string|max:5000',
+            'middle_video_type' => 'required|in:youtube,file',
+            'middle_video_youtube' => 'nullable|url',
+            'middle_video_file' => 'nullable|file|mimes:mp4|max:30480', // 30MB
         ]);
    
          // Build FAQ array from incoming arrays
@@ -113,6 +118,29 @@ class SettingController extends BaseController
          // Save faqs as a JSON string under key 'faqs'
         $all['faqs'] = json_encode($faqs, JSON_UNESCAPED_UNICODE);
           
+        $type = $request->input('middle_video_type');
+        if ($type === 'file' && $request->hasFile('middle_video_file')) {
+            // store in storage/app/public/videos (make sure storage:link exists)
+            $file = $request->file('middle_video_file');
+            $filename = time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('video', $filename,'public'); // returns stored path
+            // public URL
+            // $publicUrl = Storage::url($path); // example: /storage/videos/xxx.mp4
+            $all['middle_video_file'] = $path;
+            $all['middle_video_youtube'] = null;
+        } elseif ($type === 'youtube') {
+            $url = $request->input('middle_video_youtube');
+            $all['middle_video_youtube'] = $url;
+            $all['middle_video_file'] = null;
+            // optional: basic check/extract id (you can be stricter)
+            // setting_save('middle_video', $url);
+            // setting_save('middle_video_type', 'youtube');
+        } else {
+            // no file provided (and type=file) — optionally clear settings or keep existing
+        }
+
+
+    
         $this->saveSettings($all);
 
         return $response

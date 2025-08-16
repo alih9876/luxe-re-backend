@@ -1214,6 +1214,9 @@ class HomeController extends Controller
                         $valuePropertyCategories[] = $value3->name;
                     }
                 }
+                else{
+                    $valuePropertyCategories[] = $value->category->name;
+                }
               
                 $salePropertiesData[] = [
                     'id' => $value->id,
@@ -1326,6 +1329,9 @@ class HomeController extends Controller
                         $value4PropertyCategories[] = $value6->name;
                     }
                 }
+                else{
+                    $value4PropertyCategories[] = $value6->category->name;
+                }
               
                 $rentPropertiesData[] = [
                     'id' => $value4->id,
@@ -1345,7 +1351,18 @@ class HomeController extends Controller
             }
         }
 
-        $getFeaturedCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(3)->get();
+        // $getFeaturedCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(3)->get();
+        $getFeaturedCommunities = DubaiLocations::select('re_dubai_locations.*')
+        ->where('is_featured', 1)
+        ->whereIn('id', function($q) {
+            $q->selectRaw('MAX(id)')
+              ->from('re_dubai_locations')
+              ->where('is_featured', 1)
+              ->groupBy('community');
+        })
+        ->orderBy('id', 'DESC')
+        ->limit(3)
+        ->get();
         if(!$getFeaturedCommunities->isEmpty()){
             foreach ($getFeaturedCommunities as $key => $getFeaturedCommunity) {
                 if($getFeaturedCommunity->banner_image){
@@ -1372,7 +1389,7 @@ class HomeController extends Controller
                $featuredCommunitiesData[] = [
                     'id' => $getFeaturedCommunity->id,
                     'slug' => $slugDatCommunity,
-                    'name' => $getFeaturedCommunity->name,
+                    'name' => $getFeaturedCommunity->community,
                     'image' => $getFeaturedCommunityImage,
                ];
             }
@@ -1490,6 +1507,15 @@ class HomeController extends Controller
            $linkedin =setting('theme-flex-home-linkedin') ?? null;
            $youtube =setting('theme-flex-home-youtube') ?? null;
             $middleVideo =setting('middle_video') ?? null;
+            $middleVideoType =setting('middle_video_type') ?? null;
+            if($middleVideoType == 'file'){
+                $middleVideoType = 'video';
+                $middleVideo = get_object_image(setting('middle_video_file')) ?? null;
+            }
+            else{
+                $middleVideoType = 'youtube';
+                $middleVideo = setting('middle_video_youtube') ?? null;
+            }
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
@@ -1505,6 +1531,7 @@ class HomeController extends Controller
             'media_image_or_video_2' => $media_image_or_video_2,
             'media_image_or_video_3' => $media_image_or_video_3,
             'media_image_or_video_4' => $media_image_or_video_4,
+            'middle_video_type' => $middleVideoType,
             'middle_video_part' => $middleVideo,
             'top_review_users' => $topUsers,
             'average_rating' => round($averageRating, 2),

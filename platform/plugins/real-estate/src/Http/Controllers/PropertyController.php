@@ -300,6 +300,7 @@ class PropertyController extends BaseController
      */
     public function store(PropertyRequest $request, BaseHttpResponse $response)
     {
+        
         if (is_plugin_active('vendor')) {
             $request->merge(['author_type' => Vendor::class]);
         }
