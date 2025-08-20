@@ -1522,6 +1522,10 @@ class HomeController extends Controller
             // 'logo_image' => $logo,
             'id' => $HomePage->id,
             'page_name' => $HomePage->name,
+            'page_title' => "Discover a New Way to Find Your Dream Property.",
+            'page_description' => "Your dream home is our mission, one property at a time, with your satisfaction at heart",
+            'meta_title' => $metaTitle,
+            'meta_description' => $metaDesc,
             'logo' => $logo2,
             'phone' => $phone,
             'title' => $homeTitle,
@@ -1810,13 +1814,315 @@ class HomeController extends Controller
                 $metaDesc =  null;
             }
         
+
+
+            $homepage_media_type = setting('homepage_media_type');
+            if($homepage_media_type){
+                $mediaType = $homepage_media_type;
+            }
+            else{
+                $mediaType = 'image';
+            }
+
+            if($mediaType == 'image'){
+                if(setting('homepage_image_1')){
+                    $media_image_or_video_1 = get_image_url(setting('homepage_image_1'));
+                }
+                else{
+                    $media_image_or_video_1 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_2')){
+                    $media_image_or_video_2 = get_image_url(setting('homepage_image_2'));
+                }
+                else{
+                    $media_image_or_video_2 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_3')){
+                    $media_image_or_video_3 = get_image_url(setting('homepage_image_3'));
+                }
+                else{
+                    $media_image_or_video_3 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_4')){
+                    $media_image_or_video_4 = get_image_url(setting('homepage_image_4'));
+                }
+                else{
+                    $media_image_or_video_4 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_5')){
+                    $media_image_or_video_5 = get_image_url(setting('homepage_image_5'));
+                }
+                else{
+                    $media_image_or_video_5 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_6')){
+                    $media_image_or_video_6 = get_image_url(setting('homepage_image_6'));
+                }
+                else{
+                    $media_image_or_video_6 = $pageBannerImage;
+                }
+            }
+            else{
+                if(setting('homepage_video_1')){
+                    $media_image_or_video_1 = get_image_url(setting('homepage_video_1'));
+                }
+                else{
+                    $media_image_or_video_1 = null;
+                }
+
+                if(setting('homepage_video_2')){
+                    $media_image_or_video_2 = get_image_url(setting('homepage_video_2'));
+                }
+                else{
+                    $media_image_or_video_2 = null;
+                }
+
+                if(setting('homepage_video_3')){
+                    $media_image_or_video_3 = get_image_url(setting('homepage_video_3'));
+                }
+                else{
+                    $media_image_or_video_3 = null;
+                }
+
+                if(setting('homepage_video_4')){
+                    $media_image_or_video_4 = get_image_url(setting('homepage_video_4'));
+                }
+                else{
+                    $media_image_or_video_4 = null;
+                }
+
+                if(setting('homepage_video_5')){
+                    $media_image_or_video_5 = get_image_url(setting('homepage_video_5'));
+                }
+                else{
+                    $media_image_or_video_5 = null;
+                }
+
+                if(setting('homepage_video_6')){
+                    $media_image_or_video_6 = get_image_url(setting('homepage_video_6'));
+                }
+                else{
+                    $media_image_or_video_6 = null;
+                }
+            }
+
+
+
+            $middleVideo =setting('middle_video') ?? null;
+            $middleVideoType =setting('middle_video_type') ?? null;
+            if($middleVideoType == 'file'){
+                $middleVideoType = 'video';
+                $middleVideo = get_object_image(setting('middle_video_file')) ?? null;
+            }
+            else{
+                $middleVideoType = 'youtube';
+                $middleVideo = setting('middle_video_youtube') ?? null;
+            }
+
+            $featuredDevelopersData = array();
+            $getFeaturedDevelopers = Investor::select('re_investors.*')
+            // ->where('is_featured', 1)
+            ->where('status', 'published')
+            ->orderBy('id', 'DESC')
+            ->limit(5)
+            ->get();
+            if(!$getFeaturedDevelopers->isEmpty()){
+                foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                    if($getFeaturedDeveloper->developer_logo){
+                            $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                            $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                            $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                            // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                            // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                            // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                    }
+                    else{
+                        $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                    if($checkSlug){
+                        $slugDatDeveloper= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $featuredDevelopersData[] = [
+                        'id' => $getFeaturedDeveloper->id,
+                        'slug' => $slugDatDeveloper,
+                        'logo' => $logo,
+                   ];
+                }
+            }
+
+
+
+            if(setting('total_customers')){
+                 $total_customers =  setting('total_customers');
+            }
+            else{
+                $total_customers = 0;
+            }
+
+            if(setting('total_revenue')){
+                 $total_revenue =  setting('total_revenue');
+            }
+            else{
+                $total_revenue = 0;
+            }
+
+
+            if(setting('total_years_of_work')){
+                 $total_years_of_work =  setting('total_years_of_work');
+            }
+            else{
+                $total_years_of_work = 0;
+            }
+
+
+            if(setting('top_performing_agents')){
+                 $top_performing_agents =  setting('top_performing_agents');
+            }
+            else{
+                $top_performing_agents = 0;
+            }
+
+        
+            if(setting('total_languages')){
+                $total_languages =  setting('total_languages');
+            }
+            else{
+                $total_languages = 0;
+            }
+
+
+          
+            $featuredCommunitiesData = array();
+            $getFeaturedCommunities = DubaiLocations::select('re_dubai_locations.*')
+            ->where('is_featured', 1)
+            ->whereIn('id', function($q) {
+                $q->selectRaw('MAX(id)')
+                  ->from('re_dubai_locations')
+                  ->where('is_featured', 1)
+                  ->groupBy('community');
+            })
+            ->orderBy('id', 'DESC')
+            ->limit(3)
+            ->get();
+            if(!$getFeaturedCommunities->isEmpty()){
+                foreach ($getFeaturedCommunities as $key => $getFeaturedCommunity) {
+                    if($getFeaturedCommunity->banner_image){
+                         $getFeaturedCommunityImageNew = get_image_url($getFeaturedCommunity->banner_image_updated);
+                            if($getFeaturedCommunityImageNew != null){
+                                $getFeaturedCommunityImage = $getFeaturedCommunityImageNew;
+                            }
+                            else{
+                                 $getFeaturedCommunityImage = get_image_url($getFeaturedCommunity->banner_image);
+                            }
+                    }
+                    else{
+                        $getFeaturedCommunityImage = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getFeaturedCommunity->id)->where('prefix','communities')->first();
+                    if($checkSlug){
+                        $slugDatCommunity= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $featuredCommunitiesData[] = [
+                        'id' => $getFeaturedCommunity->id,
+                        'slug' => $slugDatCommunity,
+                        'name' => $getFeaturedCommunity->community,
+                        'image' => $getFeaturedCommunityImage,
+                   ];
+                }
+            }
+
+
+
+            $getTopAgents = Agent::where('status', 'published')
+                            ->where('is_featured',1)
+                            ->whereNotNull('profile_image')
+                            ->orderBy('id','DESC')
+                            ->limit(2)
+                            ->get();
+            $topAgents = array();
+            
+            if(!$getTopAgents->isEmpty()){
+                foreach ($getTopAgents as $key => $topAgent) {
+                    if($topAgent->featured_video1){
+                        $featuredVideo = $topAgent->featured_video1;
+                    }
+                    else if($topAgent->featured_video2){
+                        $featuredVideo = $topAgent->featured_video1;
+                    }
+                    else{
+                        $featuredVideo = null;
+                    }
+                    $topAgents[] = [
+                        'id' => $topAgent->id,
+                        'name' => $topAgent->name,
+                        'designation' => $topAgent->title ?? null,
+                        'image' => get_object_image($topAgent->profile_image),
+                        'facebook' => $topAgent->facebook ?? null,
+                        'twitter' => $topAgent->twitter ?? null,
+                        'instagram' => $topAgent->instagram ?? null,
+                        'linkedin' => $topAgent->linkedin ?? null,
+                        'featured_video' => $featuredVideo,
+                    ];
+                }
+            }
+
+
             $result_array = [
                 'id' => $AboutPage->id,
                 'page_name' => $AboutPage->name,
+                'page_title' => "Beyond Transactions, Building Relationships",
+                'page_description' => "Luxe Balsam Properties stands as a premier real estate powerhouse in Dubai, handling all aspects of the industry while providing clients with superior service.",
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
-                'banner_image'=> $pageBannerImage,
-                'page_content' => $AboutPage->content,
+                'media_type' => $mediaType,
+                'media_image_or_video_1' => $media_image_or_video_1,
+                'media_image_or_video_2' => $media_image_or_video_2,
+                'media_image_or_video_3' => $media_image_or_video_3,
+                'media_image_or_video_4' => $media_image_or_video_4,
+                'middle_video_type' => $middleVideoType,
+                'middle_video_part' => $middleVideo,
+                'total_agents' => (int)$top_performing_agents,
+                'total_offices' => 3,
+                'total_closed_deals' => 1,
+                'total_satisfied_clients' => 500,
+                'total_years_of_work' => (int)$total_years_of_work,
+                'total_industry_rewards' => 2,
+                'image_1' =>get_image_url('projects-1/pr1.png'),
+                'image_2' =>get_image_url('projects-1/pr2.png'),
+                'top_agents' => $topAgents,
+                'featured_communities' => $featuredCommunitiesData,
+                'video_image_section' => [
+                    'video_1' => get_image_url('video/1755330587_SdW8R6.mp4'),
+                    'image_1' => get_image_url('images/c3.png'),
+                    'video_2' => get_image_url('video/1755330587_SdW8R6.mp4'),
+                    'image_2' => get_image_url('images/c2.png'),
+                    'video_3' => get_image_url('video/1755330587_SdW8R6.mp4'),
+                    'image_3' => get_image_url('images/c1.png'),
+                ],
+                'top_review' => [
+                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
+                    'rating' => 5.0,
+                    'name' => 'Yusuf Karem',
+                    'designation' => 'Apartments in Dubai'
+                ],
+                'popular_developers' => $featuredDevelopersData,
             ];
         }
         return $response
@@ -2836,25 +3142,25 @@ class HomeController extends Controller
        public function getProjects(Request $request, BaseHttpResponse $response)
     {
 
+        $result_array = array();
         $sale_projects = array();
         $saleProjects = array();
         $rentProjects = array();
         $offPlanProjects = array();
         $saleProjectsResult = array();
         $rentProjectsResult = array();
-        $offplanProjectsResult = array();
+        $topProjectsResults = array();
         $projectRepository = app(ProjectInterface::class);
+      
         $currentPage = $request->input('page', 1); // default to 1 if not passed
     
-         $filters = [
+        $filters = [
             'status' => 'selling',
-            'isArea' => 1,
         ];
 
         $params = [
             'paginate' => [
-                'per_page'      => 12,
-                // 'current_paged' => 1,
+                'per_page'      => 9,
                 'current_paged' => $currentPage,
             ],
             'order_by' => ['re_projects.updated_at' => 'DESC'],
@@ -2862,105 +3168,108 @@ class HomeController extends Controller
 
    
 
-     
+        $totalProjects = Project::where('status','selling')->count();
         $forOffPlanProjects = $projectRepository->getProjects($filters, $params);
-        // $forOffPlanProjects=$forOffPlanProjects['props'];
-        // $forOffPlanProperties = $propertyRepository->getProperties($filters, $params);
-        // $forOffPlanProperties=$forOffPlanProperties['props'];
-     
+   
+      
         if(!$forOffPlanProjects->isEmpty()){
-            foreach ( $forOffPlanProjects as $key => $value) {
-                   /////////////////////////////////////////////////////////////
-                   $checkSlug3 = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Projects')->first();
-                   if($checkSlug3){
-                       $checkSlug3->key = Str::slug($value->name);
-                       $checkSlug3->updated_at = Carbon::now();
-                       $checkSlug3->update();
-                       $slugDat3 = $checkSlug3->key;
-                   }{
-                       $newSlug3 = new Slug;
-                       $newSlug3->key = Str::slug($value->name);
-                       $newSlug3->reference_id = $value->id;
-                       $newSlug3->reference_type = 'Botble\RealEstate\Models\Projects';
-                       $newSlug3->prefix = 'projects';
-                       $newSlug3->created_at = Carbon::now();
-                       $newSlug3->save();
-                       $slugDat3 = $newSlug3->key;
-                   }
-                   //////////////////////////////////////////////////////////////////
-
-                if($value->agent){
-                    $valueAgent = $value->agent;
-                    $agentPhone = $valueAgent->phone;
-                    $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = $agentPhone;
+            foreach ($forOffPlanProjects as $key => $top) {
+                $agentData = array();
+                $categoriesData = array();
+                $checkSlug = Slug::where('reference_id',$top->id)->where('reference_type','Botble\RealEstate\Models\Project')->first();
+                if($checkSlug){
+                    $slugDat = $checkSlug->key;
                 }
-                else{
-                    $agentPhone = null;
-                    $agentEmail = null;
-                    $agentWhatsApp = null;
-                }
-                $slugData = Slug::where('reference_id',$value->id)->where('prefix','projects')->first();
-                if($slugData){
-                    $projSlug3 = $slugData->key;
-                }
-                else{
-                    $projSlug3 = null; 
+                else
+                {
+                    $newSlug = new Slug;
+                    $newSlug->key = Str::slug($top->name);
+                    $newSlug->reference_id = $top->id;
+                    $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
+                    $newSlug->prefix = 'projects';
+                    $newSlug->created_at = Carbon::now();
+                    $newSlug->save();
+                    $slugDat = $newSlug->key;
                 }
 
-                if($value->dubaiLocation){
-                    $getDubaiLocation = $value->dubaiLocation;
-                    $dubaiLocation3=$getDubaiLocation->city;
-                    $dubai_location_id = $getDubaiLocation->id;
+                if($top->dubai_location){
+                    $getDubaiLocation = $top->dubai_location;
+                    $dubaiLocation=$getDubaiLocation->city;
                 }
                 else{
-                    $dubaiLocation3= $value->location;
-                    $dubai_location_id = $value->dubai_location_id;
+                    $dubaiLocation= $top->location;
                 }
 
-                if($value->images){
-                    // $projectDefaultImage3 = asset('storage/' . $value->default_image);
-                 
-                    $projectDefaultImageNew = get_image_url($value->banner_image_updated);
-                    if($projectDefaultImageNew != null){
-                        $projectDefaultImage3 = $projectDefaultImageNew;
+                if($top->investor){
+                    $getDeveloper = $top->investor;
+                    $developerName=$getDeveloper->name;
+                }
+                else{
+                    $developerName= null;
+                }
+
+                if($top->agent){
+                    $valueAgent = $top->agent;
+               
+                    if($valueAgent->phone && $valueAgent->profile_image){
+                        $agentPhone = $valueAgent->phone;
+                        $agentImage = get_object_image($valueAgent->profile_image);
+                        $agentWhatsApp = $agentPhone;
+                        $agentData = [
+                            'image' => $agentImage,
+                            'phone' => $agentPhone,
+                            'whatsApp' => $agentWhatsApp,
+                        ];
                     }
                     else{
-                        $projectDefaultImage3 = get_image_url($value->image);
-                    }
+                        $agentData = [];
+                    }    
                 }
                 else{
-                     $projectDefaultImage3 = null;
-                     $projectDefaultImageNew = null;
+                    $agentData = [];
                 }
 
-            
+                $projectCategoryIDs = array();
+                $categoriesData = array();
+                $getProjectCategories = ProjectCategories::where('project_id',$top->id)->get();
+                if(!$getProjectCategories->isEmpty()){
+                    foreach ($getProjectCategories as $key => $value2) {
+                        $projectCategoryIDs[] = $value2->category_id;
+                    }
+                }
+                 
+                $projectCategoryIDs = array_unique($projectCategoryIDs);
+                $getCategories = Category::whereIn('id',$projectCategoryIDs)->where('status','published')->get();
+                if(!$getCategories->isEmpty()){
+                    foreach ($getCategories as $key => $value3) {
+                        $categoriesData[] = $value3->name;
+                    }
+                }
 
-                $offPlanProjects[] = [
-                    'id' => $value->id,
-                    // 'purpose' => $value->purpose,
-                    'completion_status' => $value->completion_status,
-                    'name' => $value->name,
-                    'slug' => $projSlug3,
-                    'image' => $projectDefaultImage3,
-                    // 'image_new' => $projectDefaultImageNew,
-                    'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
-                    'price' => $value->price_from ? $value->price_from : 0,
-                    'type' => $value->category ? $value->category->name : '',
-                    'location' => $dubaiLocation3,
-                    'location_id'=>$dubai_location_id,
-                    'number_bedroom' => $value->number_bedroom,
-                    'number_bathroom' => $value->number_bathroom,
-                    // 'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
-                    'square' => $value->area_from ? $value->area_from .' sq.ft' : 0  .' sq.ft',
-                    'agent_phone' => $agentPhone,
-                    'agent_email' => $agentEmail,
-                    'agent_whatsapp' => $agentWhatsApp,
-                ];   
+                $multiProjectImages = array();
+                $projImages = $top->images;
+                if(!empty($projImages)){
+                    // Map relative paths to asset URLs
+                    $multiProjectImages = array_map(function ($relativePath) {
+                        return asset('storage/' . $relativePath);
+                    }, $projImages);
+                }
+                $topProjects[] = [
+                    'id' => $top->id,
+                    'name' => $top->name,
+                    'slug' => $slugDat,
+                    'price_from' => $top->price_from,
+                    'location' => $dubaiLocation,
+                    'devevloper' => $developerName,
+                    'handover' => $top->date_finish,
+                    'agent_data' => $agentData,
+                    'categories' => $categoriesData,
+                    'images' => $multiProjectImages,
+                ];  
             }
 
-            $offPlanProjectsResult = [
-                'data' => $offPlanProjects,
+            $topProjectsResults = [
+                'data' => $topProjects,
                 'pagination' => [
                     'total' => $forOffPlanProjects->total(),
                     'per_page' => $forOffPlanProjects->perPage(),
@@ -2980,17 +3289,17 @@ class HomeController extends Controller
        
         }
         else{
-            $offPlanProjectsResult = [];
+            $topProjectsResults = [];
         }
 
 
         $result_array = array();
         $sale_properties = [
-            'forSale' => $saleProjectsResult,
-            'forRent' => $rentProjectsResult,
-            'forOffPlan' => $offPlanProjectsResult,
+            'projects_found' => $totalProjects,
+            'projects' => $topProjectsResults
         ];
 
+       
         $ProjectPage = Page::where('name','Projects')->first();
         if($ProjectPage){
              $pageBanner = $ProjectPage->image;
@@ -3010,16 +3319,110 @@ class HomeController extends Controller
 
     
 
+        $featuredCommunitiesData = array();
+        $getFeaturedCommunities = DubaiLocations::select('re_dubai_locations.*')
+        ->where('is_featured', 1)
+        ->whereIn('id', function($q) {
+            $q->selectRaw('MAX(id)')
+              ->from('re_dubai_locations')
+              ->where('is_featured', 1)
+              ->groupBy('community');
+        })
+        ->orderBy('id', 'DESC')
+        ->limit(3)
+        ->get();
+         if(!$getFeaturedCommunities->isEmpty()){
+            foreach ($getFeaturedCommunities as $key => $getFeaturedCommunity) {
+                if($getFeaturedCommunity->banner_image){
+                     $getFeaturedCommunityImageNew = get_image_url($getFeaturedCommunity->banner_image_updated);
+                        if($getFeaturedCommunityImageNew != null){
+                            $getFeaturedCommunityImage = $getFeaturedCommunityImageNew;
+                        }
+                        else{
+                             $getFeaturedCommunityImage = get_image_url($getFeaturedCommunity->banner_image);
+                        }
+                }
+                else{
+                    $getFeaturedCommunityImage = get_image_url('community_image2.jpeg');  
+                }
+            
+                $checkSlug = Slug::where('reference_id',$getFeaturedCommunity->id)->where('prefix','communities')->first();
+                if($checkSlug){
+                    $slugDatCommunity= $checkSlug->key;
+                }
+                else{
+                    continue;
+                }
+
+               $featuredCommunitiesData[] = [
+                    'id' => $getFeaturedCommunity->id,
+                    'slug' => $slugDatCommunity,
+                    'name' => $getFeaturedCommunity->community,
+                    'image' => $getFeaturedCommunityImage,
+               ];
+            }
+        }
+
+
+
+        $featuredDevelopersData = array();
+        $getFeaturedDevelopers = Investor::select('re_investors.*')
+        // ->where('is_featured', 1)
+        ->where('status', 'published')
+        ->orderBy('id', 'DESC')
+        ->limit(5)
+        ->get();
+        if(!$getFeaturedDevelopers->isEmpty()){
+            foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                if($getFeaturedDeveloper->developer_logo){
+                        $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                        $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                        $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                        // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                        // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                        // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                }
+                else{
+                    $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                }
+            
+                $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                if($checkSlug){
+                    $slugDatDeveloper= $checkSlug->key;
+                }
+                else{
+                    continue;
+                }
+
+               $featuredDevelopersData[] = [
+                    'id' => $getFeaturedDeveloper->id,
+                    'slug' => $slugDatDeveloper,
+                    'logo' => $logo,
+               ];
+            }
+        }
+
+
         $result_array = [
             'id' => $ProjectPage->id,
             'page_name' => $ProjectPage->name,
+            'page_title' => "Discover offplan investment opportunities",
+            'page_description' => "Discover a new era of modern living with our upcoming properties, thoughtfully designed to redefine comfort, convenience, and contemporary lifestyle.",
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
-            'banner_image'=> $pageBannerImage,
-            'sale_properties' => $sale_properties,
+            'projects_section' => $sale_properties,
+            'popular_searches' => $featuredCommunitiesData,
+            'top_review' => [
+                'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
+                'rating' => 5.0,
+                'name' => 'Yusuf Karem',
+                'designation' => 'Apartments in Dubai'
+            ],
+            'popular_developers' => $featuredDevelopersData,
         ];
    
-
+        
         return $response
         ->setData($result_array)
         // ->setError()

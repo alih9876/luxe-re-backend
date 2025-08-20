@@ -46,6 +46,7 @@ class Agent extends BaseModel
         'linkedin',
         'instagram',
         'about_me',
+        'is_featured',
         'sort_order',
         'group',
         'featured_video1',

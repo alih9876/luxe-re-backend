@@ -11,6 +11,9 @@ Route::group([
 
 
     Route::get('home', 'HomeController@home')->name('home');
+    Route::get('projects', 'HomeController@getProjects');
+       Route::get('about-us', 'HomeController@about_us');
+    
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
     Route::get('disclaimer', 'HomeController@disclaimer');
@@ -18,11 +21,11 @@ Route::group([
     Route::get('blog_page', 'HomeController@blog');
     Route::get('developers', 'HomeController@developers');
     Route::get('communities', 'HomeController@communities');
-    Route::get('about-us', 'HomeController@about_us');
+ 
     Route::get('service', 'HomeController@service');
     Route::get('settings', 'HomeController@settings');
     Route::get('properties', 'HomeController@getProperties');
-    Route::get('projects', 'HomeController@getProjects');
+
     Route::get('getTestmonials', 'HomeController@getTestmonials');
     Route::get('getTestmonialsData', 'HomeController@getTestmonialsData');
     Route::get('developers_list', 'HomeController@getDevelopers');
