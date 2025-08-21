@@ -12,7 +12,8 @@ Route::group([
 
     Route::get('home', 'HomeController@home')->name('home');
     Route::get('projects', 'HomeController@getProjects');
-       Route::get('about-us', 'HomeController@about_us');
+    Route::get('about-us', 'HomeController@about_us');
+    Route::get('our-team', 'HomeController@ourTeam');
     
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');

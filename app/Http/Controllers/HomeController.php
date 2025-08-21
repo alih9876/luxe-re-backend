@@ -2134,6 +2134,345 @@ class HomeController extends Controller
     }
 
 
+
+
+      public function ourTeam(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $TeamPage = Page::where('name','OUR TEAM')->first();
+        if($TeamPage){
+            $seoMeta = MetaBox::where('reference_id', $TeamPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  'OUR TEAM';
+                $metaDesc =  'OUR TEAM';
+            }
+        }
+        else{
+            $metaTitle =  'OUR TEAM';
+            $metaDesc =  'OUR TEAM';
+        }
+
+
+            $homepage_media_type = setting('homepage_media_type');
+            if($homepage_media_type){
+                $mediaType = $homepage_media_type;
+            }
+            else{
+                $mediaType = 'image';
+            }
+
+            if($mediaType == 'image'){
+                if(setting('homepage_image_1')){
+                    $media_image_or_video_1 = get_image_url(setting('homepage_image_1'));
+                }
+                else{
+                    $media_image_or_video_1 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_2')){
+                    $media_image_or_video_2 = get_image_url(setting('homepage_image_2'));
+                }
+                else{
+                    $media_image_or_video_2 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_3')){
+                    $media_image_or_video_3 = get_image_url(setting('homepage_image_3'));
+                }
+                else{
+                    $media_image_or_video_3 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_4')){
+                    $media_image_or_video_4 = get_image_url(setting('homepage_image_4'));
+                }
+                else{
+                    $media_image_or_video_4 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_5')){
+                    $media_image_or_video_5 = get_image_url(setting('homepage_image_5'));
+                }
+                else{
+                    $media_image_or_video_5 = $pageBannerImage;
+                }
+
+                if(setting('homepage_image_6')){
+                    $media_image_or_video_6 = get_image_url(setting('homepage_image_6'));
+                }
+                else{
+                    $media_image_or_video_6 = $pageBannerImage;
+                }
+            }
+            else{
+                if(setting('homepage_video_1')){
+                    $media_image_or_video_1 = get_image_url(setting('homepage_video_1'));
+                }
+                else{
+                    $media_image_or_video_1 = null;
+                }
+
+                if(setting('homepage_video_2')){
+                    $media_image_or_video_2 = get_image_url(setting('homepage_video_2'));
+                }
+                else{
+                    $media_image_or_video_2 = null;
+                }
+
+                if(setting('homepage_video_3')){
+                    $media_image_or_video_3 = get_image_url(setting('homepage_video_3'));
+                }
+                else{
+                    $media_image_or_video_3 = null;
+                }
+
+                if(setting('homepage_video_4')){
+                    $media_image_or_video_4 = get_image_url(setting('homepage_video_4'));
+                }
+                else{
+                    $media_image_or_video_4 = null;
+                }
+
+                if(setting('homepage_video_5')){
+                    $media_image_or_video_5 = get_image_url(setting('homepage_video_5'));
+                }
+                else{
+                    $media_image_or_video_5 = null;
+                }
+
+                if(setting('homepage_video_6')){
+                    $media_image_or_video_6 = get_image_url(setting('homepage_video_6'));
+                }
+                else{
+                    $media_image_or_video_6 = null;
+                }
+            }
+
+
+
+            $middleVideo =setting('middle_video') ?? null;
+            $middleVideoType =setting('middle_video_type') ?? null;
+            if($middleVideoType == 'file'){
+                $middleVideoType = 'video';
+                $middleVideo = get_object_image(setting('middle_video_file')) ?? null;
+            }
+            else{
+                $middleVideoType = 'youtube';
+                $middleVideo = setting('middle_video_youtube') ?? null;
+            }
+
+            $featuredDevelopersData = array();
+            $getFeaturedDevelopers = Investor::select('re_investors.*')
+            // ->where('is_featured', 1)
+            ->where('status', 'published')
+            ->orderBy('id', 'DESC')
+            ->limit(5)
+            ->get();
+            if(!$getFeaturedDevelopers->isEmpty()){
+                foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                    if($getFeaturedDeveloper->developer_logo){
+                            $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                            $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                            $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                            // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                            // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                            // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                    }
+                    else{
+                        $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                    if($checkSlug){
+                        $slugDatDeveloper= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $featuredDevelopersData[] = [
+                        'id' => $getFeaturedDeveloper->id,
+                        'slug' => $slugDatDeveloper,
+                        'logo' => $logo,
+                   ];
+                }
+            }
+
+
+
+            if(setting('total_customers')){
+                 $total_customers =  setting('total_customers');
+            }
+            else{
+                $total_customers = 0;
+            }
+
+            if(setting('total_revenue')){
+                 $total_revenue =  setting('total_revenue');
+            }
+            else{
+                $total_revenue = 0;
+            }
+
+
+            if(setting('total_years_of_work')){
+                 $total_years_of_work =  setting('total_years_of_work');
+            }
+            else{
+                $total_years_of_work = 0;
+            }
+
+
+            if(setting('top_performing_agents')){
+                 $top_performing_agents =  setting('top_performing_agents');
+            }
+            else{
+                $top_performing_agents = 0;
+            }
+
+        
+            if(setting('total_languages')){
+                $total_languages =  setting('total_languages');
+            }
+            else{
+                $total_languages = 0;
+            }
+
+
+          
+            $featuredCommunitiesData = array();
+            $getFeaturedCommunities = DubaiLocations::select('re_dubai_locations.*')
+            ->where('is_featured', 1)
+            ->whereIn('id', function($q) {
+                $q->selectRaw('MAX(id)')
+                  ->from('re_dubai_locations')
+                  ->where('is_featured', 1)
+                  ->groupBy('community');
+            })
+            ->orderBy('id', 'DESC')
+            ->limit(3)
+            ->get();
+            if(!$getFeaturedCommunities->isEmpty()){
+                foreach ($getFeaturedCommunities as $key => $getFeaturedCommunity) {
+                    if($getFeaturedCommunity->banner_image){
+                         $getFeaturedCommunityImageNew = get_image_url($getFeaturedCommunity->banner_image_updated);
+                            if($getFeaturedCommunityImageNew != null){
+                                $getFeaturedCommunityImage = $getFeaturedCommunityImageNew;
+                            }
+                            else{
+                                 $getFeaturedCommunityImage = get_image_url($getFeaturedCommunity->banner_image);
+                            }
+                    }
+                    else{
+                        $getFeaturedCommunityImage = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getFeaturedCommunity->id)->where('prefix','communities')->first();
+                    if($checkSlug){
+                        $slugDatCommunity= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $featuredCommunitiesData[] = [
+                        'id' => $getFeaturedCommunity->id,
+                        'slug' => $slugDatCommunity,
+                        'name' => $getFeaturedCommunity->community,
+                        'image' => $getFeaturedCommunityImage,
+                   ];
+                }
+            }
+
+
+
+            $getTopAgents = Agent::where('status', 'published')
+                            ->where('is_featured',1)
+                            ->whereNotNull('profile_image')
+                            ->orderBy('id','DESC')
+                            ->limit(3)
+                            ->get();
+            $topAgents = array();
+            
+            if(!$getTopAgents->isEmpty()){
+                foreach ($getTopAgents as $key => $topAgent) {
+                    $topAgents[] = [
+                        'id' => $topAgent->id,
+                        'name' => $topAgent->name,
+                        'designation' => $topAgent->title ?? null,
+                        'image' => get_object_image($topAgent->profile_image),
+                        'linkedin' => $topAgent->linkedin ?? null,
+                        'instagram' => $topAgent->instagram ?? null,
+                        'whatsApp' => $topAgent->phone ?? null,
+                        'email' => $topAgent->email ?? null,
+                     
+                      
+                    ];
+                }
+            }
+
+
+
+            $getOtherAgents = Agent::where('status', 'published')
+                            ->whereNotNull('profile_image')
+                            ->orderBy('id','ASC')
+                            ->limit(4)
+                            ->get();
+            $otherAgents = array();
+            
+            if(!$getOtherAgents->isEmpty()){
+                foreach ($getOtherAgents as $key => $otherAgent) {
+                    $otherAgents[] = [
+                        'id' => $otherAgent->id,
+                        'name' => $otherAgent->name,
+                        'designation' => $otherAgent->title ?? null,
+                        'image' => get_object_image($otherAgent->profile_image),
+                        'whatsApp' => $otherAgent->phone ?? null,
+                        'email' => $otherAgent->email ?? null,
+                    ];
+                }
+            }
+
+            $result_array = [
+                'id' => $TeamPage->id,
+                'page_name' => $TeamPage->name,
+                'page_title' => "The experts behind our success.",
+                'page_description' => "Dedicated professionals focused on transforming your property goals into success.",
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+                'top_agents' => $topAgents,
+                'video_1' => get_image_url('video/our_team_video_1.mp4'),
+                'title' => 'Join the LBP community today!',
+                'sub_title' => 'Discover how we can help you find, sell or rent properties with ease.',
+                'other_agents' => $otherAgents,
+                'top_review' => [
+                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
+                    'rating' => 5.0,
+                    'name' => 'Yusuf Karem',
+                    'designation' => 'Apartments in Dubai'
+                ],
+                'popular_developers' => $featuredDevelopersData,
+
+              
+            ];
+        
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
+
     public function service(Request $request, BaseHttpResponse $response)
     {
         $result_array = array();
