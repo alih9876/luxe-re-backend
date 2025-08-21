@@ -14,11 +14,13 @@ Route::group([
     Route::get('projects', 'HomeController@getProjects');
     Route::get('about-us', 'HomeController@about_us');
     Route::get('our-team', 'HomeController@ourTeam');
+    Route::get('contact-us', 'HomeController@contact');
+    Route::get('career', 'HomeController@career');
     
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
     Route::get('disclaimer', 'HomeController@disclaimer');
-    Route::get('contact', 'HomeController@contact');
+
     Route::get('blog_page', 'HomeController@blog');
     Route::get('developers', 'HomeController@developers');
     Route::get('communities', 'HomeController@communities');

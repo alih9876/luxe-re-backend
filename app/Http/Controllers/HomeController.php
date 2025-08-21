@@ -57,6 +57,7 @@ use Illuminate\View\View;
 use Auth;
 use DB;
 use Botble\RealEstate\Models\Property;
+use Botble\Career\Models\Career;
 use Botble\RealEstate\Models\PropertyCategories;
 use Botble\RealEstate\Models\ProjectCategories;
 use Botble\RealEstate\Models\Project;
@@ -2104,16 +2105,16 @@ class HomeController extends Controller
                 'total_satisfied_clients' => 500,
                 'total_years_of_work' => (int)$total_years_of_work,
                 'total_industry_rewards' => 2,
-                'image_1' =>get_image_url('projects-1/pr1.png'),
+                'image_1' =>get_image_url('video/about_page_1.mp4'),
                 'image_2' =>get_image_url('projects-1/pr2.png'),
                 'top_agents' => $topAgents,
                 'featured_communities' => $featuredCommunitiesData,
                 'video_image_section' => [
-                    'video_1' => get_image_url('video/1755330587_SdW8R6.mp4'),
+                    'video_1' => get_image_url('video/about_page_2.mp4'),
                     'image_1' => get_image_url('images/c3.png'),
-                    'video_2' => get_image_url('video/1755330587_SdW8R6.mp4'),
+                    'video_2' => get_image_url('video/about_page_3.mp4'),
                     'image_2' => get_image_url('images/c2.png'),
-                    'video_3' => get_image_url('video/1755330587_SdW8R6.mp4'),
+                    'video_3' => get_image_url('video/about_page_4.mp4'),
                     'image_3' => get_image_url('images/c1.png'),
                 ],
                 'top_review' => [
@@ -2159,113 +2160,9 @@ class HomeController extends Controller
         }
 
 
-            $homepage_media_type = setting('homepage_media_type');
-            if($homepage_media_type){
-                $mediaType = $homepage_media_type;
-            }
-            else{
-                $mediaType = 'image';
-            }
-
-            if($mediaType == 'image'){
-                if(setting('homepage_image_1')){
-                    $media_image_or_video_1 = get_image_url(setting('homepage_image_1'));
-                }
-                else{
-                    $media_image_or_video_1 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_2')){
-                    $media_image_or_video_2 = get_image_url(setting('homepage_image_2'));
-                }
-                else{
-                    $media_image_or_video_2 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_3')){
-                    $media_image_or_video_3 = get_image_url(setting('homepage_image_3'));
-                }
-                else{
-                    $media_image_or_video_3 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_4')){
-                    $media_image_or_video_4 = get_image_url(setting('homepage_image_4'));
-                }
-                else{
-                    $media_image_or_video_4 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_5')){
-                    $media_image_or_video_5 = get_image_url(setting('homepage_image_5'));
-                }
-                else{
-                    $media_image_or_video_5 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_6')){
-                    $media_image_or_video_6 = get_image_url(setting('homepage_image_6'));
-                }
-                else{
-                    $media_image_or_video_6 = $pageBannerImage;
-                }
-            }
-            else{
-                if(setting('homepage_video_1')){
-                    $media_image_or_video_1 = get_image_url(setting('homepage_video_1'));
-                }
-                else{
-                    $media_image_or_video_1 = null;
-                }
-
-                if(setting('homepage_video_2')){
-                    $media_image_or_video_2 = get_image_url(setting('homepage_video_2'));
-                }
-                else{
-                    $media_image_or_video_2 = null;
-                }
-
-                if(setting('homepage_video_3')){
-                    $media_image_or_video_3 = get_image_url(setting('homepage_video_3'));
-                }
-                else{
-                    $media_image_or_video_3 = null;
-                }
-
-                if(setting('homepage_video_4')){
-                    $media_image_or_video_4 = get_image_url(setting('homepage_video_4'));
-                }
-                else{
-                    $media_image_or_video_4 = null;
-                }
-
-                if(setting('homepage_video_5')){
-                    $media_image_or_video_5 = get_image_url(setting('homepage_video_5'));
-                }
-                else{
-                    $media_image_or_video_5 = null;
-                }
-
-                if(setting('homepage_video_6')){
-                    $media_image_or_video_6 = get_image_url(setting('homepage_video_6'));
-                }
-                else{
-                    $media_image_or_video_6 = null;
-                }
-            }
+         
 
 
-
-            $middleVideo =setting('middle_video') ?? null;
-            $middleVideoType =setting('middle_video_type') ?? null;
-            if($middleVideoType == 'file'){
-                $middleVideoType = 'video';
-                $middleVideo = get_object_image(setting('middle_video_file')) ?? null;
-            }
-            else{
-                $middleVideoType = 'youtube';
-                $middleVideo = setting('middle_video_youtube') ?? null;
-            }
 
             $featuredDevelopersData = array();
             $getFeaturedDevelopers = Investor::select('re_investors.*')
@@ -2307,91 +2204,10 @@ class HomeController extends Controller
 
 
 
-            if(setting('total_customers')){
-                 $total_customers =  setting('total_customers');
-            }
-            else{
-                $total_customers = 0;
-            }
-
-            if(setting('total_revenue')){
-                 $total_revenue =  setting('total_revenue');
-            }
-            else{
-                $total_revenue = 0;
-            }
-
-
-            if(setting('total_years_of_work')){
-                 $total_years_of_work =  setting('total_years_of_work');
-            }
-            else{
-                $total_years_of_work = 0;
-            }
-
-
-            if(setting('top_performing_agents')){
-                 $top_performing_agents =  setting('top_performing_agents');
-            }
-            else{
-                $top_performing_agents = 0;
-            }
-
         
-            if(setting('total_languages')){
-                $total_languages =  setting('total_languages');
-            }
-            else{
-                $total_languages = 0;
-            }
 
 
-          
-            $featuredCommunitiesData = array();
-            $getFeaturedCommunities = DubaiLocations::select('re_dubai_locations.*')
-            ->where('is_featured', 1)
-            ->whereIn('id', function($q) {
-                $q->selectRaw('MAX(id)')
-                  ->from('re_dubai_locations')
-                  ->where('is_featured', 1)
-                  ->groupBy('community');
-            })
-            ->orderBy('id', 'DESC')
-            ->limit(3)
-            ->get();
-            if(!$getFeaturedCommunities->isEmpty()){
-                foreach ($getFeaturedCommunities as $key => $getFeaturedCommunity) {
-                    if($getFeaturedCommunity->banner_image){
-                         $getFeaturedCommunityImageNew = get_image_url($getFeaturedCommunity->banner_image_updated);
-                            if($getFeaturedCommunityImageNew != null){
-                                $getFeaturedCommunityImage = $getFeaturedCommunityImageNew;
-                            }
-                            else{
-                                 $getFeaturedCommunityImage = get_image_url($getFeaturedCommunity->banner_image);
-                            }
-                    }
-                    else{
-                        $getFeaturedCommunityImage = get_image_url('community_image2.jpeg');  
-                    }
-                
-                    $checkSlug = Slug::where('reference_id',$getFeaturedCommunity->id)->where('prefix','communities')->first();
-                    if($checkSlug){
-                        $slugDatCommunity= $checkSlug->key;
-                    }
-                    else{
-                        continue;
-                    }
-
-                   $featuredCommunitiesData[] = [
-                        'id' => $getFeaturedCommunity->id,
-                        'slug' => $slugDatCommunity,
-                        'name' => $getFeaturedCommunity->community,
-                        'image' => $getFeaturedCommunityImage,
-                   ];
-                }
-            }
-
-
+         
 
             $getTopAgents = Agent::where('status', 'published')
                             ->where('is_featured',1)
@@ -2473,6 +2289,213 @@ class HomeController extends Controller
 
 
 
+
+       public function contact(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $ContactPage = Page::where('name','CONTACT US')->first();
+        if($ContactPage){
+            $seoMeta = MetaBox::where('reference_id', $ContactPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $facebook =setting('theme-flex-home-facebook') ?? null;
+           $twitter =setting('theme-flex-home-twitter') ?? null;
+           $instagram =setting('theme-flex-home-instagram') ?? null;
+           $linkedin =setting('theme-flex-home-linkedin') ?? null;
+           $youtube =setting('theme-flex-home-youtube') ?? null;
+            $phone =setting('theme-flex-home-hotline') ?? null;
+              $email =setting('theme-flex-home-email') ?? null;
+            $location =setting('theme-flex-home-address') ?? null;
+            $featuredDevelopersData = array();
+            $getFeaturedDevelopers = Investor::select('re_investors.*')
+            // ->where('is_featured', 1)
+            ->where('status', 'published')
+            ->orderBy('id', 'DESC')
+            ->limit(5)
+            ->get();
+            if(!$getFeaturedDevelopers->isEmpty()){
+                foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                    if($getFeaturedDeveloper->developer_logo){
+                            $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                            $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                            $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                            // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                            // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                            // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                    }
+                    else{
+                        $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                    if($checkSlug){
+                        $slugDatDeveloper= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $featuredDevelopersData[] = [
+                        'id' => $getFeaturedDeveloper->id,
+                        'slug' => $slugDatDeveloper,
+                        'logo' => $logo,
+                   ];
+                }
+            }
+
+
+            $result_array = [
+                'id' => $ContactPage->id,
+                'page_name' => $ContactPage->name,
+                'page_title' => "Have questions or need assistance?",
+                'page_description' => "We’re always ready to assist! From answering your questions to guiding your next move, our team is here to support you every step of the way.",
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+                'email' => $email,
+                'phone' => $phone,
+                'location' => $location,
+                'business_hours' =>  'Monday - Friday (9:00 AM - 6 PM)',
+                'facebook' => $facebook,
+                'twitter' => $twitter,
+                'instagram' => $instagram,
+                'linkedin' => $linkedin,
+                'top_review' => [
+                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
+                    'rating' => 5.0,
+                    'name' => 'Yusuf Karem',
+                    'designation' => 'Apartments in Dubai'
+                ],
+                'popular_developers' => $featuredDevelopersData,
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
+
+
+
+       public function career(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $CareerPage = Page::where('name','CAREER')->first();
+        if($CareerPage){
+            $seoMeta = MetaBox::where('reference_id', $CareerPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+    
+            $featuredDevelopersData = array();
+            $getFeaturedDevelopers = Investor::select('re_investors.*')
+            // ->where('is_featured', 1)
+            ->where('status', 'published')
+            ->orderBy('id', 'DESC')
+            ->limit(5)
+            ->get();
+            if(!$getFeaturedDevelopers->isEmpty()){
+                foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                    if($getFeaturedDeveloper->developer_logo){
+                            $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                            $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                            $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                            // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                            // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                            // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                    }
+                    else{
+                        $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                    if($checkSlug){
+                        $slugDatDeveloper= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $featuredDevelopersData[] = [
+                        'id' => $getFeaturedDeveloper->id,
+                        'slug' => $slugDatDeveloper,
+                        'logo' => $logo,
+                   ];
+                }
+            }
+
+
+
+            $featuredCareerData = array();
+            $getFeaturedJobs = Career::select('careers.*')
+            // ->where('is_featured', 1)
+            ->where('status', 'published')
+            ->orderBy('id', 'DESC')
+            ->limit(3)
+            ->get();
+            if(!$getFeaturedJobs->isEmpty()){
+                foreach ($getFeaturedJobs as $key => $getFeaturedJob) {
+                   
+                   $featuredCareerData[] = [
+                        'id' => $getFeaturedJob->id,
+                        'name' => $getFeaturedJob->name,
+                        'location' => $getFeaturedJob->location,
+                        'salary' => $getFeaturedJob->salary,
+                        'no_of_posts' => $getFeaturedJob->posts,
+                        'experience' => $getFeaturedJob->experience,
+                   ];
+                }
+            }
+
+
+            $result_array = [
+                'id' => $CareerPage->id,
+                'page_name' => $CareerPage->name,
+                'page_title' => "Let’s build something extraordinary",
+                'page_description' => "Passionate professionals dedicated to turning unique visions into extraordinary real estate success.",
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+                'video_1' => get_image_url('video/career_video_1.mp4'),
+                'career_jobs' => $featuredCareerData,
+                'top_review' => [
+                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
+                    'rating' => 5.0,
+                    'name' => 'Yusuf Karem',
+                    'designation' => 'Apartments in Dubai'
+                ],
+                'popular_developers' => $featuredDevelopersData,
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
     public function service(Request $request, BaseHttpResponse $response)
     {
         $result_array = array();
@@ -2510,41 +2533,7 @@ class HomeController extends Controller
     }
 
 
-    public function contact(Request $request, BaseHttpResponse $response)
-    {
-        $result_array = array();
-    
-        $ContactPage = Page::where('name','Contact')->first();
-        if($ContactPage){
-            $pageBanner = $ContactPage->image;
-            $pageBannerImage =  asset('storage/' . $pageBanner);
-            $seoMeta = MetaBox::where('reference_id', $ContactPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
-            if($seoMeta){
-                $seoMetaDec = $seoMeta->meta_value;
-                $metaTitle =  $seoMetaDec[0]['seo_title'];
-                $metaDesc =  $seoMetaDec[0]['seo_description'];
-            }
-            else{
-                $metaTitle =  null;
-                $metaDesc =  null;
-            }
-        
-            $result_array = [
-                'id' => $ContactPage->id,
-                'page_name' => $ContactPage->name,
-                'meta_title' => $metaTitle,
-                'meta_description' => $metaDesc,
-                'banner_image'=> $pageBannerImage,
-                'page_content' => $ContactPage->content,
-            ];
-        }
-        return $response
-        ->setData($result_array)
-     
-        ->toApiResponse();
-
-    
-    }
+ 
 
 
 
