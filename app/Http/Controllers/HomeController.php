@@ -39,6 +39,7 @@ use Carbon\Carbon;
 use Botble\Contact\Http\Requests\ContactRequestApi;
 use Botble\Contact\Repositories\Interfaces\ContactInterface;
 use Botble\RealEstate\Http\Requests\ConsultRequestApi;
+use Botble\RealEstate\Http\Requests\NewsLetterRequest;
 use Botble\RealEstate\Repositories\Interfaces\ConsultInterface;
 
 use Botble\ACL\Repositories\Interfaces\UserInterface;
@@ -55,6 +56,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Intervention\Image\Facades\Image as Image;
 use Illuminate\View\View;
 use Auth;
+use App\NewsLetter;
 use DB;
 use Botble\RealEstate\Models\Property;
 use Botble\Career\Models\Career;
@@ -2639,6 +2641,40 @@ class HomeController extends Controller
         }
 
     }
+
+
+
+
+
+    public function subscribeNewsLetter(NewsLetterRequest $request, BaseHttpResponse $response)
+    {
+        try {
+
+            $check = NewsLetter::where('email',$request->input('email'))->first();
+            if($check){
+                return $response
+                ->setError()
+                ->setMessage('Given email address is already been subscribed.');
+            }
+
+        
+            if($request->input('email')){
+                $new  = new NewsLetter;
+                $new->email = $request->input('email');
+                $new->save();
+            }
+        
+        
+
+            return $response->setMessage(trans('Congratulations. You have successfully subscribed to our newsletters'));
+        } catch (Exception $ex) {
+            info($ex->getMessage());
+            return $response
+                ->setError()
+                ->setMessage($ex->getMessage());
+        }
+    }
+
 
 
 

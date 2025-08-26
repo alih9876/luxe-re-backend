@@ -17,6 +17,7 @@ Route::group([
     Route::get('contact-us', 'HomeController@contact');
     Route::get('career', 'HomeController@career');
     Route::get('blog/{id}', 'HomeController@getBlogDetail');
+    Route::post('subscribe_newsletter', 'HomeController@subscribeNewsLetter');
     
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
