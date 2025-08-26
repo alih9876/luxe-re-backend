@@ -1453,7 +1453,7 @@ class HomeController extends Controller
         $newArticles = array();
         $valueFaqsData = array();
       
-        $getPosts = Post::where('status','published')->where('is_featured',1)->whereNotNull('image')->with(['slugable'])->orderBy('id','DESC')->limit(4)->get();
+        $getPosts = Post::where('status','published')->where('is_featured',1)->whereNotNull('image')->whereNotNull('content')->with(['slugable'])->orderBy('id','DESC')->limit(4)->get();
         if(!$getPosts->isEmpty()){
             $categoryPost = null;
             foreach ($getPosts as $key => $Post) {
@@ -2494,6 +2494,153 @@ class HomeController extends Controller
 
     
     }
+
+
+
+
+    
+
+    public function getBlogDetail(BaseHttpResponse $response , $blog_id)
+    {
+
+        $result_array = array();
+    
+        $blog =  Post::where('id',$blog_id)
+          ->with(['slugable'])
+          ->first();
+        if (!$blog) {
+             return $response
+            ->setError()
+            ->setMessage('Given Blog ID Does Not Exists In Records!!!')
+            ->toApiResponse();
+        }
+    
+        if($blog){
+            $blogTags = array();
+            $blogCategories = array();
+            if($blog->image){
+                    $BlogImage = RvMedia::url($blog->image);
+            }
+            else{
+                $BlogImage = null;  
+            }
+            if(!$blog->tags->isEmpty()){
+                foreach ($blog->tags as $key => $tag) {
+                   $blogTags[] = $tag->name;
+                }
+            }
+            if(!$blog->categories->isEmpty()){
+                foreach ($blog->categories as $key => $category) {
+                   $blogCategories[] = $category->name;
+                }
+            }
+
+            $featuredDevelopersData = array();
+            $getFeaturedDevelopers = Investor::select('re_investors.*')
+            // ->where('is_featured', 1)
+            ->where('status', 'published')
+            ->orderBy('id', 'DESC')
+            ->limit(5)
+            ->get();
+            if(!$getFeaturedDevelopers->isEmpty()){
+                foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                    if($getFeaturedDeveloper->developer_logo){
+                            $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                            $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                            $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                            // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                            // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                            // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                    }
+                    else{
+                        $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                    if($checkSlug){
+                        $slugDatDeveloper= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $featuredDevelopersData[] = [
+                        'id' => $getFeaturedDeveloper->id,
+                        'slug' => $slugDatDeveloper,
+                        'logo' => $logo,
+                   ];
+                }
+            }
+
+
+
+            $recentPosts = [];
+            $getPosts = Post::where('status','published')->whereNotNull('image')->whereNotNull('content')->with(['slugable'])->orderBy('id','DESC')->limit(4)->get();
+            if(!$getPosts->isEmpty()){
+                $categoryPost = null;
+                foreach ($getPosts as $key => $Post) {
+                    $formattedDate = Carbon::parse($Post->created_at)->format('F d, Y');
+                    if(!$Post->categories->isEmpty()){
+                        foreach ($Post->categories as $key => $postCategory) {
+                            if($key == 0){
+                                $categoryPost = $postCategory->name;
+                            }
+                        }
+                    }
+                    $recentPosts[] = [
+                        'id' => $Post->id,
+                        'slug' => $Post->slug,
+                        'name' => $Post->name,
+                        'image' => RvMedia::url($Post->image) ?? null,
+                        'created_date' => $formattedDate,
+                        'category' => $categoryPost,
+                    ];
+                }   
+            }
+
+            $result_array = [
+                'id' => $blog->id,
+                'slug' => $blog->slug,
+                // 'image' => asset('storage/community_image.png'),
+                'image' => $BlogImage,
+                'name' => $blog->name,
+                // 'description' => $blog->description,
+                'content' => $blog->content,
+                'recent_publications' => $recentPosts,
+                'top_review' => [
+                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
+                    'rating' => 5.0,
+                    'name' => 'Yusuf Karem',
+                    'designation' => 'Apartments in Dubai'
+                ],
+                'popular_developers' => $featuredDevelopersData,
+                // 'tags' => $blogTags,
+                // 'categories' => $blogCategories,
+                // 'total_views' => $blog->views,
+                // 'format_type' => $blog->format_type,
+                // 'created_at' => $blog->created_at,
+            ];
+        
+            return $response
+            ->setData($result_array)
+            // ->setError()
+            // ->setMessage($ex->getMessage())
+              ->setMessage('Result Retrieved')
+            ->toApiResponse();
+        }
+        else{
+            return $response
+            // ->setData($result_array)
+            ->setError()
+            // ->setMessage($ex->getMessage())
+            ->setMessage('Invalid Blog ID. Does not exist')
+            ->toApiResponse();
+        }
+
+    }
+
+
 
 
     public function service(Request $request, BaseHttpResponse $response)
@@ -6480,75 +6627,6 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
 
 
 
-
-
-public function getBlogDetail(BaseHttpResponse $response , $blog_id)
-{
-
-    $result_array = array();
- 
-    $blog =  Post::where('id',$blog_id)
-      ->with(['slugable'])
-      ->first();
-    if (!$blog) {
-         return $response
-        ->setError()
-        ->setMessage('Given Blog ID Does Not Exists In Records!!!')
-        ->toApiResponse();
-    }
-  
-    if($blog){
-        $blogTags = array();
-        $blogCategories = array();
-         if($blog->image){
-                $BlogImage = RvMedia::url($blog->image);
-            }
-            else{
-                $BlogImage = null;  
-            }
-
-            if(!$blog->tags->isEmpty()){
-                foreach ($blog->tags as $key => $tag) {
-                   $blogTags[] = $tag->name;
-                }
-            }
-            if(!$blog->categories->isEmpty()){
-                foreach ($blog->categories as $key => $category) {
-                   $blogCategories[] = $category->name;
-                }
-            }
-        $result_array = [
-            'id' => $blog->id,
-            'slug' => $blog->slug,
-            // 'image' => asset('storage/community_image.png'),
-            'image' => $BlogImage,
-            'name' => $blog->name,
-            'description' => $blog->description,
-            'content' => $blog->content,
-            'tags' => $blogTags,
-            'categories' => $blogCategories,
-            'total_views' => $blog->views,
-            'format_type' => $blog->format_type,
-            'created_at' => $blog->created_at,
-        ];
-       
-        return $response
-        ->setData($result_array)
-        // ->setError()
-        // ->setMessage($ex->getMessage())
-          ->setMessage('Results Retrieved')
-        ->toApiResponse();
-    }
-    else{
-        return $response
-        // ->setData($result_array)
-        ->setError()
-        // ->setMessage($ex->getMessage())
-        ->setMessage('Invalid Blog ID. Does not exist')
-        ->toApiResponse();
-    }
-
-}
 
 
 

@@ -16,6 +16,7 @@ Route::group([
     Route::get('our-team', 'HomeController@ourTeam');
     Route::get('contact-us', 'HomeController@contact');
     Route::get('career', 'HomeController@career');
+    Route::get('blog/{id}', 'HomeController@getBlogDetail');
     
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
@@ -50,7 +51,7 @@ Route::group([
     Route::get('blogs', 'HomeController@getBlogs');
     Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
     Route::get('community/{id}', 'HomeController@getCommunityDetail');
-    Route::get('blog/{id}', 'HomeController@getBlogDetail');
+ 
     Route::get('update_communities_content', 'HomeController@updateCommunitiesContent');
     Route::get('delete_communities_slug', 'HomeController@deleteCommunitiesSlug');
     Route::get('update_community_content', 'HomeController@updateCommunityContent');
