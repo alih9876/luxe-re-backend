@@ -68,6 +68,7 @@ class Post extends BaseModel
         'description',
         'content',
         'image',
+        'video',
         'is_featured',
         'format_type',
         'status',

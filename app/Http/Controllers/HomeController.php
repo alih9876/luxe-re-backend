@@ -2678,6 +2678,188 @@ class HomeController extends Controller
 
 
 
+          public function blog(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $BlogPage = Page::where('name','Blog')->first();
+        if($BlogPage){
+            $pageBanner = $BlogPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
+            $seoMeta = MetaBox::where('reference_id', $BlogPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+
+            $newArticlesWithVideos = array();
+            $getPostWithVideos = Post::where('status','published')->whereNotNull('image')->whereNotNull('content')->whereNotNull('video')->with(['slugable'])->orderBy('id','DESC')->limit(2)->get();
+            if(!$getPostWithVideos->isEmpty()){
+                $categoryPost = null;
+                foreach ($getPostWithVideos as $key => $Post) {
+                    $formattedDate = Carbon::parse($Post->created_at)->format('F d, Y');
+                    if(!$Post->categories->isEmpty()){
+                        foreach ($Post->categories as $key => $postCategory) {
+                            if($key == 0){
+                                $categoryPost = $postCategory->name;
+                            }
+                        }
+                    }
+                    $newArticlesWithVideos[] = [
+                        'id' => $Post->id,
+                        'slug' => $Post->slug,
+                        'name' => $Post->name,
+                        'image' => RvMedia::url($Post->image) ?? null,
+                        'video' => $Post->video ?? null,
+                        'created_date' => $formattedDate,
+                        'category' => $categoryPost,
+                    ];
+                }   
+            }
+
+
+            $newArticles = array();
+            $getPosts = Post::where('status','published')->whereNotNull('image')->whereNotNull('content')->with(['slugable'])->orderBy('id','DESC')->limit(3)->get();
+            if(!$getPosts->isEmpty()){
+                $categoryPost = null;
+                foreach ($getPosts as $key => $Post) {
+                    $formattedDate = Carbon::parse($Post->created_at)->format('F d, Y');
+                    if(!$Post->categories->isEmpty()){
+                        foreach ($Post->categories as $key => $postCategory) {
+                            if($key == 0){
+                                $categoryPost = $postCategory->name;
+                            }
+                        }
+                    }
+                    $newArticles[] = [
+                        'id' => $Post->id,
+                        'slug' => $Post->slug,
+                        'name' => $Post->name,
+                        'image' => RvMedia::url($Post->image) ?? null,
+                        'created_date' => $formattedDate,
+                        'category' => $categoryPost,
+                    ];
+                }   
+            }
+
+
+            $getTopAgents = Agent::where('status', 'published')
+                            ->whereNotNull('profile_image')
+                            ->get();
+            $topAgents = array();
+            
+            if(!$getTopAgents->isEmpty()){
+                foreach ($getTopAgents as $key => $topAgent) {
+                    $topAgents[] = [
+                        'id' => $topAgent->id,
+                        'image' => get_object_image($topAgent->profile_image)
+                    ];
+                }
+            }
+
+
+            $otherNewArticles = array();
+            $getPostOthers = Post::where('status','published')->whereNotNull('image')->whereNotNull('content')->with(['slugable'])->orderBy('id','ASC')->limit(3)->get();
+            if(!$getPostOthers->isEmpty()){
+                $categoryPost = null;
+                foreach ($getPostOthers as $key => $Post) {
+                    $formattedDate = Carbon::parse($Post->created_at)->format('F d, Y');
+                    if(!$Post->categories->isEmpty()){
+                        foreach ($Post->categories as $key => $postCategory) {
+                            if($key == 0){
+                                $categoryPost = $postCategory->name;
+                            }
+                        }
+                    }
+                    $otherNewArticles[] = [
+                        'id' => $Post->id,
+                        'slug' => $Post->slug,
+                        'name' => $Post->name,
+                        'image' => RvMedia::url($Post->image) ?? null,
+                        'created_date' => $formattedDate,
+                        'category' => $categoryPost,
+                    ];
+                }   
+            }
+
+
+            $featuredDevelopersData = array();
+            $getFeaturedDevelopers = Investor::select('re_investors.*')
+            // ->where('is_featured', 1)
+            ->where('status', 'published')
+            ->orderBy('id', 'DESC')
+            ->limit(5)
+            ->get();
+            if(!$getFeaturedDevelopers->isEmpty()){
+                foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                    if($getFeaturedDeveloper->developer_logo){
+                            $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                            $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                            $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                            // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                            // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                            // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                    }
+                    else{
+                        $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                    if($checkSlug){
+                        $slugDatDeveloper= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $featuredDevelopersData[] = [
+                        'id' => $getFeaturedDeveloper->id,
+                        'slug' => $slugDatDeveloper,
+                        'logo' => $logo,
+                   ];
+                }
+            }
+            $result_array = [
+                'id' => $BlogPage->id,
+                'page_name' => $BlogPage->name,
+                'page_title' => "Luxe Balsam Properties news & articles",
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+                'news_articles_with_videos' => $newArticlesWithVideos,
+                'news_articles' => $newArticles,
+                'top_agents' => $topAgents,
+                'other_news_articles' => $otherNewArticles,
+                'top_review' => [
+                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
+                    'rating' => 5.0,
+                    'name' => 'Yusuf Karem',
+                    'designation' => 'Apartments in Dubai'
+                ],
+                'popular_developers' => $featuredDevelopersData,
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
+
+
+
+
+
+
 
     public function service(Request $request, BaseHttpResponse $response)
     {
@@ -2720,44 +2902,7 @@ class HomeController extends Controller
 
 
 
-       public function blog(Request $request, BaseHttpResponse $response)
-    {
-        $result_array = array();
-    
-        $BlogPage = Page::where('name','Blog')->first();
-        if($BlogPage){
-            $pageBanner = $BlogPage->image;
-            $pageBannerImage =  asset('storage/' . $pageBanner);
-            $seoMeta = MetaBox::where('reference_id', $BlogPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
-            if($seoMeta){
-                $seoMetaDec = $seoMeta->meta_value;
-                $metaTitle =  $seoMetaDec[0]['seo_title'];
-                $metaDesc =  $seoMetaDec[0]['seo_description'];
-            }
-            else{
-                $metaTitle =  null;
-                $metaDesc =  null;
-            }
-        
-            $result_array = [
-                'id' => $BlogPage->id,
-                'page_name' => $BlogPage->name,
-                'meta_title' => $metaTitle,
-                'meta_description' => $metaDesc,
-                'banner_image'=> $pageBannerImage,
-                'page_content' => $BlogPage->content,
-            ];
-        }
-        return $response
-        ->setData($result_array)
-     
-        ->toApiResponse();
-
-    
-    }
-
-
-
+ 
   
 
 

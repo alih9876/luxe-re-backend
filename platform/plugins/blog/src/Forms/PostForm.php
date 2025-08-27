@@ -104,6 +104,14 @@ class PostForm extends FormAbstract
                 'label'      => trans('core/base::forms.image'),
                 'label_attr' => ['class' => 'control-label'],
             ])
+            ->add('video', 'text', [
+                'label'      => 'Featured Video',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Featured Video link',
+                    'data-counter' => 120,
+                ],
+            ])
             ->add('tag', 'tags', [
                 'label'      => trans('plugins/blog::posts.form.tags'),
                 'label_attr' => ['class' => 'control-label'],

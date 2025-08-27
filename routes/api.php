@@ -18,12 +18,13 @@ Route::group([
     Route::get('career', 'HomeController@career');
     Route::get('blog/{id}', 'HomeController@getBlogDetail');
     Route::post('subscribe_newsletter', 'HomeController@subscribeNewsLetter');
+     Route::get('blog_page', 'HomeController@blog');
     
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
     Route::get('disclaimer', 'HomeController@disclaimer');
 
-    Route::get('blog_page', 'HomeController@blog');
+   
     Route::get('developers', 'HomeController@developers');
     Route::get('communities', 'HomeController@communities');
  
