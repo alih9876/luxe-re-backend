@@ -1525,8 +1525,8 @@ class HomeController extends Controller
             // 'logo_image' => $logo,
             'id' => $HomePage->id,
             'page_name' => $HomePage->name,
-            'page_title' => "Discover a New Way to Find Your Dream Property.",
-            'page_description' => "Your dream home is our mission, one property at a time, with your satisfaction at heart",
+            'page_title' => $HomePage->page_title,
+            'page_description' => $HomePage->page_description,
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
             'logo' => $logo2,
@@ -2087,11 +2087,36 @@ class HomeController extends Controller
             }
 
 
+
+            $topUser = DB::table('re_reviews')
+                ->select('name', 'designation', DB::raw('COUNT(*) as review_count, AVG(rating) as avg_rating'))
+                ->groupBy('name', 'designation')
+                ->orderByDesc('review_count')
+                ->orderByDesc('avg_rating')
+                ->first();
+
+            if (!$topUser) {
+                $topReviewData = [];
+            }
+
+            // Step 2: Get the best review (highest rating) from that user
+            $topReview = DB::table('re_reviews')
+                ->where('name', $topUser->name)
+                ->orderByDesc('rating')
+                ->first();
+
+            $topReviewData[] =[
+                'review'       => $topReview->review,
+                'rating'       => (float) $topReview->rating,
+                'name'         => $topReview->name,
+                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+            ];
+
             $result_array = [
                 'id' => $AboutPage->id,
                 'page_name' => $AboutPage->name,
-                'page_title' => "Beyond Transactions, Building Relationships",
-                'page_description' => "Luxe Balsam Properties stands as a premier real estate powerhouse in Dubai, handling all aspects of the industry while providing clients with superior service.",
+                'page_title' => $AboutPage->page_title,
+                'page_description' => $AboutPage->page_description,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
                 'media_type' => $mediaType,
@@ -2119,12 +2144,7 @@ class HomeController extends Controller
                     'video_3' => get_image_url('video/about_page_4.mp4'),
                     'image_3' => get_image_url('images/c1.png'),
                 ],
-                'top_review' => [
-                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
-                    'rating' => 5.0,
-                    'name' => 'Yusuf Karem',
-                    'designation' => 'Apartments in Dubai'
-                ],
+                'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
             ];
         }
@@ -2258,11 +2278,38 @@ class HomeController extends Controller
                 }
             }
 
+
+            $topUser = DB::table('re_reviews')
+                ->select('name', 'designation', DB::raw('COUNT(*) as review_count, AVG(rating) as avg_rating'))
+                ->groupBy('name', 'designation')
+                ->orderByDesc('review_count')
+                ->orderByDesc('avg_rating')
+                ->first();
+
+            if (!$topUser) {
+                $topReviewData = [];
+            }
+
+            // Step 2: Get the best review (highest rating) from that user
+            $topReview = DB::table('re_reviews')
+                ->where('name', $topUser->name)
+                ->orderByDesc('rating')
+                ->first();
+
+            $topReviewData[] =[
+                'review'       => $topReview->review,
+                'rating'       => (float) $topReview->rating,
+                'name'         => $topReview->name,
+                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+            ];
+
             $result_array = [
                 'id' => $TeamPage->id,
                 'page_name' => $TeamPage->name,
-                'page_title' => "The experts behind our success.",
-                'page_description' => "Dedicated professionals focused on transforming your property goals into success.",
+                // 'page_title' => "The experts behind our success.",
+                // 'page_description' => "Dedicated professionals focused on transforming your property goals into success.",
+                'page_title' => $TeamPage->page_title,
+                'page_description' => $TeamPage->page_description,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
                 'top_agents' => $topAgents,
@@ -2270,12 +2317,7 @@ class HomeController extends Controller
                 'title' => 'Join the LBP community today!',
                 'sub_title' => 'Discover how we can help you find, sell or rent properties with ease.',
                 'other_agents' => $otherAgents,
-                'top_review' => [
-                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
-                    'rating' => 5.0,
-                    'name' => 'Yusuf Karem',
-                    'designation' => 'Apartments in Dubai'
-                ],
+                'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
 
               
@@ -2356,11 +2398,37 @@ class HomeController extends Controller
             }
 
 
+            $topUser = DB::table('re_reviews')
+                ->select('name', 'designation', DB::raw('COUNT(*) as review_count, AVG(rating) as avg_rating'))
+                ->groupBy('name', 'designation')
+                ->orderByDesc('review_count')
+                ->orderByDesc('avg_rating')
+                ->first();
+
+            if (!$topUser) {
+                $topReviewData = [];
+            }
+
+            // Step 2: Get the best review (highest rating) from that user
+            $topReview = DB::table('re_reviews')
+                ->where('name', $topUser->name)
+                ->orderByDesc('rating')
+                ->first();
+
+            $topReviewData[] =[
+                'review'       => $topReview->review,
+                'rating'       => (float) $topReview->rating,
+                'name'         => $topReview->name,
+                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+            ];
+
             $result_array = [
                 'id' => $ContactPage->id,
                 'page_name' => $ContactPage->name,
-                'page_title' => "Have questions or need assistance?",
-                'page_description' => "We’re always ready to assist! From answering your questions to guiding your next move, our team is here to support you every step of the way.",
+                // 'page_title' => "Have questions or need assistance?",
+                // 'page_description' => "We’re always ready to assist! From answering your questions to guiding your next move, our team is here to support you every step of the way.",
+                'page_title' => $ContactPage->page_title,
+                'page_description' => $ContactPage->page_description,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
                 'email' => $email,
@@ -2371,12 +2439,7 @@ class HomeController extends Controller
                 'twitter' => $twitter,
                 'instagram' => $instagram,
                 'linkedin' => $linkedin,
-                'top_review' => [
-                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
-                    'rating' => 5.0,
-                    'name' => 'Yusuf Karem',
-                    'designation' => 'Apartments in Dubai'
-                ],
+                'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
             ];
         }
@@ -2471,21 +2534,43 @@ class HomeController extends Controller
             }
 
 
+            
+            $topUser = DB::table('re_reviews')
+                ->select('name', 'designation', DB::raw('COUNT(*) as review_count, AVG(rating) as avg_rating'))
+                ->groupBy('name', 'designation')
+                ->orderByDesc('review_count')
+                ->orderByDesc('avg_rating')
+                ->first();
+
+            if (!$topUser) {
+                $topReviewData = [];
+            }
+
+            // Step 2: Get the best review (highest rating) from that user
+            $topReview = DB::table('re_reviews')
+                ->where('name', $topUser->name)
+                ->orderByDesc('rating')
+                ->first();
+
+            $topReviewData[] =[
+                'review'       => $topReview->review,
+                'rating'       => (float) $topReview->rating,
+                'name'         => $topReview->name,
+                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+            ];
+
             $result_array = [
                 'id' => $CareerPage->id,
                 'page_name' => $CareerPage->name,
-                'page_title' => "Let’s build something extraordinary",
-                'page_description' => "Passionate professionals dedicated to turning unique visions into extraordinary real estate success.",
+                // 'page_title' => "Let’s build something extraordinary",
+                // 'page_description' => "Passionate professionals dedicated to turning unique visions into extraordinary real estate success.",
+                'page_title' => $CareerPage->page_title,
+                'page_description' => $CareerPage->page_description,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
                 'video_1' => get_image_url('video/career_video_1.mp4'),
                 'career_jobs' => $featuredCareerData,
-                'top_review' => [
-                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
-                    'rating' => 5.0,
-                    'name' => 'Yusuf Karem',
-                    'designation' => 'Apartments in Dubai'
-                ],
+                'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
             ];
         }
@@ -2682,7 +2767,7 @@ class HomeController extends Controller
     {
         $result_array = array();
     
-        $BlogPage = Page::where('name','Blog')->first();
+        $BlogPage = Page::where('name','News & Articles')->first();
         if($BlogPage){
             $pageBanner = $BlogPage->image;
             $pageBannerImage =  asset('storage/' . $pageBanner);
@@ -2826,22 +2911,43 @@ class HomeController extends Controller
                    ];
                 }
             }
+
+            $topUser = DB::table('re_reviews')
+                ->select('name', 'designation', DB::raw('COUNT(*) as review_count, AVG(rating) as avg_rating'))
+                ->groupBy('name', 'designation')
+                ->orderByDesc('review_count')
+                ->orderByDesc('avg_rating')
+                ->first();
+
+            if (!$topUser) {
+                $topReviewData = [];
+            }
+
+            // Step 2: Get the best review (highest rating) from that user
+            $topReview = DB::table('re_reviews')
+                ->where('name', $topUser->name)
+                ->orderByDesc('rating')
+                ->first();
+
+            $topReviewData[] =[
+                'review'       => $topReview->review,
+                'rating'       => (float) $topReview->rating,
+                'name'         => $topReview->name,
+                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+            ];
+
             $result_array = [
                 'id' => $BlogPage->id,
                 'page_name' => $BlogPage->name,
-                'page_title' => "Luxe Balsam Properties news & articles",
+                // 'page_title' => "Luxe Balsam Properties news & articles",
+                'page_title' => $BlogPage->page_title,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
                 'news_articles_with_videos' => $newArticlesWithVideos,
                 'news_articles' => $newArticles,
                 'top_agents' => $topAgents,
                 'other_news_articles' => $otherNewArticles,
-                'top_review' => [
-                    'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
-                    'rating' => 5.0,
-                    'name' => 'Yusuf Karem',
-                    'designation' => 'Apartments in Dubai'
-                ],
+                'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
             ];
         }
@@ -4060,21 +4166,48 @@ class HomeController extends Controller
         }
 
 
+
+           // Step 1: Find the user with most reviews and highest average rating
+        $topUser = DB::table('re_reviews')
+            ->select('name', 'designation', DB::raw('COUNT(*) as review_count, AVG(rating) as avg_rating'))
+            ->groupBy('name', 'designation')
+            ->orderByDesc('review_count')
+            ->orderByDesc('avg_rating')
+            ->first();
+
+        if (!$topUser) {
+            $topReviewData = [];
+        }
+
+        // Step 2: Get the best review (highest rating) from that user
+        $topReview = DB::table('re_reviews')
+            ->where('name', $topUser->name)
+            ->orderByDesc('rating')
+            ->first();
+
+        $topReviewData[] =[
+            'review'       => $topReview->review,
+            'rating'       => (float) $topReview->rating,
+            'name'         => $topReview->name,
+            'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+        ];
+
         $result_array = [
             'id' => $ProjectPage->id,
             'page_name' => $ProjectPage->name,
-            'page_title' => "Discover offplan investment opportunities",
-            'page_description' => "Discover a new era of modern living with our upcoming properties, thoughtfully designed to redefine comfort, convenience, and contemporary lifestyle.",
+            'page_title' => $ProjectPage->page_title,
+            'page_description' => $ProjectPage->page_description,
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
             'projects_section' => $sale_properties,
             'popular_searches' => $featuredCommunitiesData,
-            'top_review' => [
-                'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
-                'rating' => 5.0,
-                'name' => 'Yusuf Karem',
-                'designation' => 'Apartments in Dubai'
-            ],
+            // 'top_review' => [
+            //     'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
+            //     'rating' => 5.0,
+            //     'name' => 'Yusuf Karem',
+            //     'designation' => 'Apartments in Dubai'
+            // ],
+            'top_review' => $topReviewData,
             'popular_developers' => $featuredDevelopersData,
         ];
    

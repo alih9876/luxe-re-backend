@@ -69,6 +69,15 @@ class TestimonialForm extends FormAbstract
                 'choices'    => array('1'=>1,'2'=>2,'3'=>3,'4'=>4,'5'=>5),
             ])
         
+        ->add('designation', 'text', [
+            'label'      => 'Designation',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'placeholder'  => 'Designation',
+                'data-counter' => 1000,
+            ],
+        ])
+
         ->setBreakFieldPoint('rating');
     }
 }

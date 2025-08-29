@@ -41,6 +41,27 @@ class PageForm extends FormAbstract
             //         'data-counter' => 400,
             //     ],
             // ])
+            ->add('page_title', 'text', [
+                'label'      => trans('Page Title'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => trans('Page Title'),
+                    'data-counter' => 120,
+                ],
+            ])
+
+
+
+            ->add('page_description', 'textarea', [
+                'label'      => trans('Page Description'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows'         => 4,
+                    'placeholder'  => trans('Page Description'),
+                    'data-counter' => 400,
+                ],
+            ])
+
             ->add('content', 'editor', [
                 'label'      => trans('core/base::forms.content'),
                 'label_attr' => ['class' => 'control-label required'],

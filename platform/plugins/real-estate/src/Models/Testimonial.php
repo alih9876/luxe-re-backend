@@ -24,6 +24,7 @@ class Testimonial extends BaseModel
         'name',
         'picture',
         'review_date',
+        'designation',
         'rating',
         'review',
     ];
