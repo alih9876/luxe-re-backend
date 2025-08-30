@@ -75,6 +75,17 @@ class Page extends BaseModel
         'status',
         'page_title',
         'page_description',
+        'about_us_video1',
+        'about_us_video2',
+        'about_us_video3',
+        'about_us_video4',
+        'about_us_image2',
+        'about_us_image3',
+        'about_us_image4',
+        'our_team_video',
+        'our_team_title',
+        'our_team_sub_title',
+        'career_video',
         'user_id',
     ];
 

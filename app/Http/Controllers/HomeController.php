@@ -2112,6 +2112,34 @@ class HomeController extends Controller
                 'designation'  => $topReview->designation ?? 'Apartments in Dubai',
             ];
 
+
+            if(setting('total_offices')){
+                $total_offices =  setting('total_offices');
+            }
+            else{
+                $total_offices = 0;
+            }
+
+            if(setting('total_closed_deals')){
+                $total_closed_deals =  setting('total_closed_deals');
+            }
+            else{
+                $total_closed_deals = 0;
+            }
+
+            if(setting('total_satisfied_clients')){
+                $total_satisfied_clients =  setting('total_satisfied_clients');
+            }
+            else{
+                $total_satisfied_clients = 0;
+            }
+
+            if(setting('total_industry_rewards')){
+                $total_industry_rewards =  setting('total_industry_rewards');
+            }
+            else{
+                $total_industry_rewards = 0;
+            }
             $result_array = [
                 'id' => $AboutPage->id,
                 'page_name' => $AboutPage->name,
@@ -2127,22 +2155,22 @@ class HomeController extends Controller
                 'middle_video_type' => $middleVideoType,
                 'middle_video_part' => $middleVideo,
                 'total_agents' => (int)$top_performing_agents,
-                'total_offices' => 3,
-                'total_closed_deals' => 1,
-                'total_satisfied_clients' => 500,
+                'total_offices' => (int)$total_offices,
+                'total_closed_deals' => (int)$total_closed_deals,
+                'total_satisfied_clients' => (int)$total_satisfied_clients,
                 'total_years_of_work' => (int)$total_years_of_work,
-                'total_industry_rewards' => 2,
-                'image_1' =>get_image_url('video/about_page_1.mp4'),
-                'image_2' =>get_image_url('projects-1/pr2.png'),
+                'total_industry_rewards' => (int)$total_industry_rewards,
+                'image_1' => $AboutPage->about_us_video1? $AboutPage->about_us_video1 :get_image_url('video/about_page_1.mp4'),
+                'image_2' =>$AboutPage->image? get_image_url($AboutPage->image) : get_image_url('projects-1/pr2.png'),
                 'top_agents' => $topAgents,
                 'featured_communities' => $featuredCommunitiesData,
                 'video_image_section' => [
-                    'video_1' => get_image_url('video/about_page_2.mp4'),
-                    'image_1' => get_image_url('images/c3.png'),
-                    'video_2' => get_image_url('video/about_page_3.mp4'),
-                    'image_2' => get_image_url('images/c2.png'),
-                    'video_3' => get_image_url('video/about_page_4.mp4'),
-                    'image_3' => get_image_url('images/c1.png'),
+                    'video_1' => $AboutPage->about_us_video2? $AboutPage->about_us_video2 :get_image_url('video/about_page_2.mp4'),
+                    'image_1' => $AboutPage->about_us_image2? get_image_url($AboutPage->about_us_image2) :get_image_url('images/c3.png'),
+                    'video_2' => $AboutPage->about_us_video3? $AboutPage->about_us_video3 :get_image_url('video/about_page_3.mp4'),
+                    'image_2' => $AboutPage->about_us_image3? get_image_url($AboutPage->about_us_image3) :get_image_url('images/c2.png'),
+                    'video_3' => $AboutPage->about_us_video4? $AboutPage->about_us_video4 :get_image_url('video/about_page_4.mp4'),
+                    'image_3' => $AboutPage->about_us_image4? get_image_url($AboutPage->about_us_image4) :get_image_url('images/c1.png'),
                 ],
                 'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
@@ -2163,7 +2191,7 @@ class HomeController extends Controller
     {
         $result_array = array();
     
-        $TeamPage = Page::where('name','OUR TEAM')->first();
+        $TeamPage = Page::where('name','OUR TEAM')->orWhere('name','Our Team')->orWhere('name','Our team')->orWhere('name','our team')->first();
         if($TeamPage){
             $seoMeta = MetaBox::where('reference_id', $TeamPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -2313,9 +2341,11 @@ class HomeController extends Controller
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
                 'top_agents' => $topAgents,
-                'video_1' => get_image_url('video/our_team_video_1.mp4'),
-                'title' => 'Join the LBP community today!',
-                'sub_title' => 'Discover how we can help you find, sell or rent properties with ease.',
+                'video_1' => $TeamPage->our_team_video? $TeamPage->our_team_video : get_image_url('video/our_team_video_1.mp4'),
+                // 'title' => 'Join the LBP community today!',
+                // 'sub_title' => 'Discover how we can help you find, sell or rent properties with ease.',
+                'title' => $TeamPage->our_team_title,
+                'sub_title' => $TeamPage->our_team_sub_title,
                 'other_agents' => $otherAgents,
                 'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
@@ -2422,6 +2452,14 @@ class HomeController extends Controller
                 'designation'  => $topReview->designation ?? 'Apartments in Dubai',
             ];
 
+
+            if(setting('total_business_hours')){
+                $total_business_hours =  setting('total_business_hours');
+            }
+            else{
+                $total_business_hours = null;
+            }
+
             $result_array = [
                 'id' => $ContactPage->id,
                 'page_name' => $ContactPage->name,
@@ -2434,7 +2472,8 @@ class HomeController extends Controller
                 'email' => $email,
                 'phone' => $phone,
                 'location' => $location,
-                'business_hours' =>  'Monday - Friday (9:00 AM - 6 PM)',
+                // 'business_hours' =>  'Monday - Friday (9:00 AM - 6 PM)',
+                'business_hours' =>  $total_business_hours,
                 'facebook' => $facebook,
                 'twitter' => $twitter,
                 'instagram' => $instagram,
@@ -2568,7 +2607,7 @@ class HomeController extends Controller
                 'page_description' => $CareerPage->page_description,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
-                'video_1' => get_image_url('video/career_video_1.mp4'),
+                'video_1' => $CareerPage->career_video? $CareerPage->career_video :get_image_url('video/career_video_1.mp4'),
                 'career_jobs' => $featuredCareerData,
                 'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,

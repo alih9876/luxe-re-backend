@@ -20,7 +20,14 @@ class PageForm extends FormAbstract
      */
     public function buildForm()
     {
-        $this
+        // Get the current page model to check its name
+        $page = $this->getModel();
+        $pageName = $page ? $page->name : null;
+        // $pageName = $page instanceof Page ? $page->name : null;
+
+        
+          // Start building form
+        $form = $this
             ->setupModel(new Page)
             ->setValidatorClass(PageRequest::class)
             ->withCustomFields()
@@ -32,16 +39,7 @@ class PageForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
-            // ->add('description', 'textarea', [
-            //     'label'      => trans('core/base::forms.description'),
-            //     'label_attr' => ['class' => 'control-label'],
-            //     'attr'       => [
-            //         'rows'         => 4,
-            //         'placeholder'  => trans('core/base::forms.description_placeholder'),
-            //         'data-counter' => 400,
-            //     ],
-            // ])
-            ->add('page_title', 'text', [
+        ->add('page_title', 'text', [
                 'label'      => trans('Page Title'),
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
@@ -49,10 +47,7 @@ class PageForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
-
-
-
-            ->add('page_description', 'textarea', [
+        ->add('page_description', 'textarea', [
                 'label'      => trans('Page Description'),
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
@@ -62,33 +57,126 @@ class PageForm extends FormAbstract
                 ],
             ])
 
-            ->add('content', 'editor', [
+        ->add('content', 'editor', [
                 'label'      => trans('core/base::forms.content'),
                 'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
                     'placeholder'     => trans('core/base::forms.description_placeholder'),
                     'with-short-code' => true,
                 ],
-            ])
-            /*->add('is_featured', 'onOff', [
-                'label'         => trans('core/base::forms.is_featured'),
-                'label_attr'    => ['class' => 'control-label'],
-                'default_value' => false,
-            ])*/
-            ->add('status', 'customSelect', [
+            ]);
+     
+        if ($pageName === 'About Us' || $pageName === 'About us' || $pageName === 'ABOUT US' || $pageName === 'about us') {
+            $form->add('about_us_video1', 'text', [
+                'label'      => 'About Us Video 1',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'About Us Video 1 link',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+            $form->add('about_us_video2', 'text', [
+                'label'      => 'About Us Video 2',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'About Us Video 2 link',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+            $form->add('about_us_video3', 'text', [
+                'label'      => 'About Us Video 3',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'About Us Video 3 link',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+            $form->add('about_us_video4', 'text', [
+                'label'      => 'About Us Video 4',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'About Us Video 4 link',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+            $form->add('about_us_image2', 'mediaImage', [
+                'label'      => trans('About Us Image 2'),
+                'label_attr' => ['class' => 'control-label'],
+            ]);
+
+            $form->add('about_us_image3', 'mediaImage', [
+                'label'      => trans('About Us Image 3'),
+                'label_attr' => ['class' => 'control-label'],
+            ]);
+
+            $form->add('about_us_image4', 'mediaImage', [
+                'label'      => trans('About Us Image 4'),
+                'label_attr' => ['class' => 'control-label'],
+            ]);
+        }
+        if ($pageName === 'Our Team' || $pageName === 'Our team' || $pageName === 'OUR TEAM' || $pageName === 'our team') {
+            $form->add('our_team_video', 'text', [
+                'label'      => 'Video',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Video link',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+
+            $form->add('our_team_title', 'text', [
+                'label'      => 'Title',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Title',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+
+            $form->add('our_team_sub_title', 'text', [
+                'label'      => 'Sub Title',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Sub Title',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+        }
+        if ($pageName === 'Career' || $pageName === 'career' || $pageName === 'CAREER') {
+            $form->add('career_video', 'text', [
+                'label'      => 'Video',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Video link',
+                    'data-counter' => 120,
+                ],
+            ]);
+        }
+        $form->add('status', 'customSelect', [
                 'label'      => trans('core/base::tables.status'),
                 'label_attr' => ['class' => 'control-label required'],
                 'choices'    => BaseStatusEnum::labels(),
             ])
-            ->add('template', 'customSelect', [
+        ->add('template', 'customSelect', [
                 'label'      => trans('core/base::forms.template'),
                 'label_attr' => ['class' => 'control-label required'],
                 'choices'    => get_page_templates(),
             ])
-            ->add('image', 'mediaImage', [
+        ->add('image', 'mediaImage', [
                 'label'      => trans('core/base::forms.image'),
                 'label_attr' => ['class' => 'control-label'],
             ])
             ->setBreakFieldPoint('status');
+
+  
+
+        }
     }
-}
+

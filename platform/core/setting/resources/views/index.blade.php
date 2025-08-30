@@ -259,7 +259,37 @@
                                 <input type="number" class="next-input" name="total_languages" id="total_languages" value="{{ setting('total_languages') }}">
                             </div>
 
+                            <div class="form-group">
+                                <label class="text-title-field" for="total_offices">{{ trans('Total Offices') }}</label>
+                                <input type="number" class="next-input" name="total_offices" id="total_offices" value="{{ setting('total_offices') }}">
+                            </div>
 
+                            <div class="form-group">
+                                <label class="text-title-field" for="total_closed_deals">{{ trans('Total Closed Deals') }}</label>
+                                <input type="number" class="next-input" name="total_closed_deals" id="total_closed_deals" value="{{ setting('total_closed_deals') }}">
+                            </div>
+
+
+                            <div class="form-group">
+                                <label class="text-title-field" for="total_satisfied_clients">{{ trans('Total Satisfied Clients') }}</label>
+                                <input type="number" class="next-input" name="total_satisfied_clients" id="total_satisfied_clients" value="{{ setting('total_satisfied_clients') }}">
+                            </div>
+
+
+
+
+                            <div class="form-group">
+                                <label class="text-title-field" for="total_industry_rewards">{{ trans('Total Industry Rewards') }}</label>
+                                <input type="number" class="next-input" name="total_industry_rewards" id="total_industry_rewards" value="{{ setting('total_industry_rewards') }}">
+                            </div>
+
+
+
+
+                            <div class="form-group">
+                                <label class="text-title-field" for="total_business_hours">{{ trans('Total Business Hours') }}</label>
+                                <input type="text" class="next-input" name="total_business_hours" id="total_business_hours" value="{{ setting('total_business_hours') }}">
+                            </div>
 
 
 
