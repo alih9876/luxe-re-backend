@@ -53,6 +53,8 @@ class FlexHomeController extends PublicController
      */
     public function getIndex(BaseHttpResponse $response)
     {
+        return redirect()->route('access.login');
+        
         $categoryRepository = app(CategoryInterface::class);
         $testimonialRepository = app(TestimonialInterface::class);
         $featureRepository = app(FeatureInterface::class);

@@ -46,6 +46,8 @@ class PublicController extends Controller
      */
     public function getIndex(BaseHttpResponse $response)
     {
+        return redirect()->route('access.login');
+        
         if (defined('PAGE_MODULE_SCREEN_NAME')) {
             $homepage = $this->settingStore->get('show_on_front');
             if ($homepage) {
