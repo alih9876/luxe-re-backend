@@ -40,6 +40,7 @@ use Botble\Contact\Http\Requests\ContactRequestApi;
 use Botble\Contact\Repositories\Interfaces\ContactInterface;
 use Botble\RealEstate\Http\Requests\ConsultRequestApi;
 use Botble\RealEstate\Http\Requests\NewsLetterRequest;
+use Botble\Career\Http\Requests\CareerApplicantRequest;
 use Botble\RealEstate\Repositories\Interfaces\ConsultInterface;
 
 use Botble\ACL\Repositories\Interfaces\UserInterface;
@@ -89,15 +90,22 @@ use Botble\RealEstate\Imports\PropertiesImport;
 use Botble\RealEstate\Imports\ProjectImport;
 use Botble\RealEstate\Imports\InvestorImport;
 use Maatwebsite\Excel\Facades\Excel;
+use Botble\Career\Http\Requests\CareerRequest;
+use Botble\Career\Repositories\Interfaces\CareerInterface;
+use Botble\Career\Repositories\Interfaces\CareerApplicantInterface;
 
 
 class HomeController extends Controller
 {
     private $excel;
+    protected $careerRepository;
+    protected $careerApplicantRepository;
 
-    function __construct(Excel $excel)
+    function __construct(Excel $excel,CareerInterface $careerRepository, CareerApplicantInterface $careerApplicantRepository )
     {
         $this->excel=$excel;
+        $this->careerRepository = $careerRepository;
+        $this->careerApplicantRepository = $careerApplicantRepository;
     }
 
     public function search(Request $request, BaseHttpResponse $response)
@@ -2098,19 +2106,19 @@ class HomeController extends Controller
             if (!$topUser) {
                 $topReviewData = [];
             }
-
-            // Step 2: Get the best review (highest rating) from that user
-            $topReview = DB::table('re_reviews')
-                ->where('name', $topUser->name)
-                ->orderByDesc('rating')
-                ->first();
-
-            $topReviewData[] =[
-                'review'       => $topReview->review,
-                'rating'       => (float) $topReview->rating,
-                'name'         => $topReview->name,
-                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
-            ];
+            else{
+                // Step 2: Get the best review (highest rating) from that user
+                $topReview = DB::table('re_reviews')
+                    ->where('name', $topUser->name)
+                    ->orderByDesc('rating')
+                    ->first();
+                $topReviewData[] =[
+                    'review'       => $topReview->review,
+                    'rating'       => (float) $topReview->rating,
+                    'name'         => $topReview->name,
+                    'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+                ];
+            }
 
 
             if(setting('total_offices')){
@@ -2154,12 +2162,20 @@ class HomeController extends Controller
                 'media_image_or_video_4' => $media_image_or_video_4,
                 'middle_video_type' => $middleVideoType,
                 'middle_video_part' => $middleVideo,
-                'total_agents' => (int)$top_performing_agents,
-                'total_offices' => (int)$total_offices,
-                'total_closed_deals' => (int)$total_closed_deals,
-                'total_satisfied_clients' => (int)$total_satisfied_clients,
-                'total_years_of_work' => (int)$total_years_of_work,
-                'total_industry_rewards' => (int)$total_industry_rewards,
+                // 'total_agents' => (int)$top_performing_agents,
+                // 'total_offices' => (int)$total_offices,
+                // 'total_closed_deals' => (int)$total_closed_deals,
+                // 'total_satisfied_clients' => (int)$total_satisfied_clients,
+                // 'total_years_of_work' => (int)$total_years_of_work,
+                // 'total_industry_rewards' => (int)$total_industry_rewards,
+
+                'total_agents' => $top_performing_agents < 10 ? sprintf('%02d', $top_performing_agents) : (string)$top_performing_agents,
+                'total_offices' => $total_offices < 10 ? sprintf('%02d', $total_offices) : (string)$total_offices,
+                'total_closed_deals' => $total_closed_deals < 10 ? sprintf('%02d', $total_closed_deals) : (string)$total_closed_deals,
+                'total_satisfied_clients' => $total_satisfied_clients < 10 ? sprintf('%02d', $total_satisfied_clients) : (string)$total_satisfied_clients,
+                'total_years_of_work' => $total_years_of_work < 10 ? sprintf('%02d', $total_years_of_work) : (string)$total_years_of_work,
+                'total_industry_rewards' => $total_industry_rewards < 10 ? sprintf('%02d', $total_industry_rewards) : (string)$total_industry_rewards,
+
                 'image_1' => $AboutPage->about_us_video1? $AboutPage->about_us_video1 :get_image_url('video/about_page_1.mp4'),
                 'image_2' =>$AboutPage->image? get_image_url($AboutPage->image) : get_image_url('projects-1/pr2.png'),
                 'top_agents' => $topAgents,
@@ -2287,6 +2303,7 @@ class HomeController extends Controller
 
 
             $getOtherAgents = Agent::where('status', 'published')
+                            ->where('is_featured',0)
                             ->whereNotNull('profile_image')
                             ->orderBy('id','ASC')
                             ->limit(4)
@@ -2317,19 +2334,19 @@ class HomeController extends Controller
             if (!$topUser) {
                 $topReviewData = [];
             }
-
-            // Step 2: Get the best review (highest rating) from that user
-            $topReview = DB::table('re_reviews')
-                ->where('name', $topUser->name)
-                ->orderByDesc('rating')
-                ->first();
-
-            $topReviewData[] =[
-                'review'       => $topReview->review,
-                'rating'       => (float) $topReview->rating,
-                'name'         => $topReview->name,
-                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
-            ];
+            else{
+                // Step 2: Get the best review (highest rating) from that user
+                $topReview = DB::table('re_reviews')
+                    ->where('name', $topUser->name)
+                    ->orderByDesc('rating')
+                    ->first();
+                $topReviewData[] =[
+                    'review'       => $topReview->review,
+                    'rating'       => (float) $topReview->rating,
+                    'name'         => $topReview->name,
+                    'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+                ];
+            }
 
             $result_array = [
                 'id' => $TeamPage->id,
@@ -2438,19 +2455,19 @@ class HomeController extends Controller
             if (!$topUser) {
                 $topReviewData = [];
             }
-
-            // Step 2: Get the best review (highest rating) from that user
-            $topReview = DB::table('re_reviews')
-                ->where('name', $topUser->name)
-                ->orderByDesc('rating')
-                ->first();
-
-            $topReviewData[] =[
-                'review'       => $topReview->review,
-                'rating'       => (float) $topReview->rating,
-                'name'         => $topReview->name,
-                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
-            ];
+            else{
+                // Step 2: Get the best review (highest rating) from that user
+                $topReview = DB::table('re_reviews')
+                    ->where('name', $topUser->name)
+                    ->orderByDesc('rating')
+                    ->first();
+                $topReviewData[] =[
+                    'review'       => $topReview->review,
+                    'rating'       => (float) $topReview->rating,
+                    'name'         => $topReview->name,
+                    'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+                ];
+            }
 
 
             if(setting('total_business_hours')){
@@ -2584,19 +2601,19 @@ class HomeController extends Controller
             if (!$topUser) {
                 $topReviewData = [];
             }
-
-            // Step 2: Get the best review (highest rating) from that user
-            $topReview = DB::table('re_reviews')
-                ->where('name', $topUser->name)
-                ->orderByDesc('rating')
-                ->first();
-
-            $topReviewData[] =[
-                'review'       => $topReview->review,
-                'rating'       => (float) $topReview->rating,
-                'name'         => $topReview->name,
-                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
-            ];
+            else{
+                // Step 2: Get the best review (highest rating) from that user
+                $topReview = DB::table('re_reviews')
+                    ->where('name', $topUser->name)
+                    ->orderByDesc('rating')
+                    ->first();
+                $topReviewData[] =[
+                    'review'       => $topReview->review,
+                    'rating'       => (float) $topReview->rating,
+                    'name'         => $topReview->name,
+                    'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+                ];
+            }
 
             $result_array = [
                 'id' => $CareerPage->id,
@@ -2778,7 +2795,7 @@ class HomeController extends Controller
             if($check){
                 return $response
                 ->setError()
-                ->setMessage('Given email address is already been subscribed.');
+                ->setMessage('You have already subscribed to our newsletter.');
             }
 
         
@@ -2790,7 +2807,7 @@ class HomeController extends Controller
         
         
 
-            return $response->setMessage(trans('Congratulations. You have successfully subscribed to our newsletters'));
+            return $response->setMessage(trans('Thank you for subscribing our newsletter'));
         } catch (Exception $ex) {
             info($ex->getMessage());
             return $response
@@ -2799,6 +2816,49 @@ class HomeController extends Controller
         }
     }
 
+
+
+
+
+       public function applyForJob(CareerApplicantRequest $request, BaseHttpResponse $response)
+    {
+        try {
+
+         
+            $contact = $this->careerApplicantRepository->getModel();
+            $contact->fill($request->input());
+
+            $file = $request->file('cv_file');
+            if(!$file->isValid()) {
+                return response()->json(['invalid_file_upload'], 400);
+            }
+            $path = public_path() . '/applicants/';
+            $rand = rand(10,1000);
+            $filename = 'CV_'.$rand.'.'.$file->getClientOriginalExtension();
+            $file->move($path, $filename );
+            $contact->cv_file = 'applicants/'.$filename;
+            $this->careerApplicantRepository->createOrUpdate($contact);
+
+            // EmailHandler::setModule(CAREER_MODULE_SCREEN_NAME)
+            // ->setVariableValues([
+            //     'candidate_name'    => $contact->name ?? 'N/A',
+            //     'candidate_subject' => $contact->subject ?? 'N/A',
+            //     'candidate_email'   => $contact->email ?? 'N/A',
+            //     'candidate_phone'   => $contact->phone ?? 'N/A',
+            //     'candidate_address' => $contact->message ?? 'N/A',
+            //     'candidate_content' => $contact->content ?? 'N/A',
+            // ])
+            // ->sendUsingTemplate('notice');
+
+            return $response->setMessage('Applied for the position successfully');
+           
+        } catch (Exception $ex) {
+            info($ex->getMessage());
+            return $response
+                ->setError()
+                ->setMessage($ex->getMessage().'There was an error in applying for job. Please try again later.');
+        }
+    }
 
 
 
@@ -2961,19 +3021,19 @@ class HomeController extends Controller
             if (!$topUser) {
                 $topReviewData = [];
             }
-
-            // Step 2: Get the best review (highest rating) from that user
-            $topReview = DB::table('re_reviews')
-                ->where('name', $topUser->name)
-                ->orderByDesc('rating')
-                ->first();
-
-            $topReviewData[] =[
-                'review'       => $topReview->review,
-                'rating'       => (float) $topReview->rating,
-                'name'         => $topReview->name,
-                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
-            ];
+            else{
+                // Step 2: Get the best review (highest rating) from that user
+                $topReview = DB::table('re_reviews')
+                    ->where('name', $topUser->name)
+                    ->orderByDesc('rating')
+                    ->first();
+                $topReviewData[] =[
+                    'review'       => $topReview->review,
+                    'rating'       => (float) $topReview->rating,
+                    'name'         => $topReview->name,
+                    'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+                ];
+            }
 
             $result_array = [
                 'id' => $BlogPage->id,
@@ -4217,19 +4277,22 @@ class HomeController extends Controller
         if (!$topUser) {
             $topReviewData = [];
         }
+        else{
+            // Step 2: Get the best review (highest rating) from that user
+            $topReview = DB::table('re_reviews')
+                ->where('name', $topUser->name)
+                ->orderByDesc('rating')
+                ->first();
+            $topReviewData[] =[
+                'review'       => $topReview->review,
+                'rating'       => (float) $topReview->rating,
+                'name'         => $topReview->name,
+                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+            ];
+        }
+       
 
-        // Step 2: Get the best review (highest rating) from that user
-        $topReview = DB::table('re_reviews')
-            ->where('name', $topUser->name)
-            ->orderByDesc('rating')
-            ->first();
-
-        $topReviewData[] =[
-            'review'       => $topReview->review,
-            'rating'       => (float) $topReview->rating,
-            'name'         => $topReview->name,
-            'designation'  => $topReview->designation ?? 'Apartments in Dubai',
-        ];
+       
 
         $result_array = [
             'id' => $ProjectPage->id,

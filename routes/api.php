@@ -18,6 +18,7 @@ Route::group([
     Route::get('career', 'HomeController@career');
     Route::get('blog/{id}', 'HomeController@getBlogDetail');
     Route::post('subscribe_newsletter', 'HomeController@subscribeNewsLetter');
+    Route::post('apply_for_job', 'HomeController@applyForJob');
      Route::get('blog_page', 'HomeController@blog');
     
     Route::get('privacy', 'HomeController@privacy');

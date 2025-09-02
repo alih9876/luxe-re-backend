@@ -19,7 +19,7 @@ class CareerApplicantRequest extends Request
         return [
             'name'        => 'required',
             'phone'    => 'required',
-            'email'      => 'required',
+            'email'      => 'required|email',
             'career_id' => 'required',
             'cv_file' => 'required|mimes:pdf,doc,docx|max:10000'
         ];
