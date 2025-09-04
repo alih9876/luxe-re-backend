@@ -29,23 +29,27 @@ use Botble\RealEstate\Repositories\Eloquent\AgentRepository;
 use Botble\RealEstate\Repositories\Interfaces\AgentInterface;
 use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\DubaiLocations;
+use Botble\RealEstate\Models\Attractions;
 use Botble\RealEstate\Models\ProjectSite;
 use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Models\FavouriteProperty;
 use Botble\RealEstate\Repositories\Caches\ProjectCacheDecorator;
 use Botble\RealEstate\Repositories\Caches\DubaiLocationCacheDecorator;
+use Botble\RealEstate\Repositories\Caches\AttractionCacheDecorator;
 use Botble\RealEstate\Repositories\Caches\ProjectSiteCacheDecorator;
 use Botble\RealEstate\Repositories\Caches\PropertyCacheDecorator;
 use Botble\RealEstate\Repositories\Caches\FeatureCacheDecorator;
 use Botble\RealEstate\Repositories\Eloquent\ProjectRepository;
 use Botble\RealEstate\Repositories\Eloquent\DubaiLocationRepository;
+use Botble\RealEstate\Repositories\Eloquent\AttractionRepository;
 use Botble\RealEstate\Repositories\Eloquent\ProjectSiteRepository;
 use Botble\RealEstate\Repositories\Eloquent\FeatureRepository;
 use Botble\RealEstate\Repositories\Eloquent\FavouritePropertyRepository;
 use Botble\RealEstate\Repositories\Eloquent\PropertyRepository;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
 use Botble\RealEstate\Repositories\Interfaces\DubaiLocationInterface;
+use Botble\RealEstate\Repositories\Interfaces\AttractionInterface;
 use Botble\RealEstate\Repositories\Interfaces\ProjectSiteInterface;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
 use Botble\RealEstate\Repositories\Interfaces\FavouritePropertyInterface;
@@ -86,6 +90,13 @@ class RealEstateServiceProvider extends ServiceProvider
             );
         });
 
+
+
+        $this->app->singleton(AttractionInterface::class, function () {
+            return new AttractionCacheDecorator(
+                new AttractionRepository(new Attractions)
+            );
+        });
 
 
         $this->app->singleton(ProjectSiteInterface::class, function () {
@@ -224,6 +235,15 @@ class RealEstateServiceProvider extends ServiceProvider
                     'icon'        => null,
                     'url'         => route('dubai_location.index'),
                     'permissions' => ['dubai_location.index'],
+                ])
+                ->registerItem([
+                    'id'          => 'cms-plugins-attractions',
+                    'priority'    => 990,
+                    'parent_id'   => 'cms-plugins-real-estate',
+                    'name'        => 'Attractions',
+                    'icon'        => null,
+                    'url'         => route('attraction.index'),
+                    'permissions' => ['attraction.index'],
                 ])
                 ->registerItem([
                     'id'          => 'cms-plugins-project-sites',

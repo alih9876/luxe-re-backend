@@ -101,6 +101,16 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
 
 
 
+        Route::group(['prefix' => 'attractions', 'as' => 'attraction.'], function () {
+            Route::resource('', 'AttractionController')->parameters(['' => 'attraction']);
+
+            Route::delete('items/destroy', [
+                'as'         => 'deletes',
+                'uses'       => 'AttractionController@deletes',
+                'permission' => 'attraction.destroy',
+            ]);
+        });
+
 
         Route::group(['prefix' => 'project_sites', 'as' => 'project_site.'], function () {
             Route::resource('', 'ProjectSiteController')->parameters(['' => 'project_site']);

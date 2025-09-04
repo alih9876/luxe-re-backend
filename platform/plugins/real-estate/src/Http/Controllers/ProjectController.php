@@ -77,15 +77,22 @@ class ProjectController extends BaseController
     public function store(ProjectRequest $request, BaseHttpResponse $response)
     {
         $request->merge(['images' => json_encode($request->input('images', []))]);
+      
         // $amenities = $request->input('amenities');
         // $request->merge(['amenities' => json_encode($amenities)]);
         $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
         $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
         $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
-        $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
+        // $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
         // $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
         $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
         $request->merge(['main_image' => json_encode($request->input('banner_image', null))]);
+
+        $request->merge(['gallery_interior' => json_encode($request->input('gallery_interior', []))]);
+        $request->merge(['logo' => json_encode($request->input('logo', null))]);
+        $request->merge(['brochure_image' => json_encode($request->input('brochure_image', null))]);
+        $request->merge(['attraction_secondary_image' => json_encode($request->input('attraction_secondary_image', null))]);
+        $request->merge(['qr_code' => json_encode($request->input('qr_code', null))]);
 
         $project = $this->projectRepository->create($request->input());
 
@@ -161,19 +168,71 @@ class ProjectController extends BaseController
                 }
     
 
+
+                if($request->input('logo')){
+                    $logoImage = json_encode($request->input('logo', null));
+                }
+                else{
+                    $logoImage = $project->logo;
+                }
+
+
+                if($request->input('gallery_interior')){
+                    $galleryInterior = json_encode($request->input('gallery_interior', null));
+                }
+                else{
+                    $galleryInterior = $project->gallery_interior;
+                }
+
+
+
+                if($request->input('brochure_image')){
+                    $brochureImage = json_encode($request->input('brochure_image', null));
+                }
+                else{
+                    $brochureImage = $project->brochure_image;
+                }
+
+
+                if($request->input('attraction_secondary_image')){
+                    $secondaryImage = json_encode($request->input('attraction_secondary_image', null));
+                }
+                else{
+                    $secondaryImage = $project->attraction_secondary_image;
+                }
+                
+
+                if($request->input('qr_code')){
+                    $qrCode = json_encode($request->input('qr_code', null));
+                }
+                else{
+                    $qrCode = $project->qr_code;
+                }
+
          $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
         $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
         $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
-        $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
+        // $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
         // $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
         $request->merge(['banner_image' => $bannerImage]);
         $request->merge(['main_image' => $bannerImage]);
+        $request->merge(['logo' => $logoImage]);
+        $request->merge(['gallery_interior' => $galleryInterior]);
+        $request->merge(['brochure_image' => $brochureImage]);
+        $request->merge(['attraction_secondary_image' => $secondaryImage]);
+        $request->merge(['qr_code' => $qrCode]);
 
 
-       ;
+         
         $this->projectRepository->createOrUpdate($project);
 
         $project->features()->sync($request->input('features', []));
+
+        $project->projectAttractionsData()->sync(collect($request->input('project_attractions.attraction_id'))
+        ->mapWithKeys(function ($id, $index) use ($request) {
+            return [$id => ['title' => $request->input('project_attractions.title')[$index] ?? null]];
+        })->toArray());
+     
 
         event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
 

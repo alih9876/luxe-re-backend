@@ -12,6 +12,7 @@ Route::group([
 
     Route::get('home', 'HomeController@home')->name('home');
     Route::get('projects', 'HomeController@getProjects');
+    Route::get('project_detail/{id}', 'HomeController@getProjectDetail')->name('project_detail');
     Route::get('about-us', 'HomeController@about_us');
     Route::get('our-team', 'HomeController@ourTeam');
     Route::get('contact-us', 'HomeController@contact');
@@ -50,7 +51,7 @@ Route::group([
 
     Route::get('property_detail/{id}', 'HomeController@getPropertyDetail');
     
-    Route::get('project_detail/{id}', 'HomeController@getProjectDetail');
+
     Route::get('blogs', 'HomeController@getBlogs');
     Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
     Route::get('community/{id}', 'HomeController@getCommunityDetail');

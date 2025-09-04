@@ -66,7 +66,7 @@ class Project extends BaseModel
         'living_type',
         'Community',
         'subcommunity',
-        'payment_plans',
+        'payment_plan_single',
         'banner_image',
         'banner_image_updated',
         'completion_status',
@@ -80,6 +80,8 @@ class Project extends BaseModel
         'faqs',
         'floor_plan_details',
         'qr_code',
+        'qr_code_desc',
+        'logo',
         'new_launch',
         'content_bayut',
         'content_property_finder',
@@ -90,6 +92,14 @@ class Project extends BaseModel
         'xml_feed',
         'bayut_feed',
         'dubizzle_feed',
+          'attraction_desc',
+            'attraction_secondary_title',
+            'attraction_secondary_desc',
+            'attraction_secondary_image',
+            'features_text',
+            'investment_potential',
+            'brochure_image',
+            'gallery_interior',
         'generic_feed'
     ];
 
@@ -128,6 +138,22 @@ class Project extends BaseModel
         return $this->hasMany(ProjectFloorPlan::class, 'project_id');
     }
 
+        public function projectAttractions(): HasMany
+    {
+        return $this->hasMany(ProjectAttractions::class, 'project_id');
+    }
+
+
+        public function projectAttractionsData()
+    {
+        return $this->belongsToMany(
+            \Botble\RealEstate\Models\Attractions::class, 
+            're_project_attractions', 
+            'project_id', 
+            'attraction_id'
+        )->withPivot('title');
+    }
+
 
     public function dubaiLocation()
     {
@@ -162,6 +188,21 @@ class Project extends BaseModel
     }
 
 
+
+     public function getGalleryInteriorAttribute($value)
+    {
+        try {
+            if ($value === '[null]') {
+                return [];
+            }
+
+            return json_decode($value) ?: [];
+        } catch (Exception $exception) {
+            return [];
+        }
+    }
+
+    
       /**
      * @return MorphTo
      */
@@ -211,6 +252,24 @@ class Project extends BaseModel
     {
         return Arr::first($this->images) ?? null;
     }
+
+
+
+
+
+    public function getSecondImageAttribute(): ?string
+    {
+        $images = $this->images;
+
+        if (!is_array($images) || count($images) < 2) {
+            return null;
+        }
+
+        $values = array_values($images); // Ensure sequential keys
+        return $values[1] ?? null;
+    }
+
+
 
     /**
      * @return string|null

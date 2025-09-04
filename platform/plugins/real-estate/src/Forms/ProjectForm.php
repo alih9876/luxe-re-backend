@@ -123,6 +123,28 @@ class ProjectForm extends FormAbstract
 
         $features = $this->featureRepository->allBy([], [], ['re_features.id', 're_features.name']);
 
+
+
+        $selectedAttractionsData = [];
+        $selectedAttractions = [];
+        if ($this->getModel()) {
+            $selectedAttractionsData = $this->getModel()->projectAttractions()->pluck('attraction_id','title')->all();
+        }
+        if(!empty($selectedAttractionsData)){
+            foreach ($selectedAttractionsData as $title => $attraction_id) {
+                $selectedAttractions[] = [
+                    'attraction_id' => $attraction_id,
+                    'title' => $title,
+                ];
+            }
+        }
+    
+        $attractions = \Botble\RealEstate\Models\Attractions::whereNotNull('image')
+        ->whereNotNull('title')
+        ->distinct()
+        ->pluck('title', 'id')
+        ->toArray();
+
         $this
         ->setupModel(new Project)
         ->setValidatorClass(ProjectRequest::class)
@@ -144,6 +166,8 @@ class ProjectForm extends FormAbstract
         
     
 
+
+     
 
         ->add('predefined_tags_section', 'html', [
             'html' => '
@@ -179,7 +203,7 @@ class ProjectForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
                     'rows' => 4,
-                    'id' => 'content-editor', // Added ID for easier targeting
+                    'id' => 'content-editor', 
                 ],
             ])
             ->add('city_id', 'customSelect', [
@@ -318,6 +342,22 @@ class ProjectForm extends FormAbstract
                 'html' => '</div>',
             ])
             ->addMetaBoxes([
+                'attraction_secondary_image'    => [
+                    'title'    => 'Project Attraction Secondary Image',
+                    'content'  => view('plugins/real-estate::partials.form-project-secondary-attraction-image',
+                        ['object' => $this->getModel()])->render(),
+                    'priority' => 0,
+                ]
+            ])
+            ->addMetaBoxes([
+                'brochure_image'    => [
+                    'title'    => 'Image Brochure',
+                    'content'  => view('plugins/real-estate::partials.form-project-brochure-image',
+                        ['object' => $this->getModel()])->render(),
+                    'priority' => 0,
+                ]
+            ])
+            ->addMetaBoxes([
                 'brochure'    => [
                     'title'    => 'PDF Brochure',
                     'content'  => view('plugins/real-estate::partials.form-brochure',
@@ -348,6 +388,30 @@ class ProjectForm extends FormAbstract
 
             
 
+            ->add('qr_code_desc', 'textarea', [
+                'label'      => 'QR Code Description',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                'attr'       => [
+                    'placeholder' => 'QR Code Description',
+                ],
+            ])
+
+
+
+            ->add('payment_plan_single', 'textarea', [
+                'label'      => trans('Payment Plan'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => trans('Payment Plan'),
+                    'data-counter' => 120,
+                ],
+            ])
+
+
+         
             ->addMetaBoxes([
                 'qr_code'    => [
                     'title'    => 'QR Code',
@@ -357,9 +421,9 @@ class ProjectForm extends FormAbstract
                 ]
             ])
             ->addMetaBoxes([
-                'payment_plan'    => [
-                    'title'    => 'Payment Plans',
-                    'content'  => view('plugins/real-estate::partials.form-payment-plans',
+                'logo'    => [
+                    'title'    => 'Logo',
+                    'content'  => view('plugins/real-estate::partials.form-project-logo',
                         ['object' => $this->getModel()])->render(),
                     'priority' => 0,
                 ]
@@ -373,6 +437,21 @@ class ProjectForm extends FormAbstract
                 ]
             ])
             
+         
+
+
+            ->addMetaBoxes([
+                'project_attractions'    => [
+                    'title'    => 'Project Attractions',
+                    'content'  => view('plugins/real-estate::partials.project-attractions',
+                        compact('selectedAttractions', 'attractions'))->render(),
+                    'priority' => 0,
+                ]
+            ])
+
+
+           
+
             ->addMetaBoxes([
                 'banner_image'    => [
                     'title'    => 'Banner Image',
@@ -383,8 +462,15 @@ class ProjectForm extends FormAbstract
             ])
             ->addMetaBoxes([
                 'image'    => [
-                    'title'    => trans('plugins/real-estate::project.form.images'),
+                    // 'title'    => trans('plugins/real-estate::project.form.images'),
+                    'title'    => trans('Gallery Exterior'),
                     'content'  => view('plugins/real-estate::partials.form-images',
+                        ['object' => $this->getModel()])->render(),
+                    'priority' => 0,
+                ],
+                'gallery_interior'    => [
+                    'title'    => trans('Gallery Interior'),
+                    'content'  => view('plugins/real-estate::partials.form-project-gallery-interior-images',
                         ['object' => $this->getModel()])->render(),
                     'priority' => 0,
                 ],
@@ -443,6 +529,73 @@ class ProjectForm extends FormAbstract
                 ],
             ])
           
+
+
+
+            ->add('features_text', 'text', [
+                'label'      => 'Features',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                'attr'       => [
+                    'placeholder' => 'Comma separated features',
+                    'class'       => 'form-control',
+                ],
+            ])
+          
+
+
+            ->add('investment_potential', 'textarea', [
+                'label'      => 'Investment Potential',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                'attr'       => [
+                    'placeholder' => 'Investment Potential',
+                ],
+            ])
+
+            ->add('attraction_desc', 'textarea', [
+                'label'      => 'Project Attraction Description',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                'attr'       => [
+                    'placeholder' => 'Project Attraction Description',
+                ],
+            ])
+          
+
+
+
+            ->add('attraction_secondary_title', 'text', [
+                'label'      => 'Project Attraction Secondary Title',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                'attr'       => [
+                    'placeholder' => 'Project Attraction Secondary Title',
+                ],
+            ])
+
+
+
+
+            ->add('attraction_secondary_desc', 'textarea', [
+                'label'      => 'Project Attraction Secondary Description',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                'attr'       => [
+                    'placeholder' => 'Project Attraction Secondary Description',
+                ],
+            ])
+
 
             ->add('rowCloseAM', 'html', [
                 'html' => '</div>',

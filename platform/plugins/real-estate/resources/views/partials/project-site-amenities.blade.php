@@ -23,64 +23,6 @@
 }
 </style>
 
-{{-- <div class="amenities-wrapper">
-    @php
-        $amenities = old('amenities', isset($object) ? json_decode($object->amenities,true) : []);
-        $available_amenities = \Botble\RealEstate\Models\Feature::all();
-    @endphp
-    <div id="amenities-container">
-        @if(is_array($amenities['amenity_id'] ?? null) && count($amenities['amenity_id']) > 0)
-            @foreach($amenities['amenity_id'] as $index => $amenity_id)
-                <div class="form-row amenity-row" id="amenity-row-{{ $index+1 }}">
-                    <div class="col-md-2 custom-amenity-icon-input">
-                        <img src="{{ asset('amenities_icons/' . ($amenities['icon'][$index] ?? 'placeholder-icon.jpg')) }}" class="custom-amenity-icon-preview" id="amenity-icon-preview-{{ $index+1 }}">
-                        <input type="file" name="amenities[icon][]" onchange="previewAmenityIcon(this, {{ $index+1 }})">
-                    </div>
-                    <div class="col-md-4 custom-amenity-dropdown">
-                        <select class="form-control" name="amenities[amenity_id][]">
-                            <option value="">Select Amenity</option>
-                            @foreach($available_amenities as $amenity)
-                                <option value="{{ $amenity->id }}" {{ $amenity->id == $amenity_id ? 'selected' : '' }}>{{ $amenity->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <input type="text" class="form-control" name="amenities[subtitle][]" placeholder="Sub-Title" value="{{ $amenities['subtitle'][$index] ?? '' }}">
-                    </div>
-                    <div class="col-md-2 text-right">
-                        @if($index == 0)
-                            <button type="button" class="btn btn-sm btn-primary add-amenity" data-row="1">+</button>
-                        @else
-                            <button type="button" class="btn btn-sm btn-danger remove-amenity" data-row="{{ $index+1 }}">-</button>
-                        @endif
-                    </div>
-                </div>
-            @endforeach
-        @else
-            <div class="form-row amenity-row" id="amenity-row-1">
-                <div class="col-md-2 custom-amenity-icon-input">
-                    <img src="{{ asset('images/placeholder-icon.jpg') }}" class="custom-amenity-icon-preview" id="amenity-icon-preview-1">
-                    <input type="file" name="amenities[icon][]" onchange="previewAmenityIcon(this, 1)">
-                </div>
-                <div class="col-md-4 custom-amenity-dropdown">
-                    <select class="form-control" name="amenities[amenity_id][]">
-                        <option value="">Select Amenity</option>
-                        @foreach($available_amenities as $amenity)
-                            <option value="{{ $amenity->id }}">{{ $amenity->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <input type="text" class="form-control" name="amenities[subtitle][]" placeholder="Sub-Title">
-                </div>
-                <div class="col-md-2 text-right">
-                    <button type="button" class="btn btn-sm btn-primary add-amenity" data-row="1">+</button>
-                </div>
-            </div>
-        @endif
-    </div>
-</div> --}}
-
 
 
 

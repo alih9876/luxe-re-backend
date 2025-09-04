@@ -103,6 +103,8 @@ class Property extends BaseModel
         'show_home',
         'service_fee_waiver',
         'video',
+        'garage',
+        'parking_spaces',
 'floor_plans',
 'payment_plans',
 'area_from',
@@ -182,6 +184,14 @@ class Property extends BaseModel
     public function property_categories(){
         return $this->hasMany('Botble\RealEstate\Models\PropertyCategories','property_id','id');
     } 
+
+
+          public function propertyAttractions(): HasMany
+    {
+        return $this->hasMany(PropertyAttractions::class, 'property_id');
+    }
+
+
     
 
 
@@ -214,6 +224,23 @@ class Property extends BaseModel
             return [];
         }
     }
+
+
+
+
+    public function getGalleryInteriorAttribute($value)
+    {
+        try {
+            if ($value === '[null]') {
+                return [];
+            }
+
+            return json_decode($value) ?: [];
+        } catch (Exception $exception) {
+            return [];
+        }
+    }
+
 
     public function getFloorPlansAttribute($value)
     {

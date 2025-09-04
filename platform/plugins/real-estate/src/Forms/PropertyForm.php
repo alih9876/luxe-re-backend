@@ -289,6 +289,18 @@ class PropertyForm extends FormAbstract
                 ],
             ])
             
+
+            ->add('garage', 'number', [
+                'label'      => 'Garage',
+                'label_attr' => ['class' => 'control-label'],
+                 'wrapper'    => [
+                    'class' => 'form-group col-md-3',
+                ],
+                'attr'       => [
+                    'placeholder'  => trans('Garage'),
+                ],
+            ])
+
             ->add('rowClose1', 'html', [
                 'html' => '</div>',
             ])
@@ -346,6 +358,18 @@ class PropertyForm extends FormAbstract
                 ],
                 'choices'    => $currencies,
             ])
+
+            ->add('parking_spaces', 'number', [
+                'label'      => 'Parking Spaces',
+                'label_attr' => ['class' => 'control-label'],
+                 'wrapper'    => [
+                    'class' => 'form-group col-md-3',
+                ],
+                'attr'       => [
+                    'placeholder'  => trans('Parking Spaces'),
+                ],
+            ])
+
             ->add('period', 'customSelect', [
                 'label'      => trans('plugins/real-estate::property.form.period'),
                 'label_attr' => ['class' => 'control-label required'],
