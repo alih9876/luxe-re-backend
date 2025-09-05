@@ -2,6 +2,7 @@
 
 namespace Botble\Page\Forms;
 
+use Assets;
 use Botble\Base\Enums\BaseStatusEnum;
 use Botble\Base\Forms\FormAbstract;
 use Botble\Page\Http\Requests\PageRequest;
@@ -20,12 +21,23 @@ class PageForm extends FormAbstract
      */
     public function buildForm()
     {
+
+         Assets::addStyles(['datetimepicker'])
+        ->addScriptsDirectly('vendor/core/plugins/real-estate/js/real-estate.js')
+        ->addStylesDirectly('vendor/core/plugins/real-estate/css/real-estate.css')
+        ->addStylesDirectly('vendor/core/plugins/real-estate/css/about-us.css')
+        ->addScriptsDirectly('vendor/core/plugins/real-estate/js/about-us.js');
+
         // Get the current page model to check its name
         $page = $this->getModel();
         $pageName = $page ? $page->name : null;
         // $pageName = $page instanceof Page ? $page->name : null;
 
         
+        $selectedMediaTypeAboutPage = [
+            'image'=>'Image',
+            'video'=>'Video',
+        ];
           // Start building form
         $form = $this
             ->setupModel(new Page)
@@ -67,6 +79,23 @@ class PageForm extends FormAbstract
             ]);
      
         if ($pageName === 'About Us' || $pageName === 'About us' || $pageName === 'ABOUT US' || $pageName === 'about us') {
+            $form->add('about_us_media_type', 'customSelect', [
+                'label'      => trans('Media Type'),
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                 'attr'       => [
+                        'class' => 'form-control select-search-full media-type-selector', // ✅ Added here
+                    ],
+                'choices'    => $selectedMediaTypeAboutPage,
+            ]);
+
+             // Start: Video Fields (wrap them)
+            $form->add('about_us_video_fields_start', 'html', [
+                'html' => '<div id="about-us-video-fields" class="about-us-media-fields video-fields">',
+            ]);
+            
             $form->add('about_us_video1', 'text', [
                 'label'      => 'About Us Video 1',
                 'label_attr' => ['class' => 'control-label'],
@@ -103,6 +132,28 @@ class PageForm extends FormAbstract
                 ],
             ]);
 
+            $form->add('about_us_video5', 'text', [
+                'label'      => 'About Us Video 5',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'About Us Video 5 link',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+            $form->add('about_us_video_fields_end', 'html', [
+                'html' => '</div>', // Close video fields
+            ]);
+
+
+              // Start: Image Fields (wrap them)
+            $form->add('about_us_image_fields_start', 'html', [
+                'html' => '<div id="about-us-image-fields" class="about-us-media-fields image-fields">',
+            ]);
+            $form->add('about_us_image1', 'mediaImage', [
+                'label'      => trans('About Us Image 1'),
+                'label_attr' => ['class' => 'control-label'],
+            ]);
             $form->add('about_us_image2', 'mediaImage', [
                 'label'      => trans('About Us Image 2'),
                 'label_attr' => ['class' => 'control-label'],
@@ -117,6 +168,16 @@ class PageForm extends FormAbstract
                 'label'      => trans('About Us Image 4'),
                 'label_attr' => ['class' => 'control-label'],
             ]);
+
+              $form->add('about_us_image5', 'mediaImage', [
+                'label'      => trans('About Us Image 5'),
+                'label_attr' => ['class' => 'control-label'],
+            ]);
+
+            $form->add('about_us_image_fields_end', 'html', [
+                'html' => '</div>', // Close image fields
+            ]);
+
         }
         if ($pageName === 'Our Team' || $pageName === 'Our team' || $pageName === 'OUR TEAM' || $pageName === 'our team') {
             $form->add('our_team_video', 'text', [
@@ -175,7 +236,8 @@ class PageForm extends FormAbstract
             ])
             ->setBreakFieldPoint('status');
 
-  
+
+         
 
         }
     }

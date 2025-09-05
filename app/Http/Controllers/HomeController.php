@@ -1829,100 +1829,7 @@ class HomeController extends Controller
         
 
 
-            $homepage_media_type = setting('homepage_media_type');
-            if($homepage_media_type){
-                $mediaType = $homepage_media_type;
-            }
-            else{
-                $mediaType = 'image';
-            }
-
-            if($mediaType == 'image'){
-                if(setting('homepage_image_1')){
-                    $media_image_or_video_1 = get_image_url(setting('homepage_image_1'));
-                }
-                else{
-                    $media_image_or_video_1 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_2')){
-                    $media_image_or_video_2 = get_image_url(setting('homepage_image_2'));
-                }
-                else{
-                    $media_image_or_video_2 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_3')){
-                    $media_image_or_video_3 = get_image_url(setting('homepage_image_3'));
-                }
-                else{
-                    $media_image_or_video_3 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_4')){
-                    $media_image_or_video_4 = get_image_url(setting('homepage_image_4'));
-                }
-                else{
-                    $media_image_or_video_4 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_5')){
-                    $media_image_or_video_5 = get_image_url(setting('homepage_image_5'));
-                }
-                else{
-                    $media_image_or_video_5 = $pageBannerImage;
-                }
-
-                if(setting('homepage_image_6')){
-                    $media_image_or_video_6 = get_image_url(setting('homepage_image_6'));
-                }
-                else{
-                    $media_image_or_video_6 = $pageBannerImage;
-                }
-            }
-            else{
-                if(setting('homepage_video_1')){
-                    $media_image_or_video_1 = get_image_url(setting('homepage_video_1'));
-                }
-                else{
-                    $media_image_or_video_1 = null;
-                }
-
-                if(setting('homepage_video_2')){
-                    $media_image_or_video_2 = get_image_url(setting('homepage_video_2'));
-                }
-                else{
-                    $media_image_or_video_2 = null;
-                }
-
-                if(setting('homepage_video_3')){
-                    $media_image_or_video_3 = get_image_url(setting('homepage_video_3'));
-                }
-                else{
-                    $media_image_or_video_3 = null;
-                }
-
-                if(setting('homepage_video_4')){
-                    $media_image_or_video_4 = get_image_url(setting('homepage_video_4'));
-                }
-                else{
-                    $media_image_or_video_4 = null;
-                }
-
-                if(setting('homepage_video_5')){
-                    $media_image_or_video_5 = get_image_url(setting('homepage_video_5'));
-                }
-                else{
-                    $media_image_or_video_5 = null;
-                }
-
-                if(setting('homepage_video_6')){
-                    $media_image_or_video_6 = get_image_url(setting('homepage_video_6'));
-                }
-                else{
-                    $media_image_or_video_6 = null;
-                }
-            }
+          
 
 
 
@@ -2150,6 +2057,27 @@ class HomeController extends Controller
             else{
                 $total_industry_rewards = 0;
             }
+
+
+
+
+            $mediaType = $AboutPage->about_us_media_type;
+            if($mediaType == 'image'){
+                $media_image_or_video_1 = get_image_url($AboutPage->about_us_image1);
+                $media_image_or_video_2 = get_image_url($AboutPage->about_us_image2);
+                $media_image_or_video_3 = get_image_url($AboutPage->about_us_image3);
+                $media_image_or_video_4 = get_image_url($AboutPage->about_us_image4);
+                $media_image_or_video_5 = get_image_url($AboutPage->about_us_image5);
+            }
+            else{
+                $media_image_or_video_1 = $AboutPage->about_us_video1;
+                $media_image_or_video_2 = $AboutPage->about_us_video2;
+                $media_image_or_video_3 = $AboutPage->about_us_video3;
+                $media_image_or_video_4 = $AboutPage->about_us_video4;
+                $media_image_or_video_5 = $AboutPage->about_us_video5;
+            }
+
+
             $result_array = [
                 'id' => $AboutPage->id,
                 'page_name' => $AboutPage->name,
@@ -2162,8 +2090,9 @@ class HomeController extends Controller
                 'media_image_or_video_2' => $media_image_or_video_2,
                 'media_image_or_video_3' => $media_image_or_video_3,
                 'media_image_or_video_4' => $media_image_or_video_4,
-                'middle_video_type' => $middleVideoType,
-                'middle_video_part' => $middleVideo,
+                'media_image_or_video_5' => $media_image_or_video_5,
+                // 'middle_video_type' => $middleVideoType,
+                // 'middle_video_part' => $middleVideo,
                 // 'total_agents' => (int)$top_performing_agents,
                 // 'total_offices' => (int)$total_offices,
                 // 'total_closed_deals' => (int)$total_closed_deals,

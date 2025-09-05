@@ -110,6 +110,24 @@ class ProjectController extends BaseController
     
 
             $project->features()->sync($request->input('features', []));
+
+
+              if($request->input('project_attractions'))
+            {
+                 // Flatten the array and check if all values are null/empty
+                $allEmpty = collect($request->input('project_attractions'))->flatten()->every(fn($value) => empty($value));
+                if ($allEmpty) {
+                }
+                else{
+                    $project->projectAttractionsData()->sync(collect($request->input('project_attractions.attraction_id'))
+                    ->mapWithKeys(function ($id, $index) use ($request) {
+                        return [$id => ['title' => $request->input('project_attractions.title')[$index] ?? null]];
+                    })->toArray());
+                }
+                 
+            }   
+
+
         }
 
         event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
@@ -228,10 +246,22 @@ class ProjectController extends BaseController
 
         $project->features()->sync($request->input('features', []));
 
-        $project->projectAttractionsData()->sync(collect($request->input('project_attractions.attraction_id'))
-        ->mapWithKeys(function ($id, $index) use ($request) {
-            return [$id => ['title' => $request->input('project_attractions.title')[$index] ?? null]];
-        })->toArray());
+        if($request->input('project_attractions'))
+        {
+             // Flatten the array and check if all values are null/empty
+            $allEmpty = collect($request->input('project_attractions'))->flatten()->every(fn($value) => empty($value));
+            if ($allEmpty) {
+            }
+            else{
+                $project->projectAttractionsData()->sync(collect($request->input('project_attractions.attraction_id'))
+                ->mapWithKeys(function ($id, $index) use ($request) {
+                    return [$id => ['title' => $request->input('project_attractions.title')[$index] ?? null]];
+                })->toArray());
+            }
+             
+        }        
+
+      
      
 
         event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));

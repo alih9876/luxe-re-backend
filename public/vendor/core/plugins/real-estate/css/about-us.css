@@ -1,0 +1,9 @@
+#about-us-video-fields,
+#about-us-image-fields {
+    display: none;
+}
+
+#about-us-video-fields.visible,
+#about-us-image-fields.visible {
+    display: block;
+}
