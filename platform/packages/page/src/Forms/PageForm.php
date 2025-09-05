@@ -178,6 +178,72 @@ class PageForm extends FormAbstract
                 'html' => '</div>', // Close image fields
             ]);
 
+            $form->add('br_tag_1', 'html', [
+                'html' => '<br>',
+            ]);
+
+            $form->add('images_videos_section_2_start', 'html', [
+                'html' => '<hr>',
+            ]);
+
+            $form->add('images_videos_section_2_title', 'html', [
+                'html' => '<h5>We Are Available In Many Areas Section:</h5>',
+            ]);
+
+
+            $form->add('images_videos_section_2_end', 'html', [
+                'html' => '<hr>',
+            ]);
+
+
+
+
+
+            $form->add('about_us_sectiontwo_video_1', 'text', [
+                'label'      => 'Video 1',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Video 1 link',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+            $form->add('about_us_sectiontwo_image_1', 'mediaImage', [
+                'label'      => trans('Image 1'),
+                'label_attr' => ['class' => 'control-label'],
+            ]);
+       
+
+            $form->add('about_us_sectiontwo_video_2', 'text', [
+                'label'      => 'Video 2',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Video 2 link',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+            $form->add('about_us_sectiontwo_image_2', 'mediaImage', [
+                'label'      => trans('Image 2'),
+                'label_attr' => ['class' => 'control-label'],
+            ]);
+
+          
+            $form->add('about_us_sectiontwo_video_3', 'text', [
+                'label'      => 'Video 3',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Video 3 link',
+                    'data-counter' => 120,
+                ],
+            ]);
+            $form->add('about_us_sectiontwo_image_3', 'mediaImage', [
+                'label'      => trans('Image 3'),
+                'label_attr' => ['class' => 'control-label'],
+            ]);
+           
+
+
         }
         if ($pageName === 'Our Team' || $pageName === 'Our team' || $pageName === 'OUR TEAM' || $pageName === 'our team') {
             $form->add('our_team_video', 'text', [
