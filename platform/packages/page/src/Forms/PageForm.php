@@ -178,6 +178,26 @@ class PageForm extends FormAbstract
                 'html' => '</div>', // Close image fields
             ]);
 
+
+
+            $form->add('about_us_main_video', 'text', [
+                'label'      => 'About Page Main Video',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'About Page Main Video link',
+                    'data-counter' => 120,
+                ],
+            ]);
+
+
+
+
+            $form->add('about_us_assisting_section_image', 'mediaImage', [
+                'label'      => trans('Assisting Individuals Section Image'),
+                'label_attr' => ['class' => 'control-label'],
+            ]);
+
+
             $form->add('br_tag_1', 'html', [
                 'html' => '<br>',
             ]);

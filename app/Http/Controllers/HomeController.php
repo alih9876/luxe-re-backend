@@ -2109,8 +2109,8 @@ class HomeController extends Controller
                 'total_years_of_work' => $total_years_of_work < 10 ? sprintf('%02d', $total_years_of_work) : (string)$total_years_of_work,
                 'total_industry_rewards' => $total_industry_rewards < 10 ? sprintf('%02d', $total_industry_rewards) : (string)$total_industry_rewards,
 
-                'image_1' => $AboutPage->about_us_video1? $AboutPage->about_us_video1 :get_image_url('video/about_page_1.mp4'),
-                'image_2' =>$AboutPage->image? get_image_url($AboutPage->image) : get_image_url('projects-1/pr2.png'),
+                'image_1' => $AboutPage->about_us_main_video? $AboutPage->about_us_main_video :get_image_url('video/about_page_1.mp4'),
+                'image_2' =>$AboutPage->about_us_assisting_section_image? get_image_url($AboutPage->about_us_assisting_section_image) : get_image_url('projects-1/pr2.png'),
                 'top_agents' => $topAgents,
                 'featured_communities' => $featuredCommunitiesData,
                 'video_image_section' => [

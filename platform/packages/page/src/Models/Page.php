@@ -92,6 +92,8 @@ class Page extends BaseModel
         'about_us_sectiontwo_image_2',
         'about_us_sectiontwo_video_3',
         'about_us_sectiontwo_image_3',
+        'about_us_main_video',
+        'about_us_assisting_section_image',
         'our_team_video',
         'our_team_title',
         'our_team_sub_title',
