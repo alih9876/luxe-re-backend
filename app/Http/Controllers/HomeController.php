@@ -1519,6 +1519,7 @@ class HomeController extends Controller
            $instagram =setting('theme-flex-home-instagram') ?? null;
            $linkedin =setting('theme-flex-home-linkedin') ?? null;
            $youtube =setting('theme-flex-home-youtube') ?? null;
+           $tiktok =setting('theme-flex-home-tiktok') ?? null;
             $middleVideo =setting('middle_video') ?? null;
             $middleVideoType =setting('middle_video_type') ?? null;
             if($middleVideoType == 'file'){
@@ -1562,7 +1563,7 @@ class HomeController extends Controller
             'total_customers' => $total_customers,
             'total_revenue' => $total_revenue,
             'total_years_of_work' => $total_years_of_work,
-             'total_agents' => $top_performing_agents,
+            'total_agents' => $top_performing_agents,
             'total_languages' => $total_languages,
             'total_properties' => $totalProperties,
             'top_agents' => $topAgents,
@@ -1573,6 +1574,7 @@ class HomeController extends Controller
             'instagram' => $instagram,
             'linkedin' => $linkedin,
             'youtube' => $youtube,
+            'tiktok' => $tiktok,
         ];
    
      
@@ -2112,12 +2114,19 @@ class HomeController extends Controller
                 'top_agents' => $topAgents,
                 'featured_communities' => $featuredCommunitiesData,
                 'video_image_section' => [
-                    'video_1' => $AboutPage->about_us_video2? $AboutPage->about_us_video2 :get_image_url('video/about_page_2.mp4'),
-                    'image_1' => $AboutPage->about_us_image2? get_image_url($AboutPage->about_us_image2) :get_image_url('images/c3.png'),
-                    'video_2' => $AboutPage->about_us_video3? $AboutPage->about_us_video3 :get_image_url('video/about_page_3.mp4'),
-                    'image_2' => $AboutPage->about_us_image3? get_image_url($AboutPage->about_us_image3) :get_image_url('images/c2.png'),
-                    'video_3' => $AboutPage->about_us_video4? $AboutPage->about_us_video4 :get_image_url('video/about_page_4.mp4'),
-                    'image_3' => $AboutPage->about_us_image4? get_image_url($AboutPage->about_us_image4) :get_image_url('images/c1.png'),
+                    // 'video_1' => $AboutPage->about_us_video2? $AboutPage->about_us_video2 :get_image_url('video/about_page_2.mp4'),
+                    // 'image_1' => $AboutPage->about_us_image2? get_image_url($AboutPage->about_us_image2) :get_image_url('images/c3.png'),
+                    // 'video_2' => $AboutPage->about_us_video3? $AboutPage->about_us_video3 :get_image_url('video/about_page_3.mp4'),
+                    // 'image_2' => $AboutPage->about_us_image3? get_image_url($AboutPage->about_us_image3) :get_image_url('images/c2.png'),
+                    // 'video_3' => $AboutPage->about_us_video4? $AboutPage->about_us_video4 :get_image_url('video/about_page_4.mp4'),
+                    // 'image_3' => $AboutPage->about_us_image4? get_image_url($AboutPage->about_us_image4) :get_image_url('images/c1.png'),
+
+                    'video_1' => get_image_url('video/about_page_2.mp4'),
+                    'image_1' => get_image_url('images/c3.png'),
+                    'video_2' => get_image_url('video/about_page_3.mp4'),
+                    'image_2' => get_image_url('images/c2.png'),
+                    'video_3' => get_image_url('video/about_page_4.mp4'),
+                    'image_3' => get_image_url('images/c1.png'),
                 ],
                 'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,

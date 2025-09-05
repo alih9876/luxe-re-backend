@@ -234,6 +234,12 @@
                                 </div>
                     </div> --}}
 
+
+                            <div class="form-group">
+                                <label class="text-title-field" for="theme-flex-home-tiktok">{{ trans('TikTok') }}</label>
+                                <input type="url" class="next-input" name="theme-flex-home-tiktok" id="theme-flex-home-tiktok" value="{{ setting('theme-flex-home-tiktok') }}">
+                            </div>
+
                             <div class="form-group">
                                 <label class="text-title-field" for="total_customers">{{ trans('Total Customers') }}</label>
                                 <input type="number" class="next-input" name="total_customers" id="total_customers" value="{{ setting('total_customers') }}">
