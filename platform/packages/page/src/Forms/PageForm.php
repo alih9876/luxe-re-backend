@@ -101,7 +101,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'About Us Video 1 link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
 
@@ -110,7 +110,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'About Us Video 2 link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
 
@@ -119,7 +119,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'About Us Video 3 link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
 
@@ -128,7 +128,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'About Us Video 4 link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
 
@@ -137,7 +137,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'About Us Video 5 link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
 
@@ -185,7 +185,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'About Page Main Video link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
 
@@ -224,7 +224,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'Video 1 link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
 
@@ -239,7 +239,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'Video 2 link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
 
@@ -254,7 +254,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'Video 3 link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
             $form->add('about_us_sectiontwo_image_3', 'mediaImage', [
@@ -271,7 +271,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'Video link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
 
@@ -281,7 +281,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'Title',
-                    'data-counter' => 120,
+                    'data-counter' => 300,
                 ],
             ]);
 
@@ -302,7 +302,7 @@ class PageForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'Video link',
-                    'data-counter' => 120,
+                    // 'data-counter' => 120,
                 ],
             ]);
         }

@@ -3903,13 +3903,134 @@ class HomeController extends Controller
 
     
 
+
+
+        $featuredCommunitiesData = array();
+        $getFeaturedCommunities = DubaiLocations::select('re_dubai_locations.*')
+        ->where('is_featured', 1)
+        ->whereIn('id', function($q) {
+            $q->selectRaw('MAX(id)')
+              ->from('re_dubai_locations')
+              ->where('is_featured', 1)
+              ->groupBy('community');
+        })
+        ->orderBy('id', 'DESC')
+        ->limit(3)
+        ->get();
+         if(!$getFeaturedCommunities->isEmpty()){
+            foreach ($getFeaturedCommunities as $key => $getFeaturedCommunity) {
+                if($getFeaturedCommunity->banner_image){
+                     $getFeaturedCommunityImageNew = get_image_url($getFeaturedCommunity->banner_image_updated);
+                        if($getFeaturedCommunityImageNew != null){
+                            $getFeaturedCommunityImage = $getFeaturedCommunityImageNew;
+                        }
+                        else{
+                             $getFeaturedCommunityImage = get_image_url($getFeaturedCommunity->banner_image);
+                        }
+                }
+                else{
+                    $getFeaturedCommunityImage = get_image_url('community_image2.jpeg');  
+                }
+            
+                $checkSlug = Slug::where('reference_id',$getFeaturedCommunity->id)->where('prefix','communities')->first();
+                if($checkSlug){
+                    $slugDatCommunity= $checkSlug->key;
+                }
+                else{
+                    continue;
+                }
+
+               $featuredCommunitiesData[] = [
+                    'id' => $getFeaturedCommunity->id,
+                    'slug' => $slugDatCommunity,
+                    'name' => $getFeaturedCommunity->community,
+                    'image' => $getFeaturedCommunityImage,
+               ];
+            }
+        }
+
+
+
+        $featuredDevelopersData = array();
+        $getFeaturedDevelopers = Investor::select('re_investors.*')
+        // ->where('is_featured', 1)
+        ->where('status', 'published')
+        ->orderBy('id', 'DESC')
+        ->limit(5)
+        ->get();
+        if(!$getFeaturedDevelopers->isEmpty()){
+            foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                if($getFeaturedDeveloper->developer_logo){
+                        $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                        $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                        $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                        // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                        // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                        // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                }
+                else{
+                    $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                }
+            
+                $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                if($checkSlug){
+                    $slugDatDeveloper= $checkSlug->key;
+                }
+                else{
+                    continue;
+                }
+
+               $featuredDevelopersData[] = [
+                    'id' => $getFeaturedDeveloper->id,
+                    'slug' => $slugDatDeveloper,
+                    'logo' => $logo,
+               ];
+            }
+        }
+
+
+
+           // Step 1: Find the user with most reviews and highest average rating
+        $topUser = DB::table('re_reviews')
+            ->select('name', 'designation', DB::raw('COUNT(*) as review_count, AVG(rating) as avg_rating'))
+            ->groupBy('name', 'designation')
+            ->orderByDesc('review_count')
+            ->orderByDesc('avg_rating')
+            ->first();
+
+        if (!$topUser) {
+            $topReviewData = [];
+        }
+        else{
+            // Step 2: Get the best review (highest rating) from that user
+            $topReview = DB::table('re_reviews')
+                ->where('name', $topUser->name)
+                ->orderByDesc('rating')
+                ->first();
+            $topReviewData[] =[
+                'review'       => $topReview->review,
+                'rating'       => (float) $topReview->rating,
+                'name'         => $topReview->name,
+                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+            ];
+        }
+       
+
+
+
         $result_array = [
             'id' => $PropertyPage->id,
             'page_name' => $PropertyPage->name,
+            'page_title' => $PropertyPage->page_title,
+            'page_description' => $PropertyPage->page_description,
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
-            'banner_image'=> $pageBannerImage,
-            'sale_properties' => $sale_properties,
+            'properties_section' => $sale_properties,
+            // 'sale_properties' => $sale_properties,
+            'popular_searches' => $featuredCommunitiesData,
+            'top_review' => $topReviewData,
+            'popular_developers' => $featuredDevelopersData,
         ];
    
 
@@ -4026,9 +4147,13 @@ class HomeController extends Controller
                     $slugDat = $newSlug->key;
                 }
 
+                $dubaiLocationLat = null;
+                $dubaiLocationLng = null;
                 if($top->dubai_location){
                     $getDubaiLocation = $top->dubai_location;
                     $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocationLat = $getDubaiLocation->lat;
+                    $dubaiLocationLng = $getDubaiLocation->lng;
                 }
                 else{
                     $dubaiLocation= $top->location;
@@ -4088,12 +4213,20 @@ class HomeController extends Controller
                         return asset('storage/' . $relativePath);
                     }, $projImages);
                 }
+                if($dubaiLocationLat == null){
+                    $dubaiLocationLat = $top->lat;
+                }
+                if($dubaiLocationLng == null){
+                    $dubaiLocationLng = $top->lng;
+                }
                 $topProjects[] = [
                     'id' => $top->id,
                     'name' => $top->name,
                     'slug' => $slugDat,
                     'price_from' => $top->price_from,
                     'location' => $dubaiLocation,
+                    'lat' => $dubaiLocationLat,
+                    'lng' => $dubaiLocationLng,
                     'devevloper' => $developerName,
                     'handover' => $top->date_finish,
                     'agent_data' => $agentData,
