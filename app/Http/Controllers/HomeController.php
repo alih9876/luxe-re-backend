@@ -1134,6 +1134,8 @@ class HomeController extends Controller
             'projects_found' => $totalProjects,
             'projects' => $topProjects
         ];
+
+        $totalProjects = Project::where('status','selling')->count();
         $getSaleProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->orderBy('id','DESC')->limit(3)->get();
         $getRentProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Rent','rent'])->orderBy('id','DESC')->limit(3)->get();
         if(!$getSaleProperties->isEmpty()){
@@ -3527,37 +3529,27 @@ class HomeController extends Controller
     {
 
         $sale_properties = array();
-        $saleProperties = array();
-        $rentProperties = array();
-        $offPlanProperties = array();
-        $propertyRepository = app(PropertyInterface::class);
-        $currentPage = $request->input('page', 1); // default to 1 if not passed
-    
-        $filters = [
-            /*'purpose' => 'sale',*/
-            'purpose' => 'Sale',
-        ];
-
-        $params = [
-            'paginate' => [
-                'per_page'      => 12,
-                // 'current_paged' => 1,
-                'current_paged' => $currentPage,
-            ],
-            'order_by' => ['re_properties.created_at' => 'DESC'],
-        ];
-
-        $forSaleProperties = $propertyRepository->getProperties($filters, $params);
-     
-        $forSaleProperties=$forSaleProperties['props'];
-        if(!$forSaleProperties->isEmpty()){
-            foreach ( $forSaleProperties as $key => $value) {
-                /////////////////////////////////////////////////////////////
-                $checkSlug = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
+        $salePropertiesData = array();
+        $totalProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->count();
+        $getSaleProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->orderBy('id','DESC')->paginate(8);
+        // $getRentProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Rent','rent'])->orderBy('id','DESC')->limit(3)->get();
+        if(!$getSaleProperties->isEmpty()){
+            foreach ($getSaleProperties as $key => $value) {
+                $agentData2 = array();
+                $multiSaleImages = array();
+                $salePropImages = $value->images;
+                if(!empty($salePropImages)){
+                    // Map relative paths to asset URLs
+                    $multiSaleImages = array_map(function ($relativePath) {
+                        return asset('storage/' . $relativePath);
+                    }, $salePropImages);
+                }
+              
+                 $checkSlug = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
                 if($checkSlug){
-                    $checkSlug->key = Str::slug($value->name);
-                    $checkSlug->updated_at = Carbon::now();
-                    $checkSlug->update();
+                    // $checkSlug->key = Str::slug($value->name);
+                    // $checkSlug->updated_at = Carbon::now();
+                    // $checkSlug->update();
                     $slugDat = $checkSlug->key;
                 }
                 else
@@ -3573,16 +3565,25 @@ class HomeController extends Controller
                 }
                 //////////////////////////////////////////////////////////////////
 
+                
                 if($value->agent){
                     $valueAgent = $value->agent;
-                    $agentPhone = $valueAgent->phone;
-                    $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = $agentPhone;
+                    if($valueAgent->phone && $valueAgent->profile_image){
+                        $agentPhone = $valueAgent->phone;
+                        $agentImage = get_object_image($valueAgent->profile_image);
+                        $agentWhatsApp = $agentPhone;
+                        $agentData2 = [
+                            'image' => $agentImage,
+                            'phone' => $agentPhone,
+                            'whatsApp' => $agentWhatsApp,
+                        ];
+                    }
+                    else{
+                        $agentData2 = [];
+                    }     
                 }
                 else{
-                    $agentPhone = null;
-                    $agentEmail = null;
-                    $agentWhatsApp = null;
+                   $agentData2 = [];
                 }
                 if($value->default_image){
                      $propertyDefaultImage = asset('storage/' . $value->default_image);
@@ -3590,6 +3591,7 @@ class HomeController extends Controller
                 else{
                      $propertyDefaultImage = null;
                 }
+              
                 $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
                 if($slugData){
                     $propSlug = $slugData->key;
@@ -3598,291 +3600,85 @@ class HomeController extends Controller
                     $propSlug = null; 
                 }
 
+    
+                $dubaiLocationLat = null;
+                $dubaiLocationLng = null;
                 if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
                     $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocationLat = $getDubaiLocation->lat;
+                    $dubaiLocationLng = $getDubaiLocation->long;
                 }
                 else{
                     $dubaiLocation= $value->location;
                 }
 
-                $saleProperties[] = [
+                $propertyCategoryIDs = array();
+                $valuePropertyCategories = array();
+                $getPropertyCategories = PropertyCategories::where('property_id',$value->id)->get();
+                if(!$getPropertyCategories->isEmpty()){
+                    foreach ($getPropertyCategories as $key => $value2) {
+                        $propertyCategoryIDs[] = $value2->category_id;
+                    }
+                }
+                 
+                $propertyCategoryIDs = array_unique($propertyCategoryIDs);
+                $getCategories = Category::whereIn('id',$propertyCategoryIDs)->where('status','published')->get();
+                if(!$getCategories->isEmpty()){
+                    foreach ($getCategories as $key => $value3) {
+                        $valuePropertyCategories[] = $value3->name;
+                    }
+                }
+                else{
+                    $valuePropertyCategories[] = $value->category->name;
+                }
+              
+
+                if($dubaiLocationLat == null){
+                    $dubaiLocationLat = $value->lat;
+                }
+                if($dubaiLocationLng == null){
+                    $dubaiLocationLng = $value->long;
+                }
+
+                $salePropertiesData[] = [
                     'id' => $value->id,
-                    'project_id' => $value->project_id,
-                    'purpose' => $value->purpose,
-                    'completion_status' => $value->completion_status,
-                    'name' => $value->name,
                     'slug' => $propSlug,
-                    'image' => $propertyDefaultImage,
-                    'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
-                    'price' => $value->price ? $value->price : 0,
-                    'type' => $value->category ? $value->category->name : '',
-                    'location' => $dubaiLocation,
-                    'number_bedroom' => $value->number_bedroom,
-                    'number_bathroom' => $value->number_bathroom,
-                    'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
-                    'agent_phone' => $agentPhone,
-                    'agent_email' => $agentEmail,
-                    'agent_whatsapp' => $agentWhatsApp,
-                ];   
-            }
-            $salePropertiesResult = [
-                'data' => $saleProperties,
-                'pagination' => [
-                    'total' => $forSaleProperties->total(),
-                    'per_page' => $forSaleProperties->perPage(),
-                    'current_page' => $forSaleProperties->currentPage(),
-                    'last_page' => $forSaleProperties->lastPage(),
-                    'from' => $forSaleProperties->firstItem(),
-                    'to' => $forSaleProperties->lastItem(),
-                    'links' => [
-                        'first' => $forSaleProperties->url(1),
-                        'last' => $forSaleProperties->url($forSaleProperties->lastPage()),
-                        'prev' => $forSaleProperties->previousPageUrl(),
-                        'next' => $forSaleProperties->nextPageUrl(),
-                    ],
-                ],
-            ];
-        }
-        else{
-            $salePropertiesResult = [];
-        }
-    
-        $filters['purpose'] = 'Rent';
-        $forRentProperties = $propertyRepository->getProperties($filters, $params);
-        $forRentProperties=$forRentProperties['props'];
-        if(!$forRentProperties->isEmpty()){
-            foreach ( $forRentProperties as $key => $value) {
-                  /////////////////////////////////////////////////////////////
-                  $checkSlug2 = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
-                  if($checkSlug2){
-                      $checkSlug2->key = Str::slug($value->name);
-                      $checkSlug2->updated_at = Carbon::now();
-                      $checkSlug2->update();
-                      $slugDat2 = $checkSlug2->key;
-                  }{
-                      $newSlug2 = new Slug;
-                      $newSlug2->key = Str::slug($value->name);
-                      $newSlug2->reference_id = $value->id;
-                      $newSlug2->reference_type = 'Botble\RealEstate\Models\Property';
-                      $newSlug2->prefix = 'properties';
-                      $newSlug2->created_at = Carbon::now();
-                      $newSlug2->save();
-                      $slugDat2 = $newSlug2->key;
-                  }
-                  //////////////////////////////////////////////////////////////////
-                if($value->agent){
-                    $valueAgent = $value->agent;
-                    $agentPhone = $valueAgent->phone;
-                    $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = $agentPhone;
-                }
-                else{
-                    $agentPhone = null;
-                    $agentEmail = null;
-                    $agentWhatsApp = null;
-                }
-                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
-                if($slugData){
-                    $propSlug2 = $slugData->key;
-                }
-                else{
-                    $propSlug2 = null; 
-                }
-
-                if($value->dubai_location){
-                    $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation2=$getDubaiLocation->city;
-                }
-                else{
-                    $dubaiLocation2= $value->location;
-                }
-
-                if($value->default_image){
-                    $propertyDefaultImage2 = asset('storage/' . $value->default_image);
-                }
-                else{
-                     $propertyDefaultImage2 = null;
-                }
-
-                $rentProperties[] = [
-                    'id' => $value->id,
-                    'project_id' => $value->project_id,
                     'purpose' => $value->purpose,
-                    'completion_status' => $value->completion_status,
                     'name' => $value->name,
-                    'slug' => $propSlug2,
-                    'image' => $propertyDefaultImage2,
-                    'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
+                    // 'image' => $propertyDefaultImage,
+                    'images' => $multiSaleImages,
                     'price' => $value->price ? $value->price : 0,
-                    'type' => $value->category ? $value->category->name : '',
-                    'location' => $dubaiLocation2,
-                    'number_bedroom' => $value->number_bedroom,
-                    'number_bathroom' => $value->number_bathroom,
+                    'location' => $dubaiLocation,
+                    'lat' => $dubaiLocationLat,
+                    'long' => $dubaiLocationLng,
+                    'agent_data' => $agentData2,
+                    'number_bedroom' => $value->number_bedroom ?? 0,
+                    'number_bathroom' => $value->number_bathroom ?? 0,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
-                    'agent_phone' => $agentPhone,
-                    'agent_email' => $agentEmail,
-                    'agent_whatsapp' => $agentWhatsApp,
+                    'property_categories' => $valuePropertyCategories,     
                 ];  
             }
-
-            $rentPropertiesResult = [
-                'data' => $rentProperties,
-                'pagination' => [
-                    'total' => $forRentProperties->total(),
-                    'per_page' => $forRentProperties->perPage(),
-                    'current_page' => $forRentProperties->currentPage(),
-                    'last_page' => $forRentProperties->lastPage(),
-                    'from' => $forRentProperties->firstItem(),
-                    'to' => $forRentProperties->lastItem(),
-                    'links' => [
-                        'first' => $forRentProperties->url(1),
-                        'last' => $forRentProperties->url($forRentProperties->lastPage()),
-                        'prev' => $forRentProperties->previousPageUrl(),
-                        'next' => $forRentProperties->nextPageUrl(),
-                    ],
-                ],
-            ];
         }
-        else{
-            $rentPropertiesResult = [];
-        }
-
-
-
-        $filters = [
-            'completion_status' => 'off_plan',
-        ];
-        $forOffPlanProperties = $propertyRepository->getProperties($filters, $params);
-        $forOffPlanProperties=$forOffPlanProperties['props'];
-        if(!$forOffPlanProperties->isEmpty()){
-            foreach ( $forOffPlanProperties as $key => $value) {
-                   /////////////////////////////////////////////////////////////
-                   $checkSlug3 = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
-                   if($checkSlug3){
-                       $checkSlug3->key = Str::slug($value->name);
-                       $checkSlug3->updated_at = Carbon::now();
-                       $checkSlug3->update();
-                       $slugDat3 = $checkSlug3->key;
-                   }{
-                       $newSlug3 = new Slug;
-                       $newSlug3->key = Str::slug($value->name);
-                       $newSlug3->reference_id = $value->id;
-                       $newSlug3->reference_type = 'Botble\RealEstate\Models\Property';
-                       $newSlug3->prefix = 'properties';
-                       $newSlug3->created_at = Carbon::now();
-                       $newSlug3->save();
-                       $slugDat3 = $newSlug3->key;
-                   }
-                   //////////////////////////////////////////////////////////////////
-
-                if($value->agent){
-                    $valueAgent = $value->agent;
-                    $agentPhone = $valueAgent->phone;
-                    $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = $agentPhone;
-                }
-                else{
-                    $agentPhone = null;
-                    $agentEmail = null;
-                    $agentWhatsApp = null;
-                }
-                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
-                if($slugData){
-                    $propSlug3 = $slugData->key;
-                }
-                else{
-                    $propSlug3 = null; 
-                }
-
-                if($value->dubai_location){
-                    $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation3=$getDubaiLocation->city;
-                }
-                else{
-                    $dubaiLocation3= $value->location;
-                }
-
-                if($value->default_image){
-                    $propertyDefaultImage3 = asset('storage/' . $value->default_image);
-                }
-                else{
-                     $propertyDefaultImage3 = null;
-                }
-
-                $offPlanProperties[] = [
-                    'id' => $value->id,
-                    'project_id' => $value->project_id,
-                    'purpose' => $value->purpose,
-                    'completion_status' => $value->completion_status,
-                    'name' => $value->name,
-                    'slug' => $propSlug3,
-                    'image' => $propertyDefaultImage3,
-                    'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
-                    'price' => $value->price ? $value->price : 0,
-                    'type' => $value->category ? $value->category->name : '',
-                    'location' => $dubaiLocation3,
-                    'number_bedroom' => $value->number_bedroom,
-                    'number_bathroom' => $value->number_bathroom,
-                    'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
-                    'agent_phone' => $agentPhone,
-                    'agent_email' => $agentEmail,
-                    'agent_whatsapp' => $agentWhatsApp,
-                ];   
-            }
-
-            $offPlanPropertiesResult = [
-                'data' => $offPlanProperties,
-                'pagination' => [
-                    'total' => $forOffPlanProperties->total(),
-                    'per_page' => $forOffPlanProperties->perPage(),
-                    'current_page' => $forOffPlanProperties->currentPage(),
-                    'last_page' => $forOffPlanProperties->lastPage(),
-                    'from' => $forOffPlanProperties->firstItem(),
-                    'to' => $forOffPlanProperties->lastItem(),
-                    'links' => [
-                        'first' => $forOffPlanProperties->url(1),
-                        'last' => $forOffPlanProperties->url($forOffPlanProperties->lastPage()),
-                        'prev' => $forOffPlanProperties->previousPageUrl(),
-                        'next' => $forOffPlanProperties->nextPageUrl(),
-                    ],
-                ],
-            ];
-
-            // $resultOffplanProperties = [
-            //     'testmonials' => $testmonials,
-            // ];
-
-
-            // $responseData = [
-            //     'testmonials' => $testmonials,
-            //     'pagination' => [
-            //         'total' => $getData->total(),
-            //         'per_page' => $getData->perPage(),
-            //         'current_page' => $getData->currentPage(),
-            //         'last_page' => $getData->lastPage(),
-            //         'from' => $getData->firstItem(),
-            //         'to' => $getData->lastItem(),
-            //         'links' => [
-            //             'first' => $getData->url(1),
-            //             'last' => $getData->url($getData->lastPage()),
-            //             'prev' => $getData->previousPageUrl(),
-            //             'next' => $getData->nextPageUrl(),
-            //         ],
-            //     ],
-            // ];
-
-        }
-        else{
-            $offPlanPropertiesResult = [];
-        }
-
 
         $result_array = array();
+        // Pagination metadata
+        $pagination = [
+            'current_page' => $getSaleProperties->currentPage(),
+            'last_page' => $getSaleProperties->lastPage(),
+            'per_page' => $getSaleProperties->perPage(),
+            'total' => $getSaleProperties->total(),
+            'next_page_url' => $getSaleProperties->nextPageUrl(),
+            'prev_page_url' => $getSaleProperties->previousPageUrl(),
+            'from' => $getSaleProperties->firstItem(),
+            'to' => $getSaleProperties->lastItem(),
+        ];
+
+
         $sale_properties = [
-            'forSale' => $salePropertiesResult,
-            'forRent' => $rentPropertiesResult,
-            'forOffPlan' => $offPlanPropertiesResult,
+            'properties_found' => $totalProperties,
+            'properties' => $salePropertiesData,
+            'pagination' => $pagination,
         ];
 
         $PropertyPage = Page::where('name','Properties')->first();
@@ -3902,8 +3698,6 @@ class HomeController extends Controller
         }
 
     
-
-
 
         $featuredCommunitiesData = array();
         $getFeaturedCommunities = DubaiLocations::select('re_dubai_locations.*')
@@ -4153,7 +3947,7 @@ class HomeController extends Controller
                     $getDubaiLocation = $top->dubai_location;
                     $dubaiLocation=$getDubaiLocation->city;
                     $dubaiLocationLat = $getDubaiLocation->lat;
-                    $dubaiLocationLng = $getDubaiLocation->lng;
+                    $dubaiLocationLng = $getDubaiLocation->long;
                 }
                 else{
                     $dubaiLocation= $top->location;
@@ -4217,7 +4011,7 @@ class HomeController extends Controller
                     $dubaiLocationLat = $top->lat;
                 }
                 if($dubaiLocationLng == null){
-                    $dubaiLocationLng = $top->lng;
+                    $dubaiLocationLng = $top->long;
                 }
                 $topProjects[] = [
                     'id' => $top->id,
@@ -4226,7 +4020,7 @@ class HomeController extends Controller
                     'price_from' => $top->price_from,
                     'location' => $dubaiLocation,
                     'lat' => $dubaiLocationLat,
-                    'lng' => $dubaiLocationLng,
+                    'long' => $dubaiLocationLng,
                     'devevloper' => $developerName,
                     'handover' => $top->date_finish,
                     'agent_data' => $agentData,
