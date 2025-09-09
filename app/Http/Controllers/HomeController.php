@@ -2770,7 +2770,7 @@ class HomeController extends Controller
             }
         
         
-            EmailHandler::setModule('newsletter')
+            EmailHandler::setModule(CONTACT_MODULE_SCREEN_NAME)
             ->setVariableValues([
                 'name'    => $new->name ?? 'N/A',
                 'email'   => $new->email ?? 'N/A',
@@ -2814,7 +2814,10 @@ class HomeController extends Controller
             $contact->cv_file = 'applicants/'.$filename;
             $this->careerApplicantRepository->createOrUpdate($contact);
 
-            EmailHandler::setModule(CAREER_MODULE_SCREEN_NAME)
+            // CAREER_MODULE_SCREEN_NAME
+
+         
+            EmailHandler::setModule( CONTACT_MODULE_SCREEN_NAME)
             ->setVariableValues([
                 'candidate_name'    => $contact->name ?? 'N/A',
                 'candidate_subject' => 'Career Job Application',
@@ -5910,10 +5913,10 @@ class HomeController extends Controller
                 ])
                 ->sendUsingTemplate('notice');
                 if(!empty($ajax)){
-                    echo json_encode(['status' => 200, 'message' => 'Thank you for contacting asquared.']);
+                    echo json_encode(['status' => 200, 'message' => 'Message Send Successfully. Thank you for contacting luxe Balsam.']);
                     exit;
                 }
-            return $response->setMessage(trans('plugins/contact::contact.email.success'));
+            return $response->setMessage(trans('Message Send Successfully. Thank you for contacting luxe Balsam'));
         } catch (Exception $exception) {
             info($exception->getMessage());
             return $response

@@ -22,6 +22,7 @@ Route::group([
     Route::post('subscribe_newsletter', 'HomeController@subscribeNewsLetter');
     Route::post('apply_for_job', 'HomeController@applyForJob');
      Route::get('blog_page', 'HomeController@blog');
+    Route::post('post_contact', 'HomeController@postContact');
     
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
@@ -45,7 +46,7 @@ Route::group([
     Route::post('import_investors', 'HomeController@importInvestors');
     Route::post('import-projects/status', 'HomeController@checkProjectImportStatus');
     Route::post('import_projects', 'HomeController@importProjects');
-    Route::post('post_contact', 'HomeController@postContact');
+
     Route::post('post_consult', 'HomeController@postConsult');
     Route::get('property_types', 'HomeController@getPropertyTypes');
     Route::get('post_contact_purposes', 'HomeController@getPostContactPurposes');
