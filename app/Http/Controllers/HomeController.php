@@ -199,9 +199,21 @@ class HomeController extends Controller
             foreach ( $projects as $key => $value) {
                 if($value->agent){
                     $valueAgent = $value->agent;
-                    $agentPhone = $valueAgent->phone;
-                    $agentEmail = $valueAgent->email;
+                    // $agentPhone = $valueAgent->phone;
+                    // $agentEmail = $valueAgent->email;
+                    $rawPhone = $valueAgent->phone;
+                    $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                    $agentPhone = trim($agentPhone); // Just in case
+
+
+                    $rawEmail = trim($valueAgent->email);
+                    $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
                     $agentWhatsApp = $agentPhone;
+
+                  
+
+                     // Validate email
+                 
                 }
                 else{
                     $agentPhone = null;
@@ -651,8 +663,14 @@ class HomeController extends Controller
            
                 if($value->agent){
                     $valueAgent = $value->agent;
-                    $agentPhone = $valueAgent->phone;
-                    $agentEmail = $valueAgent->email;
+                    // $agentPhone = $valueAgent->phone;
+                    // $agentEmail = $valueAgent->email;
+
+                    $rawPhone = $valueAgent->phone;
+                    $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                    $agentPhone = trim($agentPhone); // Just in case
+                    $rawEmail = trim($valueAgent->email);
+                    $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
                     $agentWhatsApp = $agentPhone;
                 }
                 else{
@@ -906,7 +924,13 @@ class HomeController extends Controller
         $logo2 =get_image_url(setting('admin_logo'));
         $homeTitle =setting('home_title');
         $homeSubTitle =setting('home_sub_title');
-        $phone =setting('theme-flex-home-hotline');
+        // $phone =setting('theme-flex-home-hotline');
+
+        $rawPhone = setting('theme-flex-home-hotline');
+        $phone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+        $phone = trim($phone); // Just in case
+
+
         $whatsapp =setting('theme-flex-home-hotline');
         $homepage_media_type = setting('homepage_media_type');
         if($homepage_media_type){
@@ -1074,8 +1098,12 @@ class HomeController extends Controller
                     $valueAgent = $top->agent;
                
                     if($valueAgent->phone && $valueAgent->profile_image){
-                        $agentPhone = $valueAgent->phone;
+                        // $agentPhone = $valueAgent->phone;
                         $agentImage = get_object_image($valueAgent->profile_image);
+
+                        $rawPhone = $valueAgent->phone;
+                        $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                        $agentPhone = trim($agentPhone); // Just in case
                         $agentWhatsApp = $agentPhone;
                         $agentData = [
                             'image' => $agentImage,
@@ -1174,8 +1202,12 @@ class HomeController extends Controller
                 if($value->agent){
                     $valueAgent = $value->agent;
                     if($valueAgent->phone && $valueAgent->profile_image){
-                        $agentPhone = $valueAgent->phone;
+                        // $agentPhone = $valueAgent->phone;
                         $agentImage = get_object_image($valueAgent->profile_image);
+
+                        $rawPhone = $valueAgent->phone;
+                        $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                        $agentPhone = trim($agentPhone); // Just in case
                         $agentWhatsApp = $agentPhone;
                         $agentData2 = [
                             'image' => $agentImage,
@@ -1289,8 +1321,12 @@ class HomeController extends Controller
                 if($value4->agent){
                     $valueAgent = $value4->agent;
                     if($valueAgent->phone && $valueAgent->profile_image){
-                        $agentPhone = $valueAgent->phone;
+                        // $agentPhone = $valueAgent->phone;
                         $agentImage = get_object_image($valueAgent->profile_image);
+
+                        $rawPhone = $valueAgent->phone;
+                        $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                        $agentPhone = trim($agentPhone); // Just in case
                         $agentWhatsApp = $agentPhone;
                         $agentData3 = [
                             'image' => $agentImage,
@@ -2227,6 +2263,13 @@ class HomeController extends Controller
             
             if(!$getTopAgents->isEmpty()){
                 foreach ($getTopAgents as $key => $topAgent) {
+                    $rawPhone = $topAgent->phone;
+                    $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                    $agentPhone = trim($agentPhone); // Just in case
+                    $rawEmail = trim($topAgent->email);
+                    $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+                    $agentWhatsApp = $agentPhone;
+
                     $topAgents[] = [
                         'id' => $topAgent->id,
                         'name' => $topAgent->name,
@@ -2234,8 +2277,8 @@ class HomeController extends Controller
                         'image' => get_object_image($topAgent->profile_image),
                         'linkedin' => $topAgent->linkedin ?? null,
                         'instagram' => $topAgent->instagram ?? null,
-                        'whatsApp' => $topAgent->phone ?? null,
-                        'email' => $topAgent->email ?? null,
+                        'whatsApp' => $agentWhatsApp ?? null,
+                        'email' => $agentEmail ?? null,
                      
                       
                     ];
@@ -2254,13 +2297,19 @@ class HomeController extends Controller
             
             if(!$getOtherAgents->isEmpty()){
                 foreach ($getOtherAgents as $key => $otherAgent) {
+                    $rawPhone = $otherAgent->phone;
+                    $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                    $agentPhone = trim($agentPhone); // Just in case
+                    $rawEmail = trim($otherAgent->email);
+                    $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+                    $agentWhatsApp = $agentPhone;
                     $otherAgents[] = [
                         'id' => $otherAgent->id,
                         'name' => $otherAgent->name,
                         'designation' => $otherAgent->title ?? null,
                         'image' => get_object_image($otherAgent->profile_image),
-                        'whatsApp' => $otherAgent->phone ?? null,
-                        'email' => $otherAgent->email ?? null,
+                        'whatsApp' => $agentWhatsApp ?? null,
+                        'email' => $agentEmail ?? null,
                     ];
                 }
             }
@@ -2817,12 +2866,19 @@ class HomeController extends Controller
             // CAREER_MODULE_SCREEN_NAME
 
          
+            $rawPhone = $contact->phone;
+            $contactPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+            $contactPhone = trim($contactPhone); // Just in case
+            $rawEmail = trim($contact->email);
+            $contactEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+            $contactWhatsApp = $contactPhone;
+
             EmailHandler::setModule( CONTACT_MODULE_SCREEN_NAME)
             ->setVariableValues([
                 'candidate_name'    => $contact->name ?? 'N/A',
                 'candidate_subject' => 'Career Job Application',
-                'candidate_email'   => $contact->email ?? 'N/A',
-                'candidate_phone'   => $contact->phone ?? 'N/A',
+                'candidate_email'   => $contactEmail ?? 'N/A',
+                'candidate_phone'   => $contactPhone ?? 'N/A',
                 'candidate_cover' => $contact->cover ?? 'N/A',
                 'career' => $contact->career->name ?? 'N/A',
             ])
@@ -3126,8 +3182,14 @@ class HomeController extends Controller
             foreach ( $forSaleProperties as $key => $value) {
                 if($value->agent){
                     $valueAgent = $value->agent;
-                    $agentPhone = $valueAgent->phone;
-                    $agentEmail = $valueAgent->email;
+                    // $agentPhone = $valueAgent->phone;
+                    // $agentEmail = $valueAgent->email;
+
+                    $rawPhone = $valueAgent->phone;
+                    $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                    $agentPhone = trim($agentPhone); // Just in case
+                    $rawEmail = trim($valueAgent->email);
+                    $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
                     $agentWhatsApp = $agentPhone;
                 }
                 else{
@@ -3203,8 +3265,14 @@ class HomeController extends Controller
             foreach ( $forRentProperties as $key => $value) {
                 if($value->agent){
                     $valueAgent = $value->agent;
-                    $agentPhone = $valueAgent->phone;
-                    $agentEmail = $valueAgent->email;
+                    // $agentPhone = $valueAgent->phone;
+                    // $agentEmail = $valueAgent->email;
+
+                    $rawPhone = $valueAgent->phone;
+                    $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                    $agentPhone = trim($agentPhone); // Just in case
+                    $rawEmail = trim($valueAgent->email);
+                    $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
                     $agentWhatsApp = $agentPhone;
                 }
                 else{
@@ -3287,8 +3355,14 @@ class HomeController extends Controller
             foreach ( $forOffPlanProperties as $key => $value) {
                 if($value->agent){
                     $valueAgent = $value->agent;
-                    $agentPhone = $valueAgent->phone;
-                    $agentEmail = $valueAgent->email;
+                    // $agentPhone = $valueAgent->phone;
+                    // $agentEmail = $valueAgent->email;
+
+                    $rawPhone = $valueAgent->phone;
+                    $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                    $agentPhone = trim($agentPhone); // Just in case
+                    $rawEmail = trim($valueAgent->email);
+                    $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
                     $agentWhatsApp = $agentPhone;
                 }
                 else{
@@ -3534,7 +3608,7 @@ class HomeController extends Controller
         $sale_properties = array();
         $salePropertiesData = array();
         $totalProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->count();
-        $getSaleProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->orderBy('id','DESC')->paginate(8);
+        $getSaleProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->orderBy('id','DESC')->paginate(9);
         // $getRentProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Rent','rent'])->orderBy('id','DESC')->limit(3)->get();
         if(!$getSaleProperties->isEmpty()){
             foreach ($getSaleProperties as $key => $value) {
@@ -3572,8 +3646,12 @@ class HomeController extends Controller
                 if($value->agent){
                     $valueAgent = $value->agent;
                     if($valueAgent->phone && $valueAgent->profile_image){
-                        $agentPhone = $valueAgent->phone;
+                        // $agentPhone = $valueAgent->phone;
                         $agentImage = get_object_image($valueAgent->profile_image);
+
+                        $rawPhone = $valueAgent->phone;
+                        $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                        $agentPhone = trim($agentPhone); // Just in case
                         $agentWhatsApp = $agentPhone;
                         $agentData2 = [
                             'image' => $agentImage,
@@ -3654,7 +3732,7 @@ class HomeController extends Controller
                     'price' => $value->price ? $value->price : 0,
                     'location' => $dubaiLocation,
                     'lat' => $dubaiLocationLat,
-                    'long' => $dubaiLocationLng,
+                    'lng' => $dubaiLocationLng,
                     'agent_data' => $agentData2,
                     'number_bedroom' => $value->number_bedroom ?? 0,
                     'number_bathroom' => $value->number_bathroom ?? 0,
@@ -3968,8 +4046,13 @@ class HomeController extends Controller
                     $valueAgent = $top->agent;
                
                     if($valueAgent->phone && $valueAgent->profile_image){
-                        $agentPhone = $valueAgent->phone;
+                        // $agentPhone = $valueAgent->phone;
                         $agentImage = get_object_image($valueAgent->profile_image);
+
+
+                        $rawPhone = $valueAgent->phone;
+                        $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                        $agentPhone = trim($agentPhone); // Just in case
                         $agentWhatsApp = $agentPhone;
                         $agentData = [
                             'image' => $agentImage,
@@ -4023,7 +4106,7 @@ class HomeController extends Controller
                     'price_from' => $top->price_from,
                     'location' => $dubaiLocation,
                     'lat' => $dubaiLocationLat,
-                    'long' => $dubaiLocationLng,
+                    'lng' => $dubaiLocationLng,
                     'devevloper' => $developerName,
                     'handover' => $top->date_finish,
                     'agent_data' => $agentData,
@@ -4332,8 +4415,14 @@ class HomeController extends Controller
                 $propertyAgent = $property->agent;
                 $agentName = $propertyAgent->name;
                 $agentImage = get_image_url($propertyAgent->profile_image);
-                $agentPhone = $propertyAgent->phone;
-                $agentEmail = $propertyAgent->email;
+                // $agentPhone = $propertyAgent->phone;
+                // $agentEmail = $propertyAgent->email;
+
+                $rawPhone = $propertyAgent->phone;
+                $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                $agentPhone = trim($agentPhone); // Just in case
+                $rawEmail = trim($propertyAgent->email);
+                $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
                 $agentWhatsApp = $agentPhone;
             }
             else{
@@ -4493,7 +4582,7 @@ class HomeController extends Controller
                 'Property_Ref_No' => $property->Property_Ref_No,
                 'Unit_Ref_No' => $property->Unit_Ref_No,
                 'No_of_Rooms' => $property->No_of_Rooms,
-                'long' => $property->long,
+                'lng' => $property->long,
                 'lat' => $property->lat,
                 'title' => $property->title,
                 'purpose' => $property->purpose,
@@ -4610,19 +4699,47 @@ class HomeController extends Controller
              
             $propFloorPlans = $property->floor_plan;
             $propBrouchers = $property->brochure;
-            if(!empty($propImages)){
-                // Map relative paths to asset URLs
+            // if(!empty($propImages)){
+            //     // Map relative paths to asset URLs
+            //     $multiImages = array_map(function ($relativePath) {
+            //         // return asset('storage/' . $relativePath);
+            //         return get_image_url($relativePath);
+            //     }, $propImages);
+            // }
+            if (!empty($propImages)) {
+                $storagePath = public_path('storage');       
                 $multiImages = array_map(function ($relativePath) {
-                    // return asset('storage/' . $relativePath);
                     return get_image_url($relativePath);
-                }, $propImages);
+                }, array_filter($propImages, function ($relativePath) use ($storagePath) {
+                    $relativePath = trim($relativePath);
+                    if (empty($relativePath)) return false;
+                    $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                    return file_exists($fullPath);
+                }));
+            } else {
+                $multiImages = [];
             }
-            if(!empty($propGalleryInteriorImages)){
+
+            // if(!empty($propGalleryInteriorImages)){
                  
-                $gallaryInterior = array_map(function ($relativePathInterior) {
-                    return get_image_url($relativePathInterior);
-                }, $propGalleryInteriorImages);
+            //     $gallaryInterior = array_map(function ($relativePathInterior) {
+            //         return get_image_url($relativePathInterior);
+            //     }, $propGalleryInteriorImages);
+            // }
+            if (!empty($propGalleryInteriorImages)) {
+                $storagePath = public_path('storage');       
+                $gallaryInterior = array_map(function ($relativePath) {
+                    return get_image_url($relativePath);
+                }, array_filter($propGalleryInteriorImages, function ($relativePath) use ($storagePath) {
+                    $relativePath = trim($relativePath);
+                    if (empty($relativePath)) return false;
+                    $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                    return file_exists($fullPath);
+                }));
+            } else {
+                $gallaryInterior = [];
             }
+
             if(!empty($propFloorPlans)){
                 // Map relative paths to asset URLs
                 $propertyFloorPlans = array_map(function ($relativePath2) {
@@ -4646,8 +4763,23 @@ class HomeController extends Controller
            }
 
            if($property->images){
-                $projectDefaultImage = get_image_url($property->image);
-                $bannerImage2 = get_image_url($property->second_image);
+                $storagePath = public_path('storage');
+                $fullPath = $storagePath . '/' . trim($property->image, '/');
+                if (file_exists($fullPath)) {
+                    $projectDefaultImage = get_image_url($property->image);
+                }
+                else{
+                    $projectDefaultImage = null;
+                }
+
+
+                $fullPath = $storagePath . '/' . trim($property->second_image, '/');
+                if (file_exists($fullPath)) {
+                    $bannerImage2 = get_image_url($property->second_image);
+                }
+                else{
+                    $bannerImage2 = null;
+                }
            }
            else{
                 $projectDefaultImage = null;
@@ -4656,22 +4788,51 @@ class HomeController extends Controller
 
 
             if($property->qr_code){
-            // $propertyQRCode = asset('storage/' . $property->qr_code);
-               $propertyQRCode = get_image_url($property->qr_code);
+                $storagePath = public_path('storage');
+                $fullPath = $storagePath . '/' . trim($property->qr_code, '/');
+                if (file_exists($fullPath)) {
+                    $propertyQRCode = get_image_url($property->qr_code);
+                }
+                else{
+                    $propertyQRCode = null;
+                }
             }
             else{
                  $propertyQRCode = null;
             }
 
-
+      
             if($property->logo){
-               $propertyLogo = get_image_url($property->logo);
+                $storagePath = public_path('storage');
+                $fullPath = $storagePath . '/' . trim($property->logo, '/');
+                if (file_exists($fullPath)) {
+                    $propertyLogo = get_image_url($property->logo);
+                }
+                else{
+                    $propertyLogo = null;
+                }
             }
             else{
                  $propertyLogo = null;
             }
 
-         
+
+
+            if($property->brochure_image){
+                $storagePath = public_path('storage');
+                $fullPath = $storagePath . '/' . trim($property->brochure_image, '/');
+                if (file_exists($fullPath)) {
+                    $propertyBrochureImage = get_image_url($property->brochure_image);
+                }
+                else{
+                    $propertyBrochureImage = null;
+                }
+            }
+            else{
+                 $propertyBrochureImage = null;
+            }
+
+           
           
 
             if($property->agent){
@@ -4679,8 +4840,14 @@ class HomeController extends Controller
                 $agentName = $propertyAgent->name;
                 $agentDesignation = $propertyAgent->title ?? null;
                 $agentImage = get_image_url($propertyAgent->profile_image);
-                $agentPhone = $propertyAgent->phone;
-                $agentEmail = $propertyAgent->email;
+                // $agentPhone = $propertyAgent->phone;
+                // $agentEmail = $propertyAgent->email;
+
+                $rawPhone = $propertyAgent->phone;
+                $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                $agentPhone = trim($agentPhone); // Just in case
+                $rawEmail = trim($propertyAgent->email);
+                $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
                 $agentWhatsApp = $agentPhone;
             }
             else{
@@ -4751,17 +4918,31 @@ class HomeController extends Controller
 
             $brochureLink = null;
             $propBrouchers = $property->brochure;
+            
             if(!empty($propBrouchers)){
                 // Map relative paths to asset URLs
-                $propertyBrochures = array_map(function ($relativePath3) {
-                    if (strpos($relativePath3, ' ') !== false) {
-                        $safePath = str_replace(' ', '%20', $relativePath3);
-                    } else {
-                        $safePath = $relativePath3; // No spaces, use as-is
-                    }
-                    // return asset('storage/' . $relativePath3);
-                     return get_image_url($safePath);
-                }, $propBrouchers);
+                // $propertyBrochures = array_map(function ($relativePath3) {
+                //     if (strpos($relativePath3, ' ') !== false) {
+                //         $safePath = str_replace(' ', '%20', $relativePath3);
+                //     } else {
+                //         $safePath = $relativePath3; // No spaces, use as-is
+                //     }
+                //     // return asset('storage/' . $relativePath3);
+                //      return get_image_url($safePath);
+                // }, $propBrouchers);
+
+                $storagePath = public_path('storage');
+                    // Filter existing files only, then map to URLs
+                $propertyBrochures = array_map(function ($relativePath) {
+                    $safePath = str_replace(' ', '%20', trim($relativePath)); // Always safe
+                    return get_image_url($safePath);
+                    }, array_filter($propBrouchers, function ($relativePath) use ($storagePath) {
+                    $relativePath = trim($relativePath);
+                    if (empty($relativePath)) return false;
+                    $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                    return file_exists($fullPath);
+                }));
+
             }
             if(isset($propertyBrochures[0])){
                 $brochureLink = $propertyBrochures[0];
@@ -4874,8 +5055,12 @@ class HomeController extends Controller
                                 $valueAgent = $top->agent;
                             
                                 if($valueAgent->phone && $valueAgent->profile_image){
-                                    $agentPhone = $valueAgent->phone;
+                                    // $agentPhone = $valueAgent->phone;
                                     $agentImage = get_object_image($valueAgent->profile_image);
+
+                                    $rawPhone = $valueAgent->phone;
+                                    $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                                    $agentPhone = trim($agentPhone); // Just in case
                                     $agentWhatsApp = $agentPhone;
                                     $agentData = [
                                         'image' => $agentImage,
@@ -4991,18 +5176,62 @@ class HomeController extends Controller
         $getProjectAttractions = ProjectAttractions::where('project_id',$property->id)->get();
         if(!$getProjectAttractions->isEmpty()){
             foreach ($getProjectAttractions as $key => $value) {
+                $storagePath = public_path('storage');
+                if($value->attraction){
+                    if($value->attraction->image){
+                        $fullPath = $storagePath . '/' . trim($value->attraction->image, '/');
+                        if (file_exists($fullPath)) {
+                            $valueAttractionImage = get_image_url($value->attraction->image);
+                        }
+                        else{
+                            $valueAttractionImage = null;
+                        }
+                    }
+                    else{
+                        $valueAttractionImage = null;
+                    }
+
+
+
+                    if($value->attraction->icon){
+                        $fullPath = $storagePath . '/' . trim($value->attraction->icon, '/');
+                        if (file_exists($fullPath)) {
+                            $valueAttractionIcon = get_image_url($value->attraction->icon);
+                        }
+                        else{
+                            $valueAttractionIcon = null;
+                        }
+                    }
+                    else{
+                        $valueAttractionIcon = null;
+                    }
+
+                    if($valueAttractionImage == null && $valueAttractionIcon == null){
+                        continue;
+                    }
+
+                    if($value->attraction->longitude == null || $value->attraction->latitude == null){
+                        continue;
+                    }
+                }
+                else{
+                    continue;
+                }
+              
                 $economicAttractions[] = [
                     'id'=>$value->id,
                     'attraction' => $value->attraction->title,
                     'title' => $value->title,
                     'attraction_type' => $value->attraction->type,
-                    'image' => get_image_url($value->attraction->image),
-                    'icon' => get_image_url($value->attraction->icon),
+                    'image' => $valueAttractionImage,
+                    'icon' => $valueAttractionIcon,
                     'longitude' => $value->attraction->longitude,
                     'latitude' => $value->attraction->latitude,
                 ];
             }
         }
+
+        if(!empty($economicAttractions)){
             $economicAppealData = [
                 'attraction_types' => [
                     'All',
@@ -5021,6 +5250,15 @@ class HomeController extends Controller
                 'image' => $property->attraction_secondary_image ? get_image_url($property->attraction_secondary_image) : null,
                 'attractions' => $economicAttractions,
             ];
+        }
+        else{
+            $economicAppealData = [];
+            $economicExperienceData = [];
+        }
+           
+
+
+           
 
             $featuredDevelopersData = array();
             $getFeaturedDevelopers = Investor::select('re_investors.*')
@@ -5162,7 +5400,11 @@ class HomeController extends Controller
                                 ->values()
                                 ->toArray();
                 $ProjectFloorPlanTypes = array_merge($ProjectFloorPlanTypes, $uniqueTypes);
-                $floorPlanData['types'] = $ProjectFloorPlanTypes;
+              
+                 // Helper: Filter valid floor plans (with valid floor_plan_url)
+                $validPlans = $getProjectFloorPlans->filter(function ($item) {
+                    return !empty(trim($item->floor_plan_url));
+                });
                 // Step 2: Add 'All' group (all floor plans as indexed array)
                 $floorPlanData['All'] = $getProjectFloorPlans->map(function ($item) {
                     return [
@@ -5213,7 +5455,7 @@ class HomeController extends Controller
                 'gallery_exterior' => $multiImages,
                 'gallery_interior' => $gallaryInterior,
                 'economic_experience' => $economicExperienceData,
-                'brochure_image' => $property->brochure_image ? get_image_url($property->brochure_image) : null,
+                'brochure_image' => $propertyBrochureImage,
                 'broucher_link' => $brochureLink,
                 'developer_detail' => $developerDetails,
                 'developer_projects' => $developerProjects,
@@ -5902,12 +6144,21 @@ class HomeController extends Controller
 
             $contactRepository->createOrUpdate($contact);
 
+
+            $rawPhone = $contact->phone;
+            $contactPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+            $contactPhone = trim($contactPhone); // Just in case
+            $rawEmail = trim($contact->email);
+            $contactEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+            $contactWhatsApp = $contactPhone;
+
+
             EmailHandler::setModule(CONTACT_MODULE_SCREEN_NAME)
                 ->setVariableValues([
                     'contact_name'    => $contact->name ?? 'N/A',
                     'contact_subject' => $contact->subject ?? 'N/A',
-                    'contact_email'   => $contact->email ?? 'N/A',
-                    'contact_phone'   => $contact->phone ?? 'N/A',
+                    'contact_email'   => $contactEmail ?? 'N/A',
+                    'contact_phone'   => $contactPhone ?? 'N/A',
                     'contact_address' => $contact->address ?? 'N/A',
                     'contact_content' => $contact->content ?? 'N/A',
                 ])
@@ -6573,11 +6824,19 @@ ProjectInterface $projectRepository)
     
        $consult->fill($request->input());
     
+
+                $rawPhone = $consult->phone;
+                $consultPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                $consultPhone = trim($consultPhone); // Just in case
+                $rawEmail = trim($consult->email);
+                $consultEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+                $consultWhatsApp = $consultPhone;
+
         EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
             ->setVariableValues([
                 'consult_name'    => $consult->name ?? 'N/A',
-                'consult_email'   => $consult->email ?? 'N/A',
-                'consult_phone'   => $consult->phone ?? 'N/A',
+                'consult_email'   => $consultEmail ?? 'N/A',
+                'consult_phone'   => $consultPhone ?? 'N/A',
                 'consult_content' => $consult->content ?? 'N/A',
                 'consult_link'    => $link ?? 'N/A',
                 'consult_subject' => $subject ?? 'N/A',
@@ -6665,13 +6924,20 @@ public function getTestmonials(Request $request, BaseHttpResponse $response)
 
     if(!$getData->isEmpty()){
         foreach ( $getData as $key => $value) {
+            $rawPhone = $value->phone;
+            $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+            $agentPhone = trim($agentPhone); // Just in case
+            $rawEmail = trim($value->email);
+            $agentEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+            $agentWhatsApp = $agentPhone;
+
             $testmonials[] = [
                 'id' => $value->id,
                 'name' => $value->name,
                 'title' => $value->title,
-                'phone' => $value->phone,
-                'email' => $value->email,
-                'whats_app' => $value->phone,
+                'phone' => $agentPhone,
+                'email' => $agentEmail,
+                'whats_app' => $agentWhatsApp,
                 'pic' =>  get_image_url($value->profile_image),
             ];   
         }
@@ -6889,7 +7155,7 @@ $communities = new LengthAwarePaginator(
                 'community' => $comm->community,
                 // 'sub_community' => $comm->sub_community,
                 'lat' => $comm->lat,
-                'long' => $comm->long,
+                'lng' => $comm->long,
                 'location' => $comm->location,
                 'projects' => $comm->projects_count,
                 'developers' => $comm->developers_count,
@@ -7207,7 +7473,7 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
             'image' => $CommunityImage,
             'community' => $community->community,
             'lat' => $community->lat,
-            'long' => $community->long,
+            'lng' => $community->long,
             'location' => $community->location,
             'content' => $community->content,
             'developers' => $developers,
@@ -7620,9 +7886,17 @@ public function handleTest(){
 
         if($project->agent){
             $projectAgent = $project->agent;
-            $whatsApp = $projectAgent->phone;
-            $phone = $projectAgent->phone;
-            $email = $projectAgent->email;
+            // $whatsApp = $projectAgent->phone;
+            // $phone = $projectAgent->phone;
+            // $email = $projectAgent->email;
+
+            $rawPhone = $projectAgent->phone;
+            $phone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+            $phone = trim($phone); // Just in case
+            $rawEmail = trim($projectAgent->email);
+            $email = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+            $whatsApp = $phone;
+
             $facebook = $projectAgent->facebook;
             $instagram = $projectAgent->instagram;
             $twitter = $projectAgent->twitter;

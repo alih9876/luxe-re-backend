@@ -49,14 +49,25 @@ class AgentForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
-            ->add('phone', 'text', [
-                'label'      => 'Phone',
-                'label_attr' => ['class' => 'control-label required'],
-                'attr'       => [
-                    'placeholder'  => 'Phone',
-                    'data-counter' => 120,
-                ],
-            ])
+            // ->add('phone', 'text', [
+            //     'label'      => 'Phone',
+            //     'label_attr' => ['class' => 'control-label required'],
+            //     'attr'       => [
+            //         'placeholder'  => 'Phone',
+            //         'data-counter' => 120,
+            //     ],
+            // ])
+         ->add('phone', 'text', [
+            'label'      => 'Phone',
+            'label_attr' => ['class' => 'control-label required'],
+            'attr'       => [
+                'placeholder'  => '+1234567890',
+                'data-counter' => 120,
+                'maxlength'    => 20,
+                'type'         => 'tel', // Better for phone inputs (mobile keyboards)
+                'oninput'      => "this.value = this.value.replace(/[^+\\d]/g, '')", // Strips bad chars
+            ],
+        ])
             ->add('rera_permit', 'text', [
                 'label'      => 'Rera Permit No.',
                 'label_attr' => ['class' => 'control-label'],
@@ -73,12 +84,30 @@ class AgentForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
+            // ->add('email', 'text', [
+            //     'label'      => 'Email',
+            //     'label_attr' => ['class' => 'control-label required'],
+            //     'attr'       => [
+            //         'placeholder'  => 'Email',
+            //         'data-counter' => 120,
+            //     ],
+            // ])
             ->add('email', 'text', [
                 'label'      => 'Email',
                 'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
-                    'placeholder'  => 'Email',
+                    'type'         => 'email',
+                    'placeholder'  => 'example@domain.com',
                     'data-counter' => 120,
+                    'oninput'      => <<<'JS'
+                        let v = this.value;
+                        if (v.includes(' ') || (v.match(/@/g) || []).length > 1) {
+                            this.value = v.replace(/[^a-zA-Z0-9@._-]/g, '');
+                        } else {
+                            this.value = v.replace(/[^a-zA-Z0-9@._-]/g, '');
+                        }
+                        this.value = this.value.replace(/\.{2,}/g, '.').replace(/^\.|\.$/g, '');
+            JS
                 ],
             ])
             ->add('title', 'text', [

@@ -103,14 +103,15 @@ class ProjectForm extends FormAbstract
         $cities = $this->cityRepository->pluck('cities.name', 'cities.id');
         $categories = $this->categoryRepository->pluck('re_categories.name', 're_categories.id');
 
-        $communities = \Botble\RealEstate\Models\DubaiLocations::whereNull('subcommunity')
+        $communities = \Botble\RealEstate\Models\DubaiLocations::
+        whereNull('subcommunity')
         ->whereNull('property')
-        ->whereNotNull('content')
-        // ->whereNotNull('banner_image')
-        ->whereHas('slug', function ($query) {
-                $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
-                      ->where('prefix', 'communities');
-        })
+        // ->whereNotNull('content')
+        // // ->whereNotNull('banner_image')
+        // ->whereHas('slug', function ($query) {
+        //         $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+        //               ->where('prefix', 'communities');
+        // })
         ->distinct()
         ->pluck('community', 'id')
         ->toArray();
