@@ -5427,7 +5427,25 @@ class HomeController extends Controller
                 }
             }
     
-            // dd($ProjectFloorPlanTypes);
+            $projectCategoryIDs = array();
+            $categoriesData = array();
+            $getProjectCategories = ProjectCategories::where('project_id',$property->id)->get();
+            if(!$getProjectCategories->isEmpty()){
+                foreach ($getProjectCategories as $key => $value2) {
+                    $projectCategoryIDs[] = $value2->category_id;
+                }
+            }
+             
+            $projectCategoryIDs = array_unique($projectCategoryIDs);
+            $getCategories = Category::whereIn('id',$projectCategoryIDs)->where('status','published')->get();
+            if(!$getCategories->isEmpty()){
+                foreach ($getCategories as $key => $value3) {
+                    $categoriesData[] = [
+                        'id' => $value3->id,
+                        'name' => $value3->name,
+                    ];
+                }
+            }
             $result_array = [
                 'meta_title' => $metaTitle,
                 'id' => $property->id,
@@ -5469,8 +5487,7 @@ class HomeController extends Controller
                 // 'faqs' => $faqFormatted,
                 'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
-             
-              
+                'categories' => $categoriesData
             ];
            
             return $response
@@ -6822,6 +6839,18 @@ ProjectInterface $projectRepository)
             $request->merge(['project_site_id' => $request->input('project_site_id')]);
         }
     
+        if($request->input('category_id')){
+            $checkCat = Category::where('id',$request->input('category_id'))->first();
+            if($checkCat == null){
+                return $response
+                ->setError()
+                ->setMessage('Given Category ID Does Not Exists'); 
+            }
+            $request->merge(['category_id' => $request->input('category_id')]);
+        }
+
+
+        
        $consult->fill($request->input());
     
 
@@ -6856,7 +6885,7 @@ ProjectInterface $projectRepository)
 
      
 
-        return $response->setMessage(trans('plugins/real-estate::consult.email.success'));
+        return $response->setMessage('Lead Send Successfully');
     } catch (Exception $ex) {
         info($ex->getMessage());
         return $response

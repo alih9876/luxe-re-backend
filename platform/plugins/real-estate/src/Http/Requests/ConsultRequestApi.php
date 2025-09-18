@@ -22,6 +22,7 @@ class ConsultRequestApi extends Request
             'name'    => 'required',
             'email'   => 'required|email',
             'content' => 'required',
+           
             // 'property_id' => 'required',
             'status' => Rule::in(ConsultStatusEnum::values()),
         ];
@@ -34,6 +35,7 @@ class ConsultRequestApi extends Request
             'email.required'                => trans('plugins/contact::contact.email.required'),
             'email.email'                   => trans('plugins/contact::contact.email.email'),
             'content.required'              => trans('plugins/contact::contact.content.required'),
+            // 'has_invested_before.required'              => 'Has Invested For Is Required',
             // 'property_id.required'          => 'Property ID is Required',
         ];
     }

@@ -36,6 +36,8 @@ class Consult extends BaseModel
         'lead_number',
         'property_type_id',
         'property_ref_no',
+         'has_invested_before',
+         'category_id',
         'lead_date'
     ];
 
