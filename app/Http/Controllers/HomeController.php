@@ -6987,7 +6987,8 @@ ProjectInterface $projectRepository)
                                 $imageContent = @file_get_contents($url);
                                 if ($imageContent === false) {
                                     info("Failed to download floor plan image: {$url}");
-                                } elseif (file_put_contents($tempFilePath, $imageContent) !== false) {
+                                } 
+                                elseif (file_put_contents($tempFilePath, $imageContent) !== false) {
                                     $downloadedFile = [
                                         'path' => $tempFilePath,
                                         'name' => $fileName,
