@@ -34,6 +34,11 @@ class AgentForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
+            ->add('is_featured', 'onOff', [
+                'label'         => trans('core/base::forms.is_featured'),
+                'label_attr'    => ['class' => 'control-label'],
+                'default_value' => false,
+            ])
             ->add('username', 'text', [
                 'label'      => 'Username',
                 'label_attr' => ['class' => 'control-label'],
@@ -210,14 +215,14 @@ class AgentForm extends FormAbstract
                 ],
                 'choices'    => BaseStatusEnum::labels(),
             ])
-            ->add('abdullah_team', 'customSelect', [
-                'label'      => 'Abdullah Team',
-                'label_attr' => ['class' => 'control-label required'],
-                'attr'       => [
-                    'class' => 'form-control select-full',
-                ],
-                'choices'    => ['0'=>'Springfield Regular', '1'=>'Abdullah Team'],
-            ])
+            // ->add('abdullah_team', 'customSelect', [
+            //     'label'      => 'Abdullah Team',
+            //     'label_attr' => ['class' => 'control-label required'],
+            //     'attr'       => [
+            //         'class' => 'form-control select-full',
+            //     ],
+            //     'choices'    => ['0'=>'Springfield Regular', '1'=>'Abdullah Team'],
+            // ])
             ->setBreakFieldPoint('status');
     }
 }

@@ -38,6 +38,8 @@ class Consult extends BaseModel
         'property_ref_no',
          'has_invested_before',
          'category_id',
+         'is_brochure',
+         'is_floor_plan',
         'lead_date'
     ];
 

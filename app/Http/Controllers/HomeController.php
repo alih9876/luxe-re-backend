@@ -6778,6 +6778,7 @@ public function postConsult(ConsultRequestApi $request, BaseHttpResponse $respon
 ProjectInterface $projectRepository)
 {
     try {
+          
         $consultRepository = app(ConsultInterface::class);
         $consult = $consultRepository->getModel();
 
@@ -6802,6 +6803,8 @@ ProjectInterface $projectRepository)
             }
         }
      
+      
+
         if($request->input('property_id')){
             $checkProp = Property::where('id',$request->input('property_id'))->first();
             if($checkProp == null){
@@ -6839,6 +6842,17 @@ ProjectInterface $projectRepository)
             $request->merge(['project_site_id' => $request->input('project_site_id')]);
         }
     
+        if($request->input('has_invested_before')){
+            $request->merge(['has_invested_before' => $$request->input('has_invested_before')]);
+        }
+        else{
+            $request->merge(['has_invested_before' => 0]);
+        }
+
+
+         
+
+
         if($request->input('category_id')){
             $checkCat = Category::where('id',$request->input('category_id'))->first();
             if($checkCat == null){
@@ -6850,32 +6864,209 @@ ProjectInterface $projectRepository)
         }
 
 
-        
-       $consult->fill($request->input());
+      
+        if($request->input('is_brochure')){
+            $request->merge(['is_brochure' => (int)$request->input('is_brochure')]);     
+        }
+        else{
+            $request->merge(['is_brochure' => 0]);
+        }
+
+           
+
+        if($request->input('is_floor_plan')){
+            $request->merge(['is_floor_plan' => (int)$request->input('is_floor_plan')]);
+        }
+        else{
+            $request->merge(['is_floor_plan' => 0]);
+        }
+
+        if($request->input('is_brochure')){
+               if($request->input('project_id')){
+                    $brochureLink = null;
+                    $brochureAbsolutePath = null;
+                    $propBrouchers = $checkProj->brochure;
+                    if(!empty($propBrouchers)){
+                        $storagePath = public_path('storage');
+                            // Filter existing files only, then map to URLs
+                        foreach ($propBrouchers as $relativePath) {
+                            $relativePath = trim($relativePath);
+                            if (empty($relativePath)) continue;
+                                    
+                            $fullPath = $storagePath . '/' . ltrim($relativePath, '/');
+                            if (file_exists($fullPath)) {
+                                $brochureAbsolutePath = $fullPath;
+                                break; // Use first existing file
+                            }
+                        }
+                    }
+                   
+                     if ($brochureAbsolutePath) {
+                       
+                        $rawPhone = $request->input('phone');
+                        $Phone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                        $updatedPhone = trim($Phone); // Just in case
+                        $rawEmail = trim($request->input('email'));
+                        $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+                        $updatedWhatsApp = $updatedPhone;
+
+                        if($userEmail){
+                            try {
+                                \Mail::html("
+                                    <h1>Hello,</h1>
+                                    <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
+                                    <p>Please find the brochure attached to this email.</p>
+                                    <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
+                                ", function ($message) use ($userEmail, $brochureAbsolutePath, $checkProj) {
+                                    $message->to($userEmail)
+                                            ->subject("Brochure for {$checkProj->name}")
+                                            ->from(
+                                                setting('email_from_address', config('mail.from.address')),
+                                                setting('email_from_name', config('app.name'))
+                                            )
+                                            ->attach($brochureAbsolutePath, [
+                                                'as' => 'Brochure-' . basename($brochureAbsolutePath),
+                                                'mime' => mime_content_type($brochureAbsolutePath),
+                                            ]);
+                                });
+                            } catch (\Exception $e) {
+                                dd($e->getMessage());
+                                info('Failed to send brochure email: ' . $e->getMessage());
+                                // Log but don't stop execution
+                            }
+                        }
+                    }
+            }
+        }
+
+
+
+
+        if($request->input('is_floor_plan')){
+            if($request->input('project_id')){
+                 // Fetch all floor plans for project
+                $getProjectFloorPlans = ProjectFloorPlan::where('project_id', $checkProj->id)->get();
+
+                // Filter only those with valid floor_plan_url
+                $validFloorPlans = $getProjectFloorPlans->filter(function ($item) {
+                    return !empty(trim($item->floor_plan_url));
+                });
+             
+                if ($validFloorPlans->isEmpty()) {
+                    info("No valid floor plans found for project ID: {$checkProj->id}");
+                } else {
+                    $rawEmail = trim($request->input('email'));
+                    $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
+                
+                    if ($userEmail) {
+                        // Temporary directory for downloaded files
+                        $tempDir = sys_get_temp_dir();
+                        $downloadedFiles = [];
+                    
+                        try {
+                               
+                            // Download each image from HTTPS URL
+                            foreach ($validFloorPlans as $plan) {
+                               
+                                $url = trim($plan->floor_plan_url);
+                                
+                                $fileName = basename(parse_url($url, PHP_URL_PATH)); // Extract filename from URL
+                            
+                                if (empty($fileName)) {
+                                    $fileName = "floor-plan-" . $plan->id . ".jpg"; // fallback name
+                                }
+                            
+                                // Ensure safe filename
+                                $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileName);
+                            
+                                $tempFilePath = $tempDir . '/' . $fileName;
+                            
+                                // Download image content
+                                $imageContent = @file_get_contents($url);
+                                if ($imageContent === false) {
+                                    dd("Failed to download floor plan image: {$url}");
+                                    info("Failed to download floor plan image: {$url}");
+                                    continue; // Skip failed downloads
+                                }
+                            
+                                if (file_put_contents($tempFilePath, $imageContent) !== false) {
+                                    $downloadedFiles[] = [
+                                        'path' => $tempFilePath,
+                                        'name' => $fileName,
+                                        'mime' => $this->guessMimeType($tempFilePath),
+                                    ];
+                                }
+                                 dd($downloadedFiles);
+                            }
+                              dd("123");
+                            // Only send email if we have at least one attachment
+                            if (!empty($downloadedFiles)) {
+                                \Mail::html("
+                                    <h1>Hello,</h1>
+                                    <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
+                                    <p>Please find attached the requested floor plan(s).</p>
+                                    <p><a href='{$checkProj->url}'>Visit project page</a></p>
+                                    <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
+                                ", function ($message) use ($userEmail, $downloadedFiles, $checkProj) {
+                                    $message->to($userEmail)
+                                            ->subject("Floor Plans for {$checkProj->name}")
+                                            ->from(
+                                                setting('email_from_address', config('mail.from.address')),
+                                                setting('email_from_name', config('app.name'))
+                                            );
+                                        
+                                    // Attach all downloaded files
+                                    foreach ($downloadedFiles as $file) {
+                                        $message->attach($file['path'], [
+                                            'as' => $file['name'],
+                                            'mime' => $file['mime'],
+                                        ]);
+                                    }
+                                });
+                            
+                                // Cleanup: Delete temporary files after sending
+                                foreach ($downloadedFiles as $file) {
+                                    @unlink($file['path']);
+                                }
+                            } else {
+                                dd("No floor plan images were successfully downloaded for project: {$checkProj->name}");
+                                info("No floor plan images were successfully downloaded for project: {$checkProj->name}");
+                            }
+                        } catch (\Exception $e) {
+                            dd('Failed to send floor plan email: ' . $e->getMessage());
+                            info('Failed to send floor plan email: ' . $e->getMessage());
+                            // Cleanup on error
+                            foreach ($downloadedFiles as $file) {
+                                @unlink($file['path']);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        $consult->fill($request->input());
     
 
-                $rawPhone = $consult->phone;
-                $consultPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
-                $consultPhone = trim($consultPhone); // Just in case
-                $rawEmail = trim($consult->email);
-                $consultEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
-                $consultWhatsApp = $consultPhone;
+        if(!$request->input('is_brochure') && !$request->input('is_floor_plan')){
+            $rawPhone = $consult->phone;
+            $consultPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+            $consultPhone = trim($consultPhone); // Just in case
+            $rawEmail = trim($consult->email);
+            $consultEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+            $consultWhatsApp = $consultPhone;
 
-        EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
-            ->setVariableValues([
-                'consult_name'    => $consult->name ?? 'N/A',
-                'consult_email'   => $consultEmail ?? 'N/A',
-                'consult_phone'   => $consultPhone ?? 'N/A',
-                'consult_content' => $consult->content ?? 'N/A',
-                'consult_link'    => $link ?? 'N/A',
-                'consult_subject' => $subject ?? 'N/A',
-            ])
-            ->sendUsingTemplate('notice', $sendTo);
-  
+            EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
+                ->setVariableValues([
+                    'consult_name'    => $consult->name ?? 'N/A',
+                    'consult_email'   => $consultEmail ?? 'N/A',
+                    'consult_phone'   => $consultPhone ?? 'N/A',
+                    'consult_content' => $consult->content ?? 'N/A',
+                    'consult_link'    => $link ?? 'N/A',
+                    'consult_subject' => $subject ?? 'N/A',
+                ])
+                ->sendUsingTemplate('notice', $sendTo);
+        }
  
-             
-     
-     
         $consultRepository->createOrUpdate($consult);
 
         $mapped = $this->mapLead($consult);
@@ -6884,7 +7075,6 @@ ProjectInterface $projectRepository)
         $this->pushToBitrix($mapped);
 
      
-
         return $response->setMessage('Lead Send Successfully');
     } catch (Exception $ex) {
         info($ex->getMessage());
@@ -6895,6 +7085,25 @@ ProjectInterface $projectRepository)
 }
 
 
+
+
+// private function guessMimeType(string $filePath): string
+// {
+//     $mimeType = mime_content_type($filePath);
+//     if ($mimeType && $mimeType !== 'application/octet-stream') {
+//         return $mimeType;
+//     }
+
+//     // Fallback by extension
+//     $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+//     return match ($ext) {
+//         'jpg' => 'image/jpeg',
+//         'png' => 'image/png',
+//         'gif' => 'image/gif',
+//         'pdf' => 'application/pdf',
+//         default => 'application/octet-stream',
+//     };
+// }
 
 
 
