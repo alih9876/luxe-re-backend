@@ -6961,13 +6961,15 @@ ProjectInterface $projectRepository)
                     if ($userEmail) {
                         // Temporary directory for downloaded files
                         $tempDir = sys_get_temp_dir();
-                        $downloadedFiles = [];
+                        // $downloadedFiles = [];
+                        $downloadedFile = null; // Store only one file
                     
                         try {
                                
                             // Download each image from HTTPS URL
                             foreach ($validFloorPlans as $plan) {
                                
+                                $plan = $validFloorPlans->first();
                                 $url = trim($plan->floor_plan_url);
                                 
                                 $fileName = basename(parse_url($url, PHP_URL_PATH)); // Extract filename from URL
@@ -6980,57 +6982,47 @@ ProjectInterface $projectRepository)
                                 $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileName);
                             
                                 $tempFilePath = $tempDir . '/' . $fileName;
-                            
                                 // Download image content
+                               // Download only ONE image
                                 $imageContent = @file_get_contents($url);
                                 if ($imageContent === false) {
-                                    dd("Failed to download floor plan image: {$url}");
                                     info("Failed to download floor plan image: {$url}");
-                                    continue; // Skip failed downloads
-                                }
-                            
-                                if (file_put_contents($tempFilePath, $imageContent) !== false) {
-                                    $downloadedFiles[] = [
+                                } elseif (file_put_contents($tempFilePath, $imageContent) !== false) {
+                                    $downloadedFile = [
                                         'path' => $tempFilePath,
                                         'name' => $fileName,
                                         'mime' => $this->guessMimeType($tempFilePath),
                                     ];
                                 }
-                                 dd($downloadedFiles);
+                               
                             }
-                              dd("123");
+                          
                             // Only send email if we have at least one attachment
-                            if (!empty($downloadedFiles)) {
+                          // Send email only if we downloaded the file successfully
+                            if ($downloadedFile) {
+                                dd($downloadedFile);
                                 \Mail::html("
                                     <h1>Hello,</h1>
                                     <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
-                                    <p>Please find attached the requested floor plan(s).</p>
-                                    <p><a href='{$checkProj->url}'>Visit project page</a></p>
+                                    <p>Please find the requested floor plan attached.</p>
                                     <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
-                                ", function ($message) use ($userEmail, $downloadedFiles, $checkProj) {
+                                ", function ($message) use ($userEmail, $downloadedFile, $checkProj) {
                                     $message->to($userEmail)
-                                            ->subject("Floor Plans for {$checkProj->name}")
+                                            ->subject("Floor Plan: {$checkProj->name}")
                                             ->from(
                                                 setting('email_from_address', config('mail.from.address')),
                                                 setting('email_from_name', config('app.name'))
-                                            );
-                                        
-                                    // Attach all downloaded files
-                                    foreach ($downloadedFiles as $file) {
-                                        $message->attach($file['path'], [
-                                            'as' => $file['name'],
-                                            'mime' => $file['mime'],
-                                        ]);
-                                    }
+                                            )
+                                            ->attach($downloadedFile['path'], [
+                                                'as' => $downloadedFile['name'],
+                                                'mime' => $downloadedFile['mime'],
+                                            ]);
                                 });
                             
-                                // Cleanup: Delete temporary files after sending
-                                foreach ($downloadedFiles as $file) {
-                                    @unlink($file['path']);
-                                }
+                                // Cleanup
+                                @unlink($downloadedFile['path']);
                             } else {
-                                dd("No floor plan images were successfully downloaded for project: {$checkProj->name}");
-                                info("No floor plan images were successfully downloaded for project: {$checkProj->name}");
+                                info("Could not download any floor plan image for project: {$checkProj->name}");
                             }
                         } catch (\Exception $e) {
                             dd('Failed to send floor plan email: ' . $e->getMessage());
@@ -7087,24 +7079,36 @@ ProjectInterface $projectRepository)
 
 
 
-// private function guessMimeType(string $filePath): string
-// {
-//     $mimeType = mime_content_type($filePath);
-//     if ($mimeType && $mimeType !== 'application/octet-stream') {
-//         return $mimeType;
-//     }
+private function guessMimeType(string $filePath): string
+{
+   
+    // First try to detect via file content
+    $mimeType = @mime_content_type($filePath);
+    if ($mimeType && $mimeType !== 'application/octet-stream') {
+        return $mimeType;
+    }
 
-//     // Fallback by extension
-//     $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-//     return match ($ext) {
-//         'jpg' => 'image/jpeg',
-//         'png' => 'image/png',
-//         'gif' => 'image/gif',
-//         'pdf' => 'application/pdf',
-//         default => 'application/octet-stream',
-//     };
-// }
+    // Fallback: guess by file extension
+    $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
+    switch ($ext) {
+        case 'jpg':
+        case 'jpeg':
+            return 'image/jpeg';
+        case 'png':
+            return 'image/png';
+        case 'gif':
+            return 'image/gif';
+        case 'pdf':
+            return 'application/pdf';
+        case 'webp':
+            return 'image/webp';
+        case 'bmp':
+            return 'image/bmp';
+        default:
+            return 'application/octet-stream'; // Generic binary type
+    }
+}
 
 
 
