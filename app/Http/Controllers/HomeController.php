@@ -2291,7 +2291,6 @@ class HomeController extends Controller
                             ->where('is_featured',0)
                             ->whereNotNull('profile_image')
                             ->orderBy('id','ASC')
-                            ->limit(4)
                             ->get();
             $otherAgents = array();
             
@@ -4883,21 +4882,74 @@ class HomeController extends Controller
             }
             $faqRaw = $property->faqs;
             $faqFormatted = [];
+            $faqFormattedData = [];
              // Parse the FAQ JSON
-             if ($faqRaw) {
+            // if ($faqRaw) {
+            //     $pairs = explode('$', $faqRaw);
+            //     foreach ($pairs as $pair) {
+            //         [$question, $answer] = explode(':', $pair, 2); // limit to 2 in case answer has ":"
+            //         $faqFormatted[] = [
+            //             'question' => trim($question),
+            //             'answer' => trim($answer),
+            //         ];
+            //     }
+            // }
+            // else{
+            // }
+        
+
+          
+
+            if ($faqRaw) {
                 $pairs = explode('$', $faqRaw);
+
                 foreach ($pairs as $pair) {
-                    [$question, $answer] = explode(':', $pair, 2); // limit to 2 in case answer has ":"
+                    $parts = explode(':', $pair, 2);
+                
+                    if (count($parts) < 2) {
+                        // Handle malformed pair: either skip or use default
+                        Log::error("Malformed FAQ pair: '{$pair}'");
+                        continue; // skip invalid entries
+                    }
+                
+                    $question = trim($parts[0]);
+                    $answer = trim($parts[1]);
+                
                     $faqFormatted[] = [
-                        'question' => trim($question),
-                        'answer' => trim($answer),
+                        'question' => $question,
+                        'answer' => $answer,
                     ];
                 }
+                // Pagination setup
+                $perPage2 = 5;
+                $page2 = max((int) $request->get('faq_page', 1), 1);
+                $page2 = max(1, $page2); // Ensure valid page number
+
+                $total2 = count($faqFormatted);
+                $lastPage2 = (int) ceil($total2 / $perPage2);
+                $offset2 = ($page2 - 1) * $perPage2;
+
+                // Slice current page items
+                $paginatedFaqs2 = array_slice($faqFormatted, $offset2, $perPage2);
+                // $loadMoreUrl = URL::current() . '?' . http_build_query($query2);
+                $loadMoreUrl = ($page2 < $lastPage2)
+                ? route('project_detail', ['id'=>$project_slug, 'faq_page' => $page2 + 1])
+                : null;
+
+                $faqFormattedData = [
+                    'Faqs' => $paginatedFaqs2,
+                    'pagination' => [
+                        'total' => $total2,
+                        'per_page' => $perPage2,
+                        'current_page' => $page2,
+                        'last_page' => $lastPage2,
+                    ],
+                    'load_more_url' => $page2 < $lastPage2 ? $loadMoreUrl : null,
+                ];
             }
             else{
-                
             }
-        
+
 
              // Parse Floor Plan Details
             $floorPlanDetails = [];
@@ -4908,14 +4960,15 @@ class HomeController extends Controller
 
 
 
-            if($property->dubaiLocation){
-                $getDubaiLocation = $property->dubaiLocation;
+          
+            if($property->dubai_location){
+                $getDubaiLocation = $property->dubai_location;
                 $dubaiLocation=$getDubaiLocation->city;
             }
             else{
                 $dubaiLocation= $property->location;
             }
-
+        
             $brochureLink = null;
             $propBrouchers = $property->brochure;
             
@@ -5037,12 +5090,13 @@ class HomeController extends Controller
                         
                             if($top->dubai_location){
                                 $getDubaiLocation = $top->dubai_location;
-                                $dubaiLocation=$getDubaiLocation->city;
+                                $dubaiLocation2=$getDubaiLocation->city;
                             }
                             else{
-                                $dubaiLocation= $top->location;
+                                $dubaiLocation2= $top->location;
                             }
                         
+                              
                             if($top->investor){
                                 $getDeveloper = $top->investor;
                                 $developerName=$getDeveloper->name;
@@ -5106,7 +5160,7 @@ class HomeController extends Controller
                                 'name' => $top->name,
                                 'slug' => $slugDat,
                                 'price_from' => $top->price_from,
-                                'location' => $dubaiLocation,
+                                'location' => $dubaiLocation2,
                                 'devevloper' => $developerName,
                                 'handover' => $top->date_finish,
                                 'agent_data' => $agentData,
@@ -5478,13 +5532,14 @@ class HomeController extends Controller
                 'developer_detail' => $developerDetails,
                 'developer_projects' => $developerProjects,
                 'faqs' => $valueFaqsData,
+                //    'faqs' => $faqFormattedData,
                 'agent_name' => $agentName,
                 'agent_designation' => $agentDesignation,
                 'agent_image' => $agentImage,
                 // 'agent_phone' => $agentPhone,
                 // 'agent_email' => $agentEmail,
                 'agent_whatsapp' => $agentWhatsApp,
-                // 'faqs' => $faqFormatted,
+             
                 'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
                 'categories' => $categoriesData
@@ -6517,8 +6572,8 @@ class HomeController extends Controller
             $getDevProp = Project::where('investor_id',$investor->id)->first();
             if($getDevProp != null){
                 $devPropName = $getDevProp->name;
-                if($getDevProp->dubaiLocation){
-                    $getDubaiLocation = $getDevProp->dubaiLocation;
+                if($getDevProp->dubai_location){
+                    $getDubaiLocation = $getDevProp->dubai_location;
                     $devPropLocation=$getDubaiLocation->city;
                 }
                 else{
