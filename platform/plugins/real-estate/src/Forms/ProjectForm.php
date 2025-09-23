@@ -11,6 +11,7 @@ use Botble\RealEstate\Repositories\Interfaces\InvestorInterface;
 use Botble\RealEstate\Repositories\Interfaces\AgentInterface;
 use Botble\RealEstate\Enums\ProjectStatusEnum;
 use Botble\RealEstate\Forms\Fields\LocationField;
+use Botble\RealEstate\Models\ProjectFloorPlan;
 use Botble\RealEstate\Http\Requests\ProjectRequest;
 
 use Botble\RealEstate\Models\Project;
@@ -87,6 +88,12 @@ class ProjectForm extends FormAbstract
         ->addStylesDirectly('vendor/core/plugins/real-estate/css/real-estate.css');
 
       
+
+        // Get floor plans data for edit mode
+        $floorPlansData = collect();
+        if ($this->getModel()) {
+            $floorPlansData = ProjectFloorPlan::where('project_id', $this->getModel()->id)->get();
+        }
 
         $investors = \Botble\RealEstate\Models\Investor::whereNotNull('description')
         // ->whereNotNull('banner_image')
@@ -366,15 +373,40 @@ class ProjectForm extends FormAbstract
                     'priority' => 0,
                 ]
             ])
+            // ->addMetaBoxes([
+            //     'floor_plans'    => [
+            //         'title'    => 'Floor Plans',
+            //         'content'  => view('plugins/real-estate::partials.form-floor-plan',
+            //             ['object' => $this->getModel()])->render(),
+            //         'priority' => 0,
+            //     ]
+            // ])
+          
+
+
+
             ->addMetaBoxes([
-                'floor_plans'    => [
-                    'title'    => 'Floor Plans',
-                    'content'  => view('plugins/real-estate::partials.form-floor-plan',
-                        ['object' => $this->getModel()])->render(),
+                'floor_plans_and_attractions' => [
+                    'title'    => 'Floor Plans Content & Images',
+                    'content'  => '
+                        <div class="project-floor-plans-section">
+                            ' . view('plugins/real-estate::partials.project-floor-plans', compact('floorPlansData'))->render() . '
+                        </div>
+                        <hr>
+                        <br>
+                        <div class="floor-plans-section">
+                            ' . view('plugins/real-estate::partials.form-floor-plan', ['object' => $this->getModel()])->render() . '
+                        </div>
+                      
+                     
+                    ',
                     'priority' => 0,
                 ]
             ])
-          
+
+
+           
+
 
             ->add('floor_plan_details', 'textarea', [
                 'label'      => 'Floor Plan Details',
@@ -429,6 +461,10 @@ class ProjectForm extends FormAbstract
                     'priority' => 0,
                 ]
             ])
+
+           
+
+
             ->addMetaBoxes([
                 'payment_plan'    => [
                     'title'    => 'Payment Plans',

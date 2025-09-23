@@ -1127,7 +1127,7 @@ class HomeController extends Controller
                         $projectCategoryIDs[] = $value2->category_id;
                     }
                 }
-                 
+                $projectCategoryIDs[] = $top->category_id;
                 $projectCategoryIDs = array_unique($projectCategoryIDs);
                 $getCategories = Category::whereIn('id',$projectCategoryIDs)->where('status','published')->get();
                 if(!$getCategories->isEmpty()){
@@ -4075,7 +4075,7 @@ class HomeController extends Controller
                         $projectCategoryIDs[] = $value2->category_id;
                     }
                 }
-                 
+                $projectCategoryIDs[] = $top->category_id;
                 $projectCategoryIDs = array_unique($projectCategoryIDs);
                 $getCategories = Category::whereIn('id',$projectCategoryIDs)->where('status','published')->get();
                 if(!$getCategories->isEmpty()){
@@ -5138,7 +5138,7 @@ class HomeController extends Controller
                                     $projectCategoryIDs[] = $value2->category_id;
                                 }
                             }
-
+                            $projectCategoryIDs[] = $top->category_id;
                             $projectCategoryIDs = array_unique($projectCategoryIDs);
                             $getCategories = Category::whereIn('id',$projectCategoryIDs)->where('status','published')->get();
                             if(!$getCategories->isEmpty()){
@@ -5431,7 +5431,7 @@ class HomeController extends Controller
                     $projectCategoryIDs[] = $value2->category_id;
                 }
             }
-             
+            $projectCategoryIDs[] = $property->category_id;
             $projectCategoryIDs = array_unique($projectCategoryIDs);
             $getCategories = Category::whereIn('id',$projectCategoryIDs)->where('status','published')->get();
             if(!$getCategories->isEmpty()){
@@ -5461,10 +5461,16 @@ class HomeController extends Controller
                 });
                 // Step 2: Add 'All' group (all floor plans as indexed array)
                 $floorPlanData['All'] = $getProjectFloorPlans->map(function ($item) {
+                    $url = trim($item->floor_plan_url);
+                    // 🔧 URL Processing: Check if it's external or internal
+                    $processedUrl = $url && str_starts_with($url, 'http') 
+                        ? $url 
+                        : get_image_url($url); // Internal: convert to asset URL
+
                     return [
                         'area' => $item->area,
                         'price' => $item->price,
-                        'floor_plan_url' => trim($item->floor_plan_url), // trim() removes extra spaces
+                        'floor_plan_url' => $processedUrl,
                     ];
                 })->values()->toArray(); // 🔑 Re-index to remove numeric keys
                 // Step 3: Add type-specific groups (each as clean indexed array)
@@ -5472,10 +5478,16 @@ class HomeController extends Controller
                     $filteredPlans = $getProjectFloorPlans->where('type', $type);
                 
                     $floorPlanData[$type] = $filteredPlans->map(function ($item) {
+                        $url2 = trim($item->floor_plan_url);
+                        // 🔧 URL Processing: Check if it's external or internal
+                        $processedUrl2 = $url2 && str_starts_with($url2, 'http') 
+                            ? $url2 
+                            : get_image_url($url2); // Internal: convert to asset URL
+
                         return [
                             'area' => $item->area,
                             'price' => $item->price,
-                            'floor_plan_url' => trim($item->floor_plan_url),
+                             'floor_plan_url' => $processedUrl2,
                         ];
                     })->values()->toArray(); // 🔑 Re-index here too
                 }
@@ -5489,7 +5501,7 @@ class HomeController extends Controller
                     $projectCategoryIDs[] = $value2->category_id;
                 }
             }
-             
+            $projectCategoryIDs[] = $property->category_id;
             $projectCategoryIDs = array_unique($projectCategoryIDs);
             $getCategories = Category::whereIn('id',$projectCategoryIDs)->where('status','published')->get();
             if(!$getCategories->isEmpty()){
@@ -5510,6 +5522,9 @@ class HomeController extends Controller
                 'starting_price' => $property->price_from,
                 'easy_payment_plan' => $property->payment_plan_single,
                 'hand_over' => $property->date_finish,
+                'number_bedroom' => $property->number_bedroom,
+                'number_bathroom' => $property->number_bathroom,
+                'description' => $property->content,
                 'qr_code' => $propertyQRCode,
                 'qr_code_desc' => $property->qr_code_desc,
                 'banner_image' => $projectDefaultImage,
@@ -5539,7 +5554,6 @@ class HomeController extends Controller
                 // 'agent_phone' => $agentPhone,
                 // 'agent_email' => $agentEmail,
                 'agent_whatsapp' => $agentWhatsApp,
-             
                 'top_review' => $topReviewData,
                 'popular_developers' => $featuredDevelopersData,
                 'categories' => $categoriesData
@@ -6997,99 +7011,210 @@ ProjectInterface $projectRepository)
 
 
 
-        if($request->input('is_floor_plan')){
-            if($request->input('project_id')){
-                 // Fetch all floor plans for project
-                $getProjectFloorPlans = ProjectFloorPlan::where('project_id', $checkProj->id)->get();
+        // if($request->input('is_floor_plan')){
+        //     if($request->input('project_id')){
+        //          // Fetch all floor plans for project
+        //         $getProjectFloorPlans = ProjectFloorPlan::where('project_id', $checkProj->id)->get();
 
-                // Filter only those with valid floor_plan_url
-                $validFloorPlans = $getProjectFloorPlans->filter(function ($item) {
-                    return !empty(trim($item->floor_plan_url));
-                });
+        //         // Filter only those with valid floor_plan_url
+        //         $validFloorPlans = $getProjectFloorPlans->filter(function ($item) {
+        //             return !empty(trim($item->floor_plan_url));
+        //         });
              
-                if ($validFloorPlans->isEmpty()) {
-                    info("No valid floor plans found for project ID: {$checkProj->id}");
-                } else {
-                    $rawEmail = trim($request->input('email'));
-                    $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
+        //         if ($validFloorPlans->isEmpty()) {
+        //             info("No valid floor plans found for project ID: {$checkProj->id}");
+        //         } else {
+        //             $rawEmail = trim($request->input('email'));
+        //             $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
                 
-                    if ($userEmail) {
-                        // Temporary directory for downloaded files
-                        $tempDir = sys_get_temp_dir();
-                        // $downloadedFiles = [];
-                        $downloadedFile = null; // Store only one file
+        //             if ($userEmail) {
+        //                 // Temporary directory for downloaded files
+        //                 $tempDir = sys_get_temp_dir();
+        //                 // $downloadedFiles = [];
+        //                 $downloadedFile = null; // Store only one file
                     
-                        try {
+        //                 try {
                                
-                            // Download each image from HTTPS URL
-                            foreach ($validFloorPlans as $plan) {
+        //                     // Download each image from HTTPS URL
+        //                     foreach ($validFloorPlans as $plan) {
                                
+        //                         $plan = $validFloorPlans->first();
+        //                         $url = trim($plan->floor_plan_url);
+                                
+        //                         $fileName = basename(parse_url($url, PHP_URL_PATH)); // Extract filename from URL
+                            
+        //                         if (empty($fileName)) {
+        //                             $fileName = "floor-plan-" . $plan->id . ".jpg"; // fallback name
+        //                         }
+                            
+        //                         // Ensure safe filename
+        //                         $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileName);
+                            
+        //                         $tempFilePath = $tempDir . '/' . $fileName;
+        //                         // Download image content
+        //                        // Download only ONE image
+        //                         $imageContent = @file_get_contents($url);
+        //                         if ($imageContent === false) {
+        //                             info("Failed to download floor plan image: {$url}");
+        //                         } 
+        //                         elseif (file_put_contents($tempFilePath, $imageContent) !== false) {
+        //                             $downloadedFile = [
+        //                                 'path' => $tempFilePath,
+        //                                 'name' => $fileName,
+        //                                 'mime' => $this->guessMimeType($tempFilePath),
+        //                             ];
+        //                         }
+                               
+        //                     }
+                          
+        //                     // Only send email if we have at least one attachment
+        //                   // Send email only if we downloaded the file successfully
+        //                     if ($downloadedFile) {
+        //                         dd($downloadedFile);
+        //                         \Mail::html("
+        //                             <h1>Hello,</h1>
+        //                             <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
+        //                             <p>Please find the requested floor plan attached.</p>
+        //                             <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
+        //                         ", function ($message) use ($userEmail, $downloadedFile, $checkProj) {
+        //                             $message->to($userEmail)
+        //                                     ->subject("Floor Plan: {$checkProj->name}")
+        //                                     ->from(
+        //                                         setting('email_from_address', config('mail.from.address')),
+        //                                         setting('email_from_name', config('app.name'))
+        //                                     )
+        //                                     ->attach($downloadedFile['path'], [
+        //                                         'as' => $downloadedFile['name'],
+        //                                         'mime' => $downloadedFile['mime'],
+        //                                     ]);
+        //                         });
+                            
+        //                         // Cleanup
+        //                         @unlink($downloadedFile['path']);
+        //                     } else {
+        //                         info("Could not download any floor plan image for project: {$checkProj->name}");
+        //                     }
+        //                 } catch (\Exception $e) {
+        //                     dd('Failed to send floor plan email: ' . $e->getMessage());
+        //                     info('Failed to send floor plan email: ' . $e->getMessage());
+        //                     // Cleanup on error
+        //                     foreach ($downloadedFiles as $file) {
+        //                         @unlink($file['path']);
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
+        if ($request->input('is_floor_plan')) {
+            if ($request->input('project_id')) {
+                    // Fetch all floor plans for project
+                    $getProjectFloorPlans = ProjectFloorPlan::where('project_id', $checkProj->id)->get();
+            
+                    // Filter only those with valid floor_plan_url
+                    $validFloorPlans = $getProjectFloorPlans->filter(function ($item) {
+                        return !empty(trim($item->floor_plan_url));
+                    });
+                
+                    if ($validFloorPlans->isEmpty()) {
+                        info("No valid floor plans found for project ID: {$checkProj->id}");
+                    } else {
+                        $rawEmail = trim($request->input('email'));
+                        $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
+                    
+                        if ($userEmail) {
+                            try {
+                                // We'll pick the first valid floor plan (you can extend to multiple later)
                                 $plan = $validFloorPlans->first();
                                 $url = trim($plan->floor_plan_url);
+                            
+                                $attachmentPath = null;
+                                $attachmentName = null;
+                                $attachmentMime = null;
+                            
+                                if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+                                    // 🔽 EXTERNAL: Download from URL
+                                    $fileName = basename(parse_url($url, PHP_URL_PATH));
+                                    if (empty($fileName)) {
+                                        $fileName = "floor-plan-{$plan->id}.jpg";
+                                    }
+                                    $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileName);
                                 
-                                $fileName = basename(parse_url($url, PHP_URL_PATH)); // Extract filename from URL
-                            
-                                if (empty($fileName)) {
-                                    $fileName = "floor-plan-" . $plan->id . ".jpg"; // fallback name
+                                    $tempFilePath = sys_get_temp_dir() . '/' . $fileName;
+                                    $imageContent = @file_get_contents($url);
+                                
+                                    if ($imageContent === false) {
+                                        info("Failed to download floor plan from URL: {$url}");
+                                        return $response
+                                            ->setError()
+                                            ->setMessage('Could not download floor plan from the provided link.');
+                                    }
+                                
+                                    if (file_put_contents($tempFilePath, $imageContent) === false) {
+                                        info("Failed to save downloaded floor plan: {$tempFilePath}");
+                                        return $response
+                                            ->setError()
+                                            ->setMessage('Could not save downloaded floor plan.');
+                                    }
+                                
+                                    $attachmentPath = $tempFilePath;
+                                    $attachmentName = $fileName;
+                                    $attachmentMime = $this->guessMimeType($tempFilePath) ?? 'application/octet-stream';
+                                
+                                    // Flag to clean up temp file after email send
+                                    $cleanupTempFile = true;
+                                } else {
+                                    // 📁 INTERNAL: Local asset path (e.g. service/image.png)
+                                    $storagePath = public_path('storage');
+                                    $cleanPath = ltrim($url, '/'); // Remove leading slash
+                                    $fullLocalPath = $storagePath . '/' . $cleanPath;
+                                
+                                    if (!file_exists($fullLocalPath)) {
+                                        info("Local floor plan file not found: {$fullLocalPath}");
+                                        return $response
+                                            ->setError()
+                                            ->setMessage('Requested floor plan is not available locally.');
+                                    }
+                                
+                                    $attachmentPath = $fullLocalPath;
+                                    $attachmentName = basename($cleanPath);
+                                    $attachmentMime = mime_content_type($fullLocalPath) ?: 'application/octet-stream';
+                                
+                                    $cleanupTempFile = false; // No cleanup needed for local files
                                 }
                             
-                                // Ensure safe filename
-                                $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileName);
-                            
-                                $tempFilePath = $tempDir . '/' . $fileName;
-                                // Download image content
-                               // Download only ONE image
-                                $imageContent = @file_get_contents($url);
-                                if ($imageContent === false) {
-                                    info("Failed to download floor plan image: {$url}");
-                                } 
-                                elseif (file_put_contents($tempFilePath, $imageContent) !== false) {
-                                    $downloadedFile = [
-                                        'path' => $tempFilePath,
-                                        'name' => $fileName,
-                                        'mime' => $this->guessMimeType($tempFilePath),
-                                    ];
-                                }
-                               
-                            }
-                          
-                            // Only send email if we have at least one attachment
-                          // Send email only if we downloaded the file successfully
-                            if ($downloadedFile) {
-                                dd($downloadedFile);
+                                // ✉️ Send Email with Attachment
                                 \Mail::html("
                                     <h1>Hello,</h1>
                                     <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
                                     <p>Please find the requested floor plan attached.</p>
                                     <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
-                                ", function ($message) use ($userEmail, $downloadedFile, $checkProj) {
+                                ", function ($message) use ($userEmail, $attachmentPath, $attachmentName, $attachmentMime, $checkProj) {
                                     $message->to($userEmail)
                                             ->subject("Floor Plan: {$checkProj->name}")
                                             ->from(
                                                 setting('email_from_address', config('mail.from.address')),
                                                 setting('email_from_name', config('app.name'))
                                             )
-                                            ->attach($downloadedFile['path'], [
-                                                'as' => $downloadedFile['name'],
-                                                'mime' => $downloadedFile['mime'],
+                                            ->attach($attachmentPath, [
+                                                'as' => $attachmentName,
+                                                'mime' => $attachmentMime,
                                             ]);
                                 });
                             
-                                // Cleanup
-                                @unlink($downloadedFile['path']);
-                            } else {
-                                info("Could not download any floor plan image for project: {$checkProj->name}");
-                            }
-                        } catch (\Exception $e) {
-                            dd('Failed to send floor plan email: ' . $e->getMessage());
-                            info('Failed to send floor plan email: ' . $e->getMessage());
-                            // Cleanup on error
-                            foreach ($downloadedFiles as $file) {
-                                @unlink($file['path']);
+                                // 🔧 Cleanup: Only delete temp file if it was downloaded
+                                if (isset($cleanupTempFile) && $cleanupTempFile) {
+                                    @unlink($attachmentPath);
+                                }
+                            
+                            } catch (\Exception $e) {
+                                info('Failed to send floor plan email: ' . $e->getMessage());
+                                return $response
+                                    ->setError()
+                                    ->setMessage('Failed to process or send floor plan.');
                             }
                         }
                     }
-                }
             }
         }
         $consult->fill($request->input());
@@ -7138,32 +7263,33 @@ ProjectInterface $projectRepository)
 private function guessMimeType(string $filePath): string
 {
    
-    // First try to detect via file content
-    $mimeType = @mime_content_type($filePath);
-    if ($mimeType && $mimeType !== 'application/octet-stream') {
-        return $mimeType;
-    }
+    return mime_content_type($filePath) ?: 'application/octet-stream';
+    // // First try to detect via file content
+    // $mimeType = @mime_content_type($filePath);
+    // if ($mimeType && $mimeType !== 'application/octet-stream') {
+    //     return $mimeType;
+    // }
 
-    // Fallback: guess by file extension
-    $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+    // // Fallback: guess by file extension
+    // $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
-    switch ($ext) {
-        case 'jpg':
-        case 'jpeg':
-            return 'image/jpeg';
-        case 'png':
-            return 'image/png';
-        case 'gif':
-            return 'image/gif';
-        case 'pdf':
-            return 'application/pdf';
-        case 'webp':
-            return 'image/webp';
-        case 'bmp':
-            return 'image/bmp';
-        default:
-            return 'application/octet-stream'; // Generic binary type
-    }
+    // switch ($ext) {
+    //     case 'jpg':
+    //     case 'jpeg':
+    //         return 'image/jpeg';
+    //     case 'png':
+    //         return 'image/png';
+    //     case 'gif':
+    //         return 'image/gif';
+    //     case 'pdf':
+    //         return 'application/pdf';
+    //     case 'webp':
+    //         return 'image/webp';
+    //     case 'bmp':
+    //         return 'image/bmp';
+    //     default:
+    //         return 'application/octet-stream'; // Generic binary type
+    // }
 }
 
 

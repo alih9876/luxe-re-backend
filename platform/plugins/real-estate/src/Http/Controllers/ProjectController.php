@@ -78,13 +78,11 @@ class ProjectController extends BaseController
     {
         $request->merge(['images' => json_encode($request->input('images', []))]);
       
-        // $amenities = $request->input('amenities');
-        // $request->merge(['amenities' => json_encode($amenities)]);
+     
         $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
         $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
         $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
-        // $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
-        // $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
+     
         $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
         $request->merge(['main_image' => json_encode($request->input('banner_image', null))]);
 
@@ -94,6 +92,69 @@ class ProjectController extends BaseController
         $request->merge(['attraction_secondary_image' => json_encode($request->input('attraction_secondary_image', null))]);
         $request->merge(['qr_code' => json_encode($request->input('qr_code', null))]);
 
+
+         // STEP 1: Get floor plan images (from the image upload section)
+        $floorPlanImages = json_decode($request->input('floor_plan', '[]'), true) ?: [];
+
+         // STEP 2: Get structured floor plan data
+        $floorPlansData = $request->input('floor_plans', []);
+
+             // Normalize structured data to ensure consistent format
+        $normalizedData = [
+            'type' => $floorPlansData['type'] ?? [],
+            'area' => $floorPlansData['area'] ?? [],
+            'price' => $floorPlansData['price'] ?? [],
+            'no_of_bedrooms' => $floorPlansData['no_of_bedrooms'] ?? []
+        ];
+
+          // STEP 3: Calculate valid data count (ignore empty rows)
+        $dataCount = 0;
+        if (is_array($normalizedData['type'])) {
+            foreach ($normalizedData['type'] as $index => $type) {
+                if (!empty($type)) {
+                    $dataCount++;
+                }
+            }
+        }
+
+        // STEP 4: Calculate image count
+        $imageCount = count($floorPlanImages);
+
+        // STEP 5: Determine the minimum count (as per requirements)
+        $minCount = min($imageCount, $dataCount);
+        
+        // STEP 6: Prepare floor plan records with the required logic
+        $floorPlanRecords = [];
+
+        // Counter for valid data rows (to skip empty rows)
+        $validDataRowIndex = 0;
+
+        for ($i = 0; $i < $dataCount && $validDataRowIndex < $minCount; $i++) {
+             // 🔴 Skip if EITHER 'type' OR 'area' is empty
+            if (
+                empty($normalizedData['type'][$i]) || 
+                empty($normalizedData['area'][$i])
+            ) 
+            {
+                continue; // Skip invalid rows
+            }
+
+            // Add valid record
+            $floorPlanRecords[] = [
+                'type' => $normalizedData['type'][$i],
+                'area' => $normalizedData['area'][$i] ?? '',
+                'price' => $normalizedData['price'][$i] ?? '',
+                'no_of_bedrooms' => $normalizedData['no_of_bedrooms'][$i] ?? '',
+                'floor_plan_url' => $floorPlanImages[$validDataRowIndex] ?? ''
+            ];
+
+            $validDataRowIndex++;
+        }
+       
+        // STEP 7: Remove the structured floor plan data from request
+        // We've processed it and don't need to store it as JSON
+        $request->request->remove('floor_plans');
+     
         $project = $this->projectRepository->create($request->input());
 
         if ($project) {
@@ -127,6 +188,10 @@ class ProjectController extends BaseController
                  
             }   
 
+            // STEP 9: Save the processed floor plan records
+            foreach ($floorPlanRecords as $record) {
+                \Botble\RealEstate\Models\ProjectFloorPlan::create(array_merge($record, ['project_id' => $project->id]));
+            }
 
         }
 
@@ -242,6 +307,71 @@ class ProjectController extends BaseController
 
 
          
+        // STEP 1: Get floor plan images (from the image upload section)
+        $floorPlanImages = json_decode($request->input('floor_plan', '[]'), true) ?: [];
+
+         // STEP 2: Get structured floor plan data
+        $floorPlansData = $request->input('floor_plans', []);
+
+             // Normalize structured data to ensure consistent format
+        $normalizedData = [
+            'type' => $floorPlansData['type'] ?? [],
+            'area' => $floorPlansData['area'] ?? [],
+            'price' => $floorPlansData['price'] ?? [],
+            'no_of_bedrooms' => $floorPlansData['no_of_bedrooms'] ?? []
+        ];
+
+          // STEP 3: Calculate valid data count (ignore empty rows)
+        $dataCount = 0;
+        if (is_array($normalizedData['type'])) {
+            foreach ($normalizedData['type'] as $index => $type) {
+                if (!empty($type)) {
+                    $dataCount++;
+                }
+            }
+        }
+
+        // STEP 4: Calculate image count
+        $imageCount = count($floorPlanImages);
+
+        // STEP 5: Determine the minimum count (as per requirements)
+        $minCount = min($imageCount, $dataCount);
+        
+        // STEP 6: Prepare floor plan records with the required logic
+        $floorPlanRecords = [];
+
+        // Counter for valid data rows (to skip empty rows)
+        $validDataRowIndex = 0;
+
+        for ($i = 0; $i < $dataCount && $validDataRowIndex < $minCount; $i++) {
+             // 🔴 Skip if EITHER 'type' OR 'area' is empty
+            if (
+                empty($normalizedData['type'][$i]) || 
+                empty($normalizedData['area'][$i])
+            ) 
+            {
+                continue; // Skip invalid rows
+            }
+
+            // Add valid record
+            $floorPlanRecords[] = [
+                'type' => $normalizedData['type'][$i],
+                'area' => $normalizedData['area'][$i] ?? '',
+                'price' => $normalizedData['price'][$i] ?? '',
+                'no_of_bedrooms' => $normalizedData['no_of_bedrooms'][$i] ?? '',
+                'floor_plan_url' => $floorPlanImages[$validDataRowIndex] ?? ''
+            ];
+
+            $validDataRowIndex++;
+        }
+       
+        // STEP 7: Remove the structured floor plan data from request
+        // We've processed it and don't need to store it as JSON
+        $request->request->remove('floor_plans');
+        
+     
+
+        // dd($floorPlanRecords);
         $this->projectRepository->createOrUpdate($project);
 
         $project->features()->sync($request->input('features', []));
@@ -260,6 +390,14 @@ class ProjectController extends BaseController
             }
              
         }        
+
+
+            // STEP 9: Clear existing floor plans and save new ones
+        \Botble\RealEstate\Models\ProjectFloorPlan::where('project_id', $project->id)->delete();
+
+        foreach ($floorPlanRecords as $record) {
+            \Botble\RealEstate\Models\ProjectFloorPlan::create(array_merge($record, ['project_id' => $project->id]));
+        }
 
       
      
