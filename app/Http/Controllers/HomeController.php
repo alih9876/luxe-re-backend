@@ -3893,9 +3893,15 @@ class HomeController extends Controller
 
 
 
+        if($PropertyPage->name == 'Properties' || $PropertyPage->name == 'properties'){
+            $pageName = 'Buy Properties';
+        }
+        else{
+            $pageName = $PropertyPage->name;
+        }
         $result_array = [
             'id' => $PropertyPage->id,
-            'page_name' => $PropertyPage->name,
+            'page_name' => $pageName,
             'page_title' => $PropertyPage->page_title,
             'page_description' => $PropertyPage->page_description,
             'meta_title' => $metaTitle,
@@ -3905,6 +3911,7 @@ class HomeController extends Controller
             'popular_searches' => $featuredCommunitiesData,
             'top_review' => $topReviewData,
             'popular_developers' => $featuredDevelopersData,
+            'content' => $PropertyPage->content,
         ];
    
 
@@ -4278,10 +4285,15 @@ class HomeController extends Controller
        
 
        
-
+        if($ProjectPage->name == 'Projects' || $ProjectPage->name == 'projects'){
+            $pageName = 'Offplan';
+        }
+        else{
+            $pageName = $ProjectPage->name;
+        }
         $result_array = [
             'id' => $ProjectPage->id,
-            'page_name' => $ProjectPage->name,
+            'page_name' => $pageName,
             'page_title' => $ProjectPage->page_title,
             'page_description' => $ProjectPage->page_description,
             'meta_title' => $metaTitle,
@@ -4296,6 +4308,7 @@ class HomeController extends Controller
             // ],
             'top_review' => $topReviewData,
             'popular_developers' => $featuredDevelopersData,
+            'content' => $ProjectPage->content,
         ];
    
         
