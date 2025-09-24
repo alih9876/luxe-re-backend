@@ -27,8 +27,8 @@ class AddThreeColumnsInConsultsTable extends Migration
     public function down()
     {
         Schema::table('consults', function (Blueprint $table) {
-            $table->tinyInteger('is_brochure');
-            $table->tinyInteger('is_floor_plan');
+            $table->dropColumn('is_brochure');
+            $table->dropColumn('is_floor_plan');
         });
     }
 }

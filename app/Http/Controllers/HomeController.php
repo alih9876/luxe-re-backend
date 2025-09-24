@@ -5443,24 +5443,43 @@ class HomeController extends Controller
 
             $floorPlanData = array();
             $getProjectFloorPlans = ProjectFloorPlan::where('project_id',$property->id)->get();
-
+            
             // Step 1: Prepare types array (always starts with 'All')
             $ProjectFloorPlanTypes = ['All']; // Always include 'All' as first element
             if(!$getProjectFloorPlans->isEmpty()){
-                $uniqueTypes = $getProjectFloorPlans
-                                ->pluck('type')
-                                ->unique()
-                                ->filter() // Remove empty/null types
-                                ->values()
-                                ->toArray();
-                $ProjectFloorPlanTypes = array_merge($ProjectFloorPlanTypes, $uniqueTypes);
+                 // Extract distinct bedroom counts and sort: non-zero ascending, Studio (0) last
+                $bedroomCounts = $getProjectFloorPlans->pluck('no_of_bedrooms')
+                    ->unique()
+                    ->filter(function ($count) {
+                        // Keep 0, but exclude null, '', or invalid values
+                        return is_numeric($count); // This keeps 0 and filters out non-numeric/null
+                    })
+                    ->map(function ($count) {
+                        return (int)$count; // Ensure integer values
+                    })
+                    ->values();
+                
+                // Separate non-zero and zero (Studio) counts
+                $nonZero = $bedroomCounts->filter(fn($count) => $count > 0)->sort()->values();
+                $zero = $bedroomCounts->filter(fn($count) => $count === 0);
+                       
+                 // Combine in required order: non-zero first, then Studio
+                $orderedBedroomCounts = $nonZero->merge($zero)->toArray();
+               
+                // Convert to labels (0 → Studio, others → "X Bed")
+                $typeLabels = array_map(function ($count) {
+                    return $count == 0 ? 'Studio' : "{$count} Bed";
+                }, $orderedBedroomCounts);
+
+                $ProjectFloorPlanTypes = array_merge($ProjectFloorPlanTypes, $typeLabels);
+             
               
-                 // Helper: Filter valid floor plans (with valid floor_plan_url)
-                $validPlans = $getProjectFloorPlans->filter(function ($item) {
+               // Step 2: Build 'All' group (only valid floor plans with non-empty URL)
+                $validPlansAll = $getProjectFloorPlans->filter(function ($item) {
                     return !empty(trim($item->floor_plan_url));
                 });
                 // Step 2: Add 'All' group (all floor plans as indexed array)
-                $floorPlanData['All'] = $getProjectFloorPlans->map(function ($item) {
+                $floorPlanData['All'] = $validPlansAll->map(function ($item) {
                     $url = trim($item->floor_plan_url);
                     // 🔧 URL Processing: Check if it's external or internal
                     $processedUrl = $url && str_starts_with($url, 'http') 
@@ -5468,28 +5487,40 @@ class HomeController extends Controller
                         : get_image_url($url); // Internal: convert to asset URL
 
                     return [
+                        'type' => $item->type,
                         'area' => $item->area,
                         'price' => $item->price,
+                        'price_per_square' => $item->price_per_square,
                         'floor_plan_url' => $processedUrl,
                     ];
                 })->values()->toArray(); // 🔑 Re-index to remove numeric keys
-                // Step 3: Add type-specific groups (each as clean indexed array)
-                foreach (array_slice($ProjectFloorPlanTypes, 1) as $type) {
-                    $filteredPlans = $getProjectFloorPlans->where('type', $type);
+
+                // Step 3: Build type-specific groups in correct order
+                foreach ($orderedBedroomCounts as $count) {
+                    $label = ($count == 0) ? 'Studio' : "{$count} Bed";
+
+                    // Filter by bedroom count first
+                    $plansForCount = $getProjectFloorPlans->where('no_of_bedrooms', $count);
+
+                    // Then filter valid URLs
+                    $validPlansForCount = $plansForCount->filter(function ($item) {
+                        return !empty(trim($item->floor_plan_url));
+                    });
                 
-                    $floorPlanData[$type] = $filteredPlans->map(function ($item) {
+                    $floorPlanData[$label] = $validPlansForCount->map(function ($item) {
                         $url2 = trim($item->floor_plan_url);
-                        // 🔧 URL Processing: Check if it's external or internal
                         $processedUrl2 = $url2 && str_starts_with($url2, 'http') 
                             ? $url2 
-                            : get_image_url($url2); // Internal: convert to asset URL
+                            : get_image_url($url2);
 
                         return [
+                            'type' => $item->type,
                             'area' => $item->area,
                             'price' => $item->price,
-                             'floor_plan_url' => $processedUrl2,
+                            'price_per_square' => $item->price_per_square,
+                            'floor_plan_url' => $processedUrl2,
                         ];
-                    })->values()->toArray(); // 🔑 Re-index here too
+                    })->values()->toArray();
                 }
             }
     
@@ -5512,6 +5543,15 @@ class HomeController extends Controller
                     ];
                 }
             }
+
+            if($property->payment_plan_single){
+                $paymentPlanSingle = explode(',',$property->payment_plan_single);
+             
+                $easyPlan = $paymentPlanSingle[0];
+            }
+            else{
+                $easyPlan = null;
+            }
             $result_array = [
                 'meta_title' => $metaTitle,
                 'id' => $property->id,
@@ -5520,7 +5560,7 @@ class HomeController extends Controller
                 'location' => $dubaiLocation,
                 'developer_name' => $developerName,
                 'starting_price' => $property->price_from,
-                'easy_payment_plan' => $property->payment_plan_single,
+                'easy_payment_plan' => $easyPlan,
                 'hand_over' => $property->date_finish,
                 'number_bedroom' => $property->number_bedroom,
                 'number_bathroom' => $property->number_bathroom,

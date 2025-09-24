@@ -94,7 +94,7 @@ class ProjectForm extends FormAbstract
         if ($this->getModel()) {
             $floorPlansData = ProjectFloorPlan::where('project_id', $this->getModel()->id)->get();
         }
-
+      
         $investors = \Botble\RealEstate\Models\Investor::whereNotNull('description')
         // ->whereNotNull('banner_image')
         ->whereHas('slug', function ($query) {
@@ -434,12 +434,24 @@ class ProjectForm extends FormAbstract
 
 
 
+            // ->add('payment_plan_single', 'textarea', [
+            //     'label'      => trans('Payment Plan'),
+            //     'label_attr' => ['class' => 'control-label'],
+            //     'attr'       => [
+            //         'placeholder'  => trans('Payment Plan'),
+            //         'data-counter' => 120,
+            //     ],
+            // ])
+
             ->add('payment_plan_single', 'textarea', [
                 'label'      => trans('Payment Plan'),
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => trans('Payment Plan'),
                     'data-counter' => 120,
+                    'class'        => 'form-control',
+                    'oninput'      => "this.value = this.value.replace(/[^\\d\\/,,]/g, '')", // Keeps only digits, / and ,
+                    'maxlength'    => 200,
                 ],
             ])
 
@@ -539,6 +551,18 @@ class ProjectForm extends FormAbstract
                     'rows' => 4,
                 ],
             ])
+            // ->add('faqs', 'textarea', [
+            //     'label'      => 'FAQs',
+            //     'label_attr' => ['class' => 'control-label'],
+            //     'wrapper'    => [
+            //         'class' => 'form-group col-md-12',
+            //     ],
+            //     'attr'       => [
+            //         'placeholder' => 'FAQs',
+            //     ],
+            // ])
+
+
             ->add('faqs', 'textarea', [
                 'label'      => 'FAQs',
                 'label_attr' => ['class' => 'control-label'],
@@ -546,7 +570,26 @@ class ProjectForm extends FormAbstract
                     'class' => 'form-group col-md-12',
                 ],
                 'attr'       => [
-                    'placeholder' => 'FAQs',
+                    'placeholder' => "Enter FAQs in format:\nWhat is X?:It is Y$\nHow to Z?:Just do A$",
+                    'class'       => 'form-control',
+                    'rows'        => 6,
+                    'oninput'     => "
+                        let value = this.value;
+                        // Prevent invalid chars (allow letters, numbers, spaces, punctuation)
+                        value = value.replace(/[^a-zA-Z0-9\s\.\,\?\!\:\;\-\(\)\'\"\\\$]/g, '');
+                        // Ensure $ at end of each line (convert newline to $)
+                        value = value.replace(/\n/g, '$');
+                        // Deduplicate $ and remove multiple consecutive ones
+                        value = value.replace(/\$+/g, '\$');
+                        // Remove trailing $ if exists
+                        if (value.endsWith('\$')) {
+                            value = value.slice(0, -1);
+                        }
+                        // Update only if changed
+                        if (this.value !== value) {
+                            this.value = value;
+                        }
+                    ",
                 ],
             ])
 

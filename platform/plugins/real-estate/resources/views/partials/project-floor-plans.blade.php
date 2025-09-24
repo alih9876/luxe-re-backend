@@ -5,6 +5,7 @@
             $types = old('floor_plans.type', []);
             $areas = old('floor_plans.area', []);
             $prices = old('floor_plans.price', []);
+            $prices_per_square = old('floor_plans.price_per_square', []);
             $bedrooms = old('floor_plans.no_of_bedrooms', []);
             $count = max(count($types), count($areas), count($prices), count($bedrooms));
             
@@ -13,6 +14,7 @@
                     'type' => $types[$i] ?? '',
                     'area' => $areas[$i] ?? '',
                     'price' => $prices[$i] ?? '',
+                    'price_per_square' => $prices_per_square[$i] ?? '',
                     'no_of_bedrooms' => $bedrooms[$i] ?? '',
                 ];
             }
@@ -22,27 +24,33 @@
                     'type' => $item->type,
                     'area' => $item->area,
                     'price' => $item->price,
+                    'price_per_square' => $item->price_per_square,
                     'no_of_bedrooms' => $item->no_of_bedrooms,
                 ];
             })->toArray();
         }
+      
     @endphp
 
     <div id="floor-plans-container">
         @if(count($floorPlans) > 0)
             @foreach($floorPlans as $index => $plan)
                 <div class="form-row floor-plan-row mb-3" id="floor-plan-row-{{ $index+1 }}">
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <input type="text" class="form-control" name="floor_plans[type][]" 
                                placeholder="Type" value="{{ $plan['type'] ?? '' }}">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <input type="text" class="form-control" name="floor_plans[area][]" 
                                placeholder="Area" value="{{ $plan['area'] ?? '' }}">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <input type="text" class="form-control" name="floor_plans[price][]" 
                                placeholder="Price" value="{{ $plan['price'] ?? '' }}">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" step="0.01" class="form-control" name="floor_plans[price_per_square][]" 
+                               placeholder="Price Per Square Ft" value="{{ $plan['price_per_square'] ?? '' }}">
                     </div>
                     <div class="col-md-2">
                         <input type="number" class="form-control" name="floor_plans[no_of_bedrooms][]" 
@@ -59,17 +67,21 @@
             @endforeach
         @else
             <div class="form-row floor-plan-row mb-3" id="floor-plan-row-1">
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <input type="text" class="form-control" name="floor_plans[type][]" 
                            placeholder="Type">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <input type="text" class="form-control" name="floor_plans[area][]" 
                            placeholder="Area">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <input type="text" class="form-control" name="floor_plans[price][]" 
                            placeholder="Price">
+                </div>
+                <div class="col-md-2">
+                    <input type="number" step="0.01" class="form-control" name="floor_plans[price_per_square][]" 
+                           placeholder="Price Per Square Ft">
                 </div>
                 <div class="col-md-2">
                     <input type="number" class="form-control" name="floor_plans[no_of_bedrooms][]" 
@@ -94,17 +106,21 @@
             
             var html = `
                 <div class="form-row floor-plan-row mb-3" id="floor-plan-row-${next}">
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <input type="text" class="form-control" name="floor_plans[type][]" 
                                placeholder="Type">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <input type="text" class="form-control" name="floor_plans[area][]" 
                                placeholder="Area">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <input type="text" class="form-control" name="floor_plans[price][]" 
                                placeholder="Price">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" step="0.01" class="form-control" name="floor_plans[price_per_square][]" 
+                               placeholder="Price Per Square Ft">
                     </div>
                     <div class="col-md-2">
                         <input type="number" class="form-control" name="floor_plans[no_of_bedrooms][]" 

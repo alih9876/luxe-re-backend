@@ -104,6 +104,7 @@ class ProjectController extends BaseController
             'type' => $floorPlansData['type'] ?? [],
             'area' => $floorPlansData['area'] ?? [],
             'price' => $floorPlansData['price'] ?? [],
+            'price_per_square' => $floorPlansData['price_per_square'] ?? [],
             'no_of_bedrooms' => $floorPlansData['no_of_bedrooms'] ?? []
         ];
 
@@ -144,6 +145,7 @@ class ProjectController extends BaseController
                 'type' => $normalizedData['type'][$i],
                 'area' => $normalizedData['area'][$i] ?? '',
                 'price' => $normalizedData['price'][$i] ?? '',
+                'price_per_square' => $normalizedData['price_per_square'][$i] ?? [],
                 'no_of_bedrooms' => $normalizedData['no_of_bedrooms'][$i] ?? '',
                 'floor_plan_url' => $floorPlanImages[$validDataRowIndex] ?? ''
             ];
@@ -292,7 +294,7 @@ class ProjectController extends BaseController
                     $qrCode = $project->qr_code;
                 }
 
-         $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
+        $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
         $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
         $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
         // $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
@@ -318,9 +320,10 @@ class ProjectController extends BaseController
             'type' => $floorPlansData['type'] ?? [],
             'area' => $floorPlansData['area'] ?? [],
             'price' => $floorPlansData['price'] ?? [],
+            'price_per_square' => $floorPlansData['price_per_square'] ?? [],
             'no_of_bedrooms' => $floorPlansData['no_of_bedrooms'] ?? []
         ];
-
+     
           // STEP 3: Calculate valid data count (ignore empty rows)
         $dataCount = 0;
         if (is_array($normalizedData['type'])) {
@@ -342,7 +345,7 @@ class ProjectController extends BaseController
 
         // Counter for valid data rows (to skip empty rows)
         $validDataRowIndex = 0;
-
+       
         for ($i = 0; $i < $dataCount && $validDataRowIndex < $minCount; $i++) {
              // 🔴 Skip if EITHER 'type' OR 'area' is empty
             if (
@@ -357,14 +360,15 @@ class ProjectController extends BaseController
             $floorPlanRecords[] = [
                 'type' => $normalizedData['type'][$i],
                 'area' => $normalizedData['area'][$i] ?? '',
-                'price' => $normalizedData['price'][$i] ?? '',
-                'no_of_bedrooms' => $normalizedData['no_of_bedrooms'][$i] ?? '',
-                'floor_plan_url' => $floorPlanImages[$validDataRowIndex] ?? ''
+                'price' => $normalizedData['price'][$i] ?? null,
+                'price_per_square' => $normalizedData['price_per_square'][$i] ?? null,
+                'no_of_bedrooms' => $normalizedData['no_of_bedrooms'][$i] ?? 0,
+                'floor_plan_url' => $floorPlanImages[$validDataRowIndex] ?? null
             ];
 
             $validDataRowIndex++;
         }
-       
+          
         // STEP 7: Remove the structured floor plan data from request
         // We've processed it and don't need to store it as JSON
         $request->request->remove('floor_plans');

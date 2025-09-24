@@ -18,6 +18,7 @@ class ProjectFloorPlan extends BaseModel
         'project_id',
         'no_of_bedrooms',
         'price',
+        'price_per_square',
         'floor_plan_url'
     ];
 
