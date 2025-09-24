@@ -32,6 +32,30 @@ class InvestorForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
+            ->add('units_completed', 'text', [
+                'label'      => 'Units Completed',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Units Completed',
+                    'data-counter' => 220,
+                ],
+            ])
+            ->add('projects_annually', 'text', [
+                'label'      => 'Projects Annually',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Projects Annually',
+                    'data-counter' => 220,
+                ],
+            ])
+             ->add('active_projects', 'text', [
+                'label'      => 'Active Projects',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Active Projects',
+                    'data-counter' => 220,
+                ],
+            ])
             ->add('description', 'editor', [
                 'label'      => trans('core/base::forms.content'),
                 'label_attr' => ['class' => 'control-label required'],

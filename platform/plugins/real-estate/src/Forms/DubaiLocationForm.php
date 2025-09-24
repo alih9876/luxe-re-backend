@@ -99,6 +99,43 @@ class DubaiLocationForm extends FormAbstract
                 'data-counter' => 120,
             ],
         ])
+        ->add('description', 'textarea', [
+            'label'      => trans('Description'),
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'placeholder'  => trans('Description'),
+                'data-counter' => 500,
+            ],
+        ])
+
+        ->add('lat', 'number', [
+            'label'      => 'Latitude',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'placeholder'  => 'Latitude',
+                 'step' => 0.01,
+                // 'data-counter' => 120,
+            ],
+        ])
+
+         ->add('long', 'number', [
+            'label'      => 'Longitude',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'placeholder'  => 'Longitude',
+                'step' => 0.01,
+                // 'data-counter' => 120,
+            ],
+        ])
+        ->addMetaBoxes([
+                'qr_code'    => [
+                    'title'    => 'QR Code',
+                    'content'  => view('plugins/real-estate::partials.form-qr-code',
+                        ['object' => $this->getModel()])->render(),
+                    'priority' => 0,
+                ]
+        ])
+
         ->add('is_featured', 'onOff', [
             'label'         => trans('core/base::forms.is_featured'),
             'label_attr'    => ['class' => 'control-label'],

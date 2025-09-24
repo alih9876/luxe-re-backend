@@ -119,7 +119,7 @@ class ProjectForm extends FormAbstract
         //         $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
         //               ->where('prefix', 'communities');
         // })
-        ->distinct()
+        // ->distinct()
         ->pluck('community', 'id')
         ->toArray();
 
