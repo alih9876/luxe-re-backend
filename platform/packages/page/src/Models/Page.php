@@ -98,6 +98,8 @@ class Page extends BaseModel
         'our_team_title',
         'our_team_sub_title',
         'career_video',
+        'commercial_video',
+        'commercial_secondary_description',
         'user_id',
     ];
 

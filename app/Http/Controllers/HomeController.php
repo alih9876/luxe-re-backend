@@ -1795,13 +1795,143 @@ class HomeController extends Controller
                 $metaDesc =  null;
             }
         
+
+
+
+            $featuredDevelopersData = array();
+            $getFeaturedDevelopers = Investor::select('re_investors.*')
+            // ->where('is_featured', 1)
+            ->where('status', 'published')
+            ->orderBy('id', 'DESC')
+            ->limit(5)
+            ->get();
+            if(!$getFeaturedDevelopers->isEmpty()){
+                foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                    if($getFeaturedDeveloper->developer_logo){
+                            $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                            $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                            $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                            // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                            // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                            // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                    }
+                    else{
+                        $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                    if($checkSlug){
+                        $slugDatDeveloper= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $featuredDevelopersData[] = [
+                        'id' => $getFeaturedDeveloper->id,
+                        'slug' => $slugDatDeveloper,
+                        'logo' => $logo,
+                   ];
+                }
+            }
+
+
+
+           // Step 1: Find the user with most reviews and highest average rating
+            $topUser = DB::table('re_reviews')
+                ->select('name', 'designation', DB::raw('COUNT(*) as review_count, AVG(rating) as avg_rating'))
+                ->groupBy('name', 'designation')
+                ->orderByDesc('review_count')
+                ->orderByDesc('avg_rating')
+                ->first();
+
+            if (!$topUser) {
+                $topReviewData = [];
+            }
+            else{
+                // Step 2: Get the best review (highest rating) from that user
+                $topReview = DB::table('re_reviews')
+                    ->where('name', $topUser->name)
+                    ->orderByDesc('rating')
+                    ->first();
+                $topReviewData[] =[
+                    'review'       => $topReview->review,
+                    'rating'       => (float) $topReview->rating,
+                    'name'         => $topReview->name,
+                    'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+                ];
+            }
+       
+            $developersDataResult = array();
+            $developersData = array();
+              
+            $getDevelopers = Investor::where('status','published')
+              ->whereHas('slug', function ($query) {
+                    $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                          ->where('prefix', 'investors');
+                })
+                ->orderBy('id','DESC')->paginate(16);
+              if(!$getDevelopers->isEmpty()){
+                foreach ($getDevelopers as $key => $getDeveloper) {
+                    if($getDeveloper->developer_logo){
+                            $defaultLogoImage = get_image_url($getDeveloper->developer_logo);
+                            $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                            $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                         
+
+                    }
+                    else if($getDeveloper->banner_image){
+                        $logo = get_image_url($getDeveloper->banner_image);
+                    }
+                    else{
+                        $logo = get_image_url('community_image2.jpeg');  
+                    }
+                
+                    $checkSlug = Slug::where('reference_id',$getDeveloper->id)->where('prefix','investors')->first();
+                    if($checkSlug){
+                        $slugDatDeveloper= $checkSlug->key;
+                    }
+                    else{
+                        continue;
+                    }
+
+                   $developersData[] = [
+                        'id' => $getDeveloper->id,
+                        'slug' => $slugDatDeveloper,
+                        'logo' => $logo,
+                   ];
+                }
+
+                $pagination = [
+                    'current_page' => $getDevelopers->currentPage(),
+                    'last_page' => $getDevelopers->lastPage(),
+                    'per_page' => $getDevelopers->perPage(),
+                    'total' => $getDevelopers->total(),
+                    'next_page_url' => $getDevelopers->nextPageUrl(),
+                    'prev_page_url' => $getDevelopers->previousPageUrl(),
+                    'from' => $getDevelopers->firstItem(),
+                    'to' => $getDevelopers->lastItem(),
+                ];
+            
+            
+                $developersDataResult = [
+                    'developers' => $developersData,
+                    'pagination' => $pagination,
+                ];
+
+            }
+
             $result_array = [
                 'id' => $DeveloperPage->id,
                 'page_name' => $DeveloperPage->name,
+                'page_title' => $DeveloperPage->page_title,
+                'page_description' => $DeveloperPage->page_description,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
-                'banner_image' => $pageBannerImage,
-                'page_content' => $DeveloperPage->content,
+                'developers_section' => $developersDataResult,
+                'top_review' => $topReviewData,
+                'popular_developers' => $featuredDevelopersData,
             ];
         }
         return $response
@@ -3614,13 +3744,28 @@ class HomeController extends Controller
                 $agentData2 = array();
                 $multiSaleImages = array();
                 $salePropImages = $value->images;
-                if(!empty($salePropImages)){
-                    // Map relative paths to asset URLs
-                    $multiSaleImages = array_map(function ($relativePath) {
-                        return asset('storage/' . $relativePath);
-                    }, $salePropImages);
-                }
+                // if(!empty($salePropImages)){
+                //     // Map relative paths to asset URLs
+                //     $multiSaleImages = array_map(function ($relativePath) {
+                //         return asset('storage/' . $relativePath);
+                //     }, $salePropImages);
+                // }
               
+
+                 if (!empty($salePropImages)) {
+                    $storagePath = public_path('storage');       
+                    $multiSaleImages = array_map(function ($relativePath) {
+                        return get_image_url($relativePath);
+                    }, array_filter($salePropImages, function ($relativePath) use ($storagePath) {
+                        $relativePath = trim($relativePath);
+                        if (empty($relativePath)) return false;
+                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                        return file_exists($fullPath);
+                    }));
+                } else {
+                    $multiSaleImages = [];
+                }
+
                  $checkSlug = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
                 if($checkSlug){
                     // $checkSlug->key = Str::slug($value->name);
@@ -3928,6 +4073,325 @@ class HomeController extends Controller
 
 
 
+
+     public function getCommercialProperties(Request $request, BaseHttpResponse $response)
+    {
+
+        $sale_properties = array();
+        $commercialPropertiesData = array();
+        $totalProperties = Property::where('moderation_status','approved')->where('living_type','commercial')->count();
+        $getCommercialProperties = Property::where('moderation_status','approved')->where('living_type','commercial')->orderBy('id','DESC')->paginate(9);
+        if(!$getCommercialProperties->isEmpty()){
+            foreach ($getCommercialProperties as $key => $value) {
+                $agentData2 = array();
+                $multiCommImages = array();
+                $commercialPropImages = $value->images;
+        
+                 if (!empty($commercialPropImages)) {
+                    $storagePath = public_path('storage');       
+                    $multiCommImages = array_map(function ($relativePath) {
+                        return get_image_url($relativePath);
+                    }, array_filter($commercialPropImages, function ($relativePath) use ($storagePath) {
+                        $relativePath = trim($relativePath);
+                        if (empty($relativePath)) return false;
+                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                        return file_exists($fullPath);
+                    }));
+                } else {
+                    $multiCommImages = [];
+                }
+
+                 $checkSlug = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
+                if($checkSlug){
+                    // $checkSlug->key = Str::slug($value->name);
+                    // $checkSlug->updated_at = Carbon::now();
+                    // $checkSlug->update();
+                    $slugDat = $checkSlug->key;
+                }
+                else
+                {
+                    $newSlug = new Slug;
+                    $newSlug->key = Str::slug($value->name);
+                    $newSlug->reference_id = $value->id;
+                    $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
+                    $newSlug->prefix = 'properties';
+                    $newSlug->created_at = Carbon::now();
+                    $newSlug->save();
+                    $slugDat = $newSlug->key;
+                }
+                //////////////////////////////////////////////////////////////////
+
+                
+                if($value->agent){
+                    $valueAgent = $value->agent;
+                    if($valueAgent->phone && $valueAgent->profile_image){
+                     
+                        $agentImage = get_object_image($valueAgent->profile_image);
+
+                        $rawPhone = $valueAgent->phone;
+                        $agentPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                        $agentPhone = trim($agentPhone); // Just in case
+                        $agentWhatsApp = $agentPhone;
+                        $agentData2 = [
+                            'image' => $agentImage,
+                            'phone' => $agentPhone,
+                            'whatsApp' => $agentWhatsApp,
+                        ];
+                    }
+                    else{
+                        $agentData2 = [];
+                    }     
+                }
+                else{
+                   $agentData2 = [];
+                }
+                if($value->default_image){
+                     $propertyDefaultImage = asset('storage/' . $value->default_image);
+                }
+                else{
+                     $propertyDefaultImage = null;
+                }
+              
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+                if($slugData){
+                    $propSlug = $slugData->key;
+                }
+                else{
+                    $propSlug = null; 
+                }
+
+    
+                $dubaiLocationLat = null;
+                $dubaiLocationLng = null;
+                if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
+                    $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocationLat = $getDubaiLocation->lat;
+                    $dubaiLocationLng = $getDubaiLocation->long;
+                }
+                else{
+                    $dubaiLocation= $value->location;
+                }
+
+                $propertyCategoryIDs = array();
+                $valuePropertyCategories = array();
+                $getPropertyCategories = PropertyCategories::where('property_id',$value->id)->get();
+                if(!$getPropertyCategories->isEmpty()){
+                    foreach ($getPropertyCategories as $key => $value2) {
+                        $propertyCategoryIDs[] = $value2->category_id;
+                    }
+                }
+                $propertyCategoryIDs[] = $value->category_id;
+                $propertyCategoryIDs = array_unique($propertyCategoryIDs);
+                $getCategories = Category::whereIn('id',$propertyCategoryIDs)->where('status','published')->get();
+                if(!$getCategories->isEmpty()){
+                    foreach ($getCategories as $key => $value3) {
+                        $valuePropertyCategories[] = $value3->name;
+                    }
+                }
+                else{
+                    $valuePropertyCategories[] = $value->category->name;
+                }
+              
+
+                if($dubaiLocationLat == null){
+                    $dubaiLocationLat = $value->lat;
+                }
+                if($dubaiLocationLng == null){
+                    $dubaiLocationLng = $value->long;
+                }
+
+                if($value->investor){
+                    $getDeveloper = $value->investor;
+                    $developerName=$getDeveloper->name;
+                }
+                else{
+                    $developerName= null;
+                }
+
+                $commercialPropertiesData[] = [
+                    'id' => $value->id,
+                    'slug' => $propSlug,
+                    'name' => $value->name,
+                    'price' => $value->price ? $value->price : 0,
+                    'location' => $dubaiLocation,
+                    'lat' => $dubaiLocationLat,
+                    'lng' => $dubaiLocationLng,
+                    'developer' => $developerName,
+                    'handover' => $value->completion_date,
+                    'images' => $multiCommImages,
+                    'agent_data' => $agentData2,
+                    'property_categories' => $valuePropertyCategories,     
+                ];  
+            }
+        }
+
+        $result_array = array();
+        // Pagination metadata
+        $pagination = [
+            'current_page' => $getCommercialProperties->currentPage(),
+            'last_page' => $getCommercialProperties->lastPage(),
+            'per_page' => $getCommercialProperties->perPage(),
+            'total' => $getCommercialProperties->total(),
+            'next_page_url' => $getCommercialProperties->nextPageUrl(),
+            'prev_page_url' => $getCommercialProperties->previousPageUrl(),
+            'from' => $getCommercialProperties->firstItem(),
+            'to' => $getCommercialProperties->lastItem(),
+        ];
+
+
+        $sale_properties = [
+            'properties_found' => $totalProperties,
+            'properties' => $commercialPropertiesData,
+            'pagination' => $pagination,
+        ];
+
+        $PropertyPage = Page::where('name','Commercial')->first();
+        if($PropertyPage){
+            $pageBanner = $PropertyPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
+            $seoMeta = MetaBox::where('reference_id', $PropertyPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        }
+
+    
+
+      
+
+
+        $featuredDevelopersData = array();
+        $getFeaturedDevelopers = Investor::select('re_investors.*')
+        // ->where('is_featured', 1)
+        ->where('status', 'published')
+        ->orderBy('id', 'DESC')
+        ->limit(5)
+        ->get();
+        if(!$getFeaturedDevelopers->isEmpty()){
+            foreach ($getFeaturedDevelopers as $key => $getFeaturedDeveloper) {
+                if($getFeaturedDeveloper->developer_logo){
+                        $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
+                        $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
+                        $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                        // $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                        // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                        // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                }
+                else{
+                    $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
+                }
+            
+                $checkSlug = Slug::where('reference_id',$getFeaturedDeveloper->id)->where('prefix','investors')->first();
+                if($checkSlug){
+                    $slugDatDeveloper= $checkSlug->key;
+                }
+                else{
+                    continue;
+                }
+
+               $featuredDevelopersData[] = [
+                    'id' => $getFeaturedDeveloper->id,
+                    'slug' => $slugDatDeveloper,
+                    'logo' => $logo,
+               ];
+            }
+        }
+
+
+
+           // Step 1: Find the user with most reviews and highest average rating
+        $topUser = DB::table('re_reviews')
+            ->select('name', 'designation', DB::raw('COUNT(*) as review_count, AVG(rating) as avg_rating'))
+            ->groupBy('name', 'designation')
+            ->orderByDesc('review_count')
+            ->orderByDesc('avg_rating')
+            ->first();
+
+        if (!$topUser) {
+            $topReviewData = [];
+        }
+        else{
+            // Step 2: Get the best review (highest rating) from that user
+            $topReview = DB::table('re_reviews')
+                ->where('name', $topUser->name)
+                ->orderByDesc('rating')
+                ->first();
+            $topReviewData[] =[
+                'review'       => $topReview->review,
+                'rating'       => (float) $topReview->rating,
+                'name'         => $topReview->name,
+                'designation'  => $topReview->designation ?? 'Apartments in Dubai',
+            ];
+        }
+       
+
+        $pageName = $PropertyPage->name;
+    
+        if($PropertyPage->commercial_video){
+            $mediaContent = $PropertyPage->commercial_video;
+        }
+        else if($PropertyPage->image){
+                $storagePath = public_path('storage');
+                $fullPath = $storagePath . '/' . trim($PropertyPage->image, '/');
+                if (file_exists($fullPath)) {
+                    $mediaContent = get_image_url($PropertyPage->image);
+                }
+                else{
+                    $mediaContent = null;
+                }
+        }
+        else{
+            $mediaContent = null;
+        }
+
+        $propertyAmenties = [];
+        $getPropFeatures = Feature::where('status','published')->orderBy('id','DESC')->limit(8)->get();
+        if(!$getPropFeatures->isEmpty()){
+            foreach ($getPropFeatures as $key => $valueProp) {
+                $propertyAmenties[] = [
+                    'name' => $valueProp->name, 
+                ];
+            }
+        }
+
+        $result_array = [
+            'id' => $PropertyPage->id,
+            'page_name' => $pageName,
+            'page_title' => $PropertyPage->page_title,
+            'page_description' => $PropertyPage->page_description,
+            'meta_title' => $metaTitle,
+            'meta_description' => $metaDesc,
+            'media' => $mediaContent,
+            'content' => $PropertyPage->content,
+            'property_features' => $propertyAmenties,
+            'properties_section' => $sale_properties,
+            'secondary_content' => $PropertyPage->commercial_secondary_description,
+            'top_review' => $topReviewData,
+            'popular_developers' => $featuredDevelopersData,
+         
+        ];
+   
+
+        return $response
+        ->setData($result_array)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          // ->setMessage('Results Retrieved')
+        ->toApiResponse();
+   
+
+    }
+
+
+
          public function getTemplates(Request $request, BaseHttpResponse $response)
     {
         $result_array = array();
@@ -4093,12 +4557,27 @@ class HomeController extends Controller
 
                 $multiProjectImages = array();
                 $projImages = $top->images;
-                if(!empty($projImages)){
-                    // Map relative paths to asset URLs
+                // if(!empty($projImages)){
+                //     // Map relative paths to asset URLs
+                //     $multiProjectImages = array_map(function ($relativePath) {
+                //         return asset('storage/' . $relativePath);
+                //     }, $projImages);
+                // }
+
+                if (!empty($projImages)) {
+                    $storagePath = public_path('storage');       
                     $multiProjectImages = array_map(function ($relativePath) {
-                        return asset('storage/' . $relativePath);
-                    }, $projImages);
+                        return get_image_url($relativePath);
+                    }, array_filter($projImages, function ($relativePath) use ($storagePath) {
+                        $relativePath = trim($relativePath);
+                        if (empty($relativePath)) return false;
+                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                        return file_exists($fullPath);
+                    }));
+                } else {
+                    $multiProjectImages = [];
                 }
+
                 if($dubaiLocationLat == null){
                     $dubaiLocationLat = $top->lat;
                 }

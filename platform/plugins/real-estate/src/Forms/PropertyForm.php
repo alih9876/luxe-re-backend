@@ -108,6 +108,30 @@ class PropertyForm extends FormAbstract
             }
         }
 
+          $investors = \Botble\RealEstate\Models\Investor::whereNotNull('description')
+        // ->whereNotNull('banner_image')
+        ->whereHas('slug', function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                      ->where('prefix', 'investors');
+        })
+        ->pluck('name', 'id')
+        ->toArray();
+        
+        $communities = \Botble\RealEstate\Models\DubaiLocations::
+        whereNull('subcommunity')
+        ->whereNull('property')
+        // ->whereNotNull('content')
+        // // ->whereNotNull('banner_image')
+        // ->whereHas('slug', function ($query) {
+        //         $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+        //               ->where('prefix', 'communities');
+        // })
+        ->distinct()
+        ->pluck('community', 'id')
+        ->toArray();
+
+
+
         $selectedFeatures = [];
         $selectedViewings = [];
         if ($this->getModel()) {
@@ -447,6 +471,14 @@ class PropertyForm extends FormAbstract
                 ],
                 'choices'    => $categories,
             ])
+            ->add('investor_id', 'customSelect', [
+                'label'      => 'Developer',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'class' => 'form-control select-search-full',
+                ],
+                'choices'    => [0 => __('Select property developer...')] + $investors,
+            ])
             ->add('agent_id', 'customSelect', [
                 'label'      => 'Property Agent',
                 'label_attr' => ['class' => 'control-label'],
@@ -468,6 +500,25 @@ class PropertyForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'choices'    => [0 => __('Select a project...')] + $projects,
             ])
+
+            ->add('completion_date', 'text', [
+                'label'      => 'Completion Date',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'      => trans('plugins/real-estate::project.form.date_finish'),
+                    'class'            => 'form-control ',
+                    /*'data-date-format' => config('core.base.general.date_format.js.date'),*/
+                ],
+            ])
+             ->add('dubai_location_id', 'customSelect', [
+                'label'      => 'Community',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'class' => 'form-control select-search-full',
+                ],
+                'choices'    => $communities,
+            ])
+
             ->setBreakFieldPoint('status');
 
         if (is_plugin_active('vendor')) {

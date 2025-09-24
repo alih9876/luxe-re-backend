@@ -306,6 +306,24 @@ class PageForm extends FormAbstract
                 ],
             ]);
         }
+        if ($pageName === 'Commercial' || $pageName === 'commercial' || $pageName === 'COMMERCIAL') {
+            $form->add('commercial_video', 'text', [
+                'label'      => 'Video',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => 'Video link',
+                ],
+            ])
+            ->add('commercial_secondary_description', 'textarea', [
+                'label'      => trans('Secondary Description'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows'         => 4,
+                    'placeholder'  => trans('Secondary Description'),
+                    'data-counter' => 500,
+                ],
+            ]);
+        }
         $form->add('status', 'customSelect', [
                 'label'      => trans('core/base::tables.status'),
                 'label_attr' => ['class' => 'control-label required'],
