@@ -42,6 +42,12 @@ class Investor extends BaseModel
         'units_completed',
         'projects_annually',
         'active_projects',
+        'qr_code',
+        'video',
+        'json_content',
+        'secondary_section_title',
+        'secondary_section_image',
+        'secondary_section_desc',
         'banner_image_updated',
             ];
 

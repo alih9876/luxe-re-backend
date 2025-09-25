@@ -28,12 +28,10 @@ Route::group([
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
     Route::get('disclaimer', 'HomeController@disclaimer');
-
-   
     Route::get('developers', 'HomeController@developers');
     Route::get('communities', 'HomeController@communities');
      Route::get('community/{id}', 'HomeController@getCommunityDetail');
-     
+    Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
     Route::get('service', 'HomeController@service');
     Route::get('settings', 'HomeController@settings');
 
@@ -57,7 +55,7 @@ Route::group([
     
 
     Route::get('blogs', 'HomeController@getBlogs');
-    Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
+  
 
  
     Route::get('update_communities_content', 'HomeController@updateCommunitiesContent');

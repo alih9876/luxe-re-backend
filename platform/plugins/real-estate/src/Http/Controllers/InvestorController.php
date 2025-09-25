@@ -6,9 +6,13 @@ use Botble\Base\Events\BeforeEditContentEvent;
 use Botble\RealEstate\Http\Requests\InvestorRequest;
 use Botble\RealEstate\Repositories\Interfaces\InvestorInterface;
 use Botble\Base\Http\Controllers\BaseController;
+use Illuminate\Support\Facades\File;
 use Illuminate\Contracts\View\Factory;
 use Botble\Slug\Models\Slug;
+use Botble\RealEstate\Models\Investor;
 use Illuminate\Support\Str;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Exception;
@@ -74,6 +78,58 @@ class InvestorController extends BaseController
          $request->merge(['developer_logo' => json_encode($request->input('developer_logo'))]);
          $request->merge(['banner_image' => json_encode($request->input('banner_image'))]);
         $investor = $this->investorRepository->createOrUpdate($request->input());
+
+        $titles = $request->input('json_content.title', []);
+        $descriptions = $request->input('json_content.description', []);
+        $existingImages = $request->input('json_content.existing_image', []);
+         $data = [];
+          // Get uploaded files from $_FILES (this is where real uploads live)
+        $uploadedFiles = $request->file('json_content.image'); // ✅ Should work
+        foreach ($titles as $i => $title) {
+            $title = trim($title);
+            $description = $descriptions[$i] ?? '';
+
+            // Determine if there's a newly uploaded file at index $i
+            $hasNewUpload = isset($uploadedFiles[$i]) && $uploadedFiles[$i] instanceof UploadedFile && $uploadedFiles[$i]->isValid();
+
+            // Existing image from previous save
+            $hasExistingImage = !empty($existingImages[$i]);
+
+            // Skip row if: no title OR no image at all (neither new nor existing)
+            if ((!$hasNewUpload && !$hasExistingImage) || !$title) {
+                continue;
+            }
+
+            if ($hasNewUpload) {
+                $uploadedFile = $uploadedFiles[$i];
+
+                // Generate safe filename
+                $extension = $uploadedFile->getClientOriginalExtension();
+                $fileName = 'investor_' . time() . '_' . $i . '.' . $extension;
+
+                // Move directly to public/investor-form-images/
+                $uploadedFile->move(public_path('storage/investor-form-images'), $fileName);
+
+                $storedPath = 'investor-form-images/' . $fileName;
+            } else {
+                // Use previously saved image
+                $storedPath = $existingImages[$i];
+            }
+
+            $data[] = [
+                'image'       => $storedPath,
+                    'title'       => $title,
+                    'description' => $description,
+            ];
+        }
+
+
+        $jsonContent = json_encode($data);
+        $checkInvestor = Investor::where('id',$investor->id)->first();
+        if($checkInvestor){
+            $checkInvestor->json_content = $jsonContent;
+            $checkInvestor->save();
+        }
         $checkSlug = Slug::where('reference_id',$investor->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
         if($checkSlug){
         }{
@@ -125,8 +181,82 @@ class InvestorController extends BaseController
     
         $investor->fill($request->input());
     
-        $this->investorRepository->createOrUpdate($investor);
+     
+        $titles         = $request->input('json_content.title', []);
+        $descriptions   = $request->input('json_content.description', []) ?: [];
+        $existingImages = $request->input('json_content.existing_image', []) ?: [];
 
+        $data = [];
+
+        // Try Laravel way first
+        $uploadedFiles = $request->file('json_content.image') ?? [];
+
+        // Fallback: manual extraction from $_FILES
+        if (empty($uploadedFiles) && isset($_FILES['json_content']['name']['image'])) {
+        $uploadedFiles = $this->extractNestedFiles($_FILES, 'json_content', 'image');
+        }
+
+        // Directory path for images
+        $uploadDir = public_path('storage/investor-form-images');
+
+        foreach ($titles as $i => $title) {
+            $title = trim($title);
+            $description = $descriptions[$i] ?? '';
+
+            $hasNewUpload = isset($uploadedFiles[$i]) && $uploadedFiles[$i] instanceof UploadedFile && $uploadedFiles[$i]->isValid();
+            $oldImagePath = $existingImages[$i] ?? null; // e.g. "investor-form-images/photo.jpg"
+
+            // Skip row if no title OR no image at all
+            if ((!$hasNewUpload && !$oldImagePath) || !$title) {
+                continue;
+            }
+
+            if ($hasNewUpload) {
+                $file = $uploadedFiles[$i];
+                $extension = $file->getClientOriginalExtension();
+                $fileName = 'investor_' . time() . '_' . $i . '.' . $extension;
+                $newFilePath = $uploadDir . '/' . $fileName;
+
+                // Full path of old image (if exists)
+                $fullOldPath = $oldImagePath ? public_path($oldImagePath) : null;
+
+                // Only delete if old image exists AND different from new upload
+                if ($fullOldPath && File::exists($fullOldPath)) {
+                    try {
+                        File::delete($fullOldPath);
+                        // Optional: Log deletion
+                        // \Log::info("Deleted old investor image: " . $fullOldPath);
+                    } catch (\Exception $e) {
+                        // Ignore deletion errors (e.g., permissions), but you can log them
+                        \Log::warning("Failed to delete investor image: " . $fullOldPath, ['error' => $e->getMessage()]);
+                    }
+                }
+
+                // Move new file
+                $file->move($uploadDir, $fileName);
+
+                $storedPath = 'investor-form-images/' . $fileName;
+            } else {
+                // No new upload → reuse existing image
+                $storedPath = $oldImagePath; // Keep old one
+            }
+
+            $data[] = [
+                'image'       => $storedPath,
+                'title'       => $title,
+                'description' => $description,
+            ];
+        }
+
+
+        $jsonContent = json_encode($data);
+      
+        $this->investorRepository->createOrUpdate($investor);
+        $checkInvestor = Investor::where('id',$investor->id)->first();
+        if($checkInvestor){
+            $checkInvestor->json_content = $jsonContent;
+            $checkInvestor->save();
+        }
         $checkSlug = Slug::where('reference_id',$investor->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
         if($checkSlug){
         }{
@@ -144,6 +274,32 @@ class InvestorController extends BaseController
         return $response
             ->setPreviousUrl(route('investor.index'))
             ->setMessage(trans('core/base::notices.update_success_message'));
+    }
+
+
+    // Helper to extract nested files from $_FILES
+    private function extractNestedFiles($files, $mainKey, $subKey)
+    {
+        if (!isset($files[$mainKey]['name'][$subKey]) || !is_array($files[$mainKey]['name'][$subKey])) {
+            return [];
+        }
+
+        $count = count($files[$mainKey]['name'][$subKey]);
+        $result = [];
+
+        for ($i = 0; $i < $count; $i++) {
+            if ($files[$mainKey]['error'][$subKey][$i] === UPLOAD_ERR_OK) {
+                $result[$i] = new UploadedFile(
+                    $files[$mainKey]['tmp_name'][$subKey][$i],
+                    $files[$mainKey]['name'][$subKey][$i],
+                    $files[$mainKey]['type'][$subKey][$i],
+                    $files[$mainKey]['error'][$subKey][$i],
+                    true
+                );
+            }
+        }
+
+        return $result;
     }
 
     /**
