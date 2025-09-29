@@ -41,15 +41,14 @@ class InvestorForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
-            ->add('units_completed', 'text', [
+            ->add('units_completed', 'number', [
                 'label'      => 'Units Completed',
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'Units Completed',
-                    'data-counter' => 220,
                 ],
             ])
-            ->add('projects_annually', 'text', [
+            ->add('projects_annually', 'number', [
                 'label'      => 'Projects Annually',
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
@@ -57,12 +56,11 @@ class InvestorForm extends FormAbstract
                     'data-counter' => 220,
                 ],
             ])
-             ->add('active_projects', 'text', [
+             ->add('active_projects', 'number', [
                 'label'      => 'Active Projects',
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => 'Active Projects',
-                    'data-counter' => 220,
                 ],
             ])
             ->add('video', 'text', [

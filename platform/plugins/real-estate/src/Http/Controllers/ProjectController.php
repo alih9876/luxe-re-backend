@@ -240,7 +240,7 @@ class ProjectController extends BaseController
 
         $request->merge(['images' => json_encode($request->input('images', []))]);
 
-        $project->fill($request->input());
+     
 
 
       
@@ -375,7 +375,7 @@ class ProjectController extends BaseController
         
      
 
-        // dd($floorPlanRecords);
+        $project->fill($request->input());
         $this->projectRepository->createOrUpdate($project);
 
         $project->features()->sync($request->input('features', []));

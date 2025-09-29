@@ -14,6 +14,7 @@ use Botble\Slug\Traits\SlugTrait;
 use Exception;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
 use Botble\Slug\Models\Slug;
 use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Models\Testimonial;
@@ -22,6 +23,7 @@ use Botble\Page\Models\Page;
 use Botble\Base\Models\MetaBox;
 use Botble\RealEstate\Models\PropertyTempImages;
 use Botble\RealEstate\Models\DubaiLocations;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Botble\RealEstate\Models\Category;
 use Botble\RealEstate\Models\Agent;
 use Botble\RealEstate\Models\Feature;
@@ -53,6 +55,7 @@ class Property extends BaseModel
         'project_id',
          'completion_date',
         'number_bedroom',
+        'qr_code_desc',
         'number_bathroom',
         'number_floor',
         'square',
@@ -104,6 +107,7 @@ class Property extends BaseModel
         'show_home',
         'service_fee_waiver',
         'video',
+        'json_content',
         'garage',
         'parking_spaces',
 'floor_plans',
@@ -120,6 +124,7 @@ class Property extends BaseModel
 'comletion_date',
 'dld_waiver',
 'bedroom_option',
+'attraction_desc',
 'per_sqft',
 'qr_code',
 'new_launch',
@@ -187,12 +192,22 @@ class Property extends BaseModel
         return $this->hasMany('Botble\RealEstate\Models\PropertyCategories','property_id','id');
     } 
 
-
+  
           public function propertyAttractions(): HasMany
     {
         return $this->hasMany(PropertyAttractions::class, 'property_id');
     }
 
+
+        public function propertyAttractionsData()
+    {
+        return $this->belongsToMany(
+            \Botble\RealEstate\Models\Attractions::class, 
+            're_property_attractions', 
+            'property_id', 
+            'attraction_id'
+        )->withPivot('title');
+    }
 
     
 
@@ -290,6 +305,43 @@ class Property extends BaseModel
             return $this->default_image;
 
         return Arr::first($this->images) ?? null; 
+    }
+
+
+
+
+    public function getDefaultImageAttribute($value)
+    {
+        try {
+            if ($value === '[null]') {
+                return [];
+            }
+
+            return json_decode($value) ?: [];
+        } catch (Exception $exception) {
+            return [];
+        }
+    }
+
+     public function getDefaultAttribute($value): ?string
+    {
+        return Arr::first($this->default_image) ?? null;
+    }
+
+
+     public function getDefaultImageOneAttribute(): ?array
+    {
+        
+        if($this->default_image != null && !empty($this->default_image))
+            return $this->default_image;
+        else
+            return [];
+    }
+
+
+       public function getDefaultImageTwoAttribute(): ?string
+    {
+       return Arr::first($this->images) ?? null; 
     }
 
     /**

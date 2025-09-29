@@ -91,6 +91,14 @@ class PropertyForm extends FormAbstract
             ->addScriptsDirectly('vendor/core/plugins/real-estate/js/real-estate.js')
             ->addStylesDirectly('vendor/core/plugins/real-estate/css/real-estate.css');
 
+        if ($this->getModel()) {
+            $why = $this->getModel()->name;
+        }
+        else{
+            $why = 'Property';
+        }
+
+
         $projects = $this->projectRepository->pluck('re_projects.name', 're_projects.id');
 
         $currencies = $this->currencyRepository->pluck('currencies.title', 'currencies.id');
@@ -145,10 +153,34 @@ class PropertyForm extends FormAbstract
 
         $features = $this->featureRepository->allBy([], [], ['re_features.id', 're_features.name']);
 
+
+        $selectedAttractionsData = [];
+        $selectedAttractions = [];
+        if ($this->getModel()) {
+            $selectedAttractionsData = $this->getModel()->propertyAttractions()->pluck('attraction_id','title')->all();
+        }
+        if(!empty($selectedAttractionsData)){
+            foreach ($selectedAttractionsData as $title => $attraction_id) {
+                $selectedAttractions[] = [
+                    'attraction_id' => $attraction_id,
+                    'title' => $title,
+                ];
+            }
+        }
+    
+        $attractions = \Botble\RealEstate\Models\Attractions::whereNotNull('image')
+        ->whereNotNull('title')
+        ->distinct()
+        ->pluck('title', 'id')
+        ->toArray();
+
+
+
         $this
             ->setupModel(new Property)
             ->setValidatorClass(PropertyRequest::class)
             ->withCustomFields()
+            ->setFormOption('enctype', 'multipart/form-data')
             ->addCustomField('location', LocationField::class)
             ->add('name', 'text', [
                 'label'      => 'Name',
@@ -172,6 +204,15 @@ class PropertyForm extends FormAbstract
                 'attr'       => [
                     'placeholder'  => trans('Property Title'),
                     'data-counter' => 120,
+                ],
+            ])
+            ->add('qr_code_desc', 'textarea', [
+                'label'      => 'QR Code Description',
+                'label_attr' => ['class' => 'control-label'],
+               
+                'attr'       => [
+                    'placeholder' => 'QR Code Description',
+                    'data-counter' => 500,
                 ],
             ])
             ->add('purpose', 'customSelect', [
@@ -421,7 +462,40 @@ class PropertyForm extends FormAbstract
                     'class' => 'form-group ' . (!$this->getModel()->id || $this->getModel()->never_expired == true ? ' hidden' : null),
                 ],
             ])
+            ->add('attraction_desc', 'textarea', [
+                'label'      => 'Property Attraction Description',
+                'label_attr' => ['class' => 'control-label'],
+             
+                'attr'       => [
+                    'placeholder' => 'Property Attraction Description',
+                ],
+            ])
             ->addMetaBoxes([
+                'property_attractions'    => [
+                    'title'    => 'Property Attractions',
+                    'content'  => view('plugins/real-estate::partials.property-attractions',
+                        compact('selectedAttractions', 'attractions'))->render(),
+                    'priority' => 0,
+                ],
+                'json_content'    => [
+                    'title'    => 'Why '.$why.'?',
+                    'content'  => view('plugins/real-estate::partials.investor-form-json',
+                        ['object' => $this->getModel(), 'json_content' => old('json_content', $this->getModel()->json_content)])->render(),
+                    'priority' => 1,
+                ],
+                'qr_code'    => [
+                    'title'    => 'QR Code',
+                    'content'  => view('plugins/real-estate::partials.form-qr-code',
+                        ['object' => $this->getModel()])->render(),
+                    'priority' => 0,
+                ],
+                'default_image'    => [
+                    'title'    => 'Default Image',
+                    'content'  => view('plugins/real-estate::partials.form-property-default',
+                        ['object' => $this->getModel()])->render(),
+                    'priority' => 0,
+                ],
+            
                 'image'    => [
                     'title'    => trans('plugins/real-estate::property.form.images'),
                     'content'  => view('plugins/real-estate::partials.form-images',

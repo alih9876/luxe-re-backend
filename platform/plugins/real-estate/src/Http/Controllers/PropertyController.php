@@ -10,6 +10,7 @@ use Botble\Base\Forms\FormBuilder;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
 use Botble\RealEstate\Models\UsersActivityLog;
+use Illuminate\Support\Facades\File;
 use Botble\RealEstate\Forms\PropertyForm;
 use Botble\RealEstate\Http\Requests\PropertyRequest;
 use Botble\RealEstate\Http\Requests\FeatureRequest;
@@ -17,6 +18,7 @@ use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
 use Botble\RealEstate\Repositories\Interfaces\PropertyInterface;
 use Botble\RealEstate\Tables\PropertyTable;
+use Illuminate\Http\UploadedFile;
 use Botble\Vendor\Models\Vendor;
 use Exception;
 use Response;
@@ -309,6 +311,8 @@ class PropertyController extends BaseController
         $request->merge([
             'expire_date' => now()->addDays(config('plugins.real-estate.real-estate.property_expired_after_x_days')),
             'images'      => json_encode($request->input('images', [])),
+            'default_image'      => json_encode($request->input('default_image', [])),
+            'qr_code'      => json_encode($request->input('qr_code', null)),
         ]);
 
         $property = $this->propertyRepository->getModel();
@@ -329,6 +333,22 @@ class PropertyController extends BaseController
         if ($property) {
             $property->features()->sync($request->input('features', []));
         }
+
+
+        if($request->input('property_attractions'))
+        {
+             // Flatten the array and check if all values are null/empty
+            $allEmpty = collect($request->input('property_attractions'))->flatten()->every(fn($value) => empty($value));
+            if ($allEmpty) {
+            }
+            else{
+                $property->propertyAttractionsData()->sync(collect($request->input('property_attractions.attraction_id'))
+                ->mapWithKeys(function ($id, $index) use ($request) {
+                    return [$id => ['title' => $request->input('property_attractions.title')[$index] ?? null]];
+                })->toArray());
+            }
+             
+        }   
 
         return $response
         ->setPreviousUrl(route('property.index'))
@@ -362,12 +382,32 @@ class PropertyController extends BaseController
     public function update($id, PropertyRequest $request, BaseHttpResponse $response)
     {
         $property = $this->propertyRepository->findOrFail($id);
-        $property->fill($request->except(['expire_date']));
+     
+
+
+        if($request->input('default_image')){
+            $defaultImage = json_encode($request->input('default_image', []));
+        }
+        else{
+            $defaultImage = $project->default_image;
+        }
+
+
+        // if($request->input('qr_code')){
+        //     $qrCode = json_encode($request->input('qr_code', null));
+        // }
+        // else{
+        //     $qrCode = $property->qr_code;
+        // }
 
         if (is_plugin_active('vendor')) {
             $property->author_type = Vendor::class;
         }
 
+        $request->merge(['default_image' => $defaultImage]);
+        // $request->merge(['qr_code' => $qrCode]);
+
+        $property->fill($request->except(['expire_date']));
         $property->images = json_encode($request->input('images', []));
         $property->developer_logo = $request->input('developer_logo');
         $property->moderation_status = $request->input('moderation_status');
@@ -405,6 +445,76 @@ class PropertyController extends BaseController
 
     $this->propertyRepository->createOrUpdate($property);
 
+        $titles         = $request->input('json_content.title', []);
+        $descriptions   = $request->input('json_content.description', []) ?: [];
+        $existingImages = $request->input('json_content.existing_image', []) ?: [];
+
+        $data = [];
+
+        // Try Laravel way first
+        $uploadedFiles = $request->file('json_content.image') ?? [];
+        
+        // Fallback: manual extraction from $_FILES
+        if (empty($uploadedFiles) && isset($_FILES['json_content']['name']['image'])) {
+        $uploadedFiles = $this->extractNestedFiles($_FILES, 'json_content', 'image');
+        }
+
+        $uploadDir = public_path('storage/property-form-images');
+     
+        foreach ($titles as $i => $title) {
+            $title = trim($title);
+            $description = $descriptions[$i] ?? '';
+
+            $hasNewUpload = isset($uploadedFiles[$i]) && $uploadedFiles[$i] instanceof UploadedFile && $uploadedFiles[$i]->isValid();
+            $oldImagePath = $existingImages[$i] ?? null; // e.g. "investor-form-images/photo.jpg"
+
+            // Skip row if no title OR no image at all
+            if ((!$hasNewUpload && !$oldImagePath) || !$title) {
+                continue;
+            }
+
+            if ($hasNewUpload) {
+                $file = $uploadedFiles[$i];
+                $extension = $file->getClientOriginalExtension();
+                $fileName = 'property_' . time() . '_' . $i . '.' . $extension;
+                $newFilePath = $uploadDir . '/' . $fileName;
+
+                // Full path of old image (if exists)
+                $fullOldPath = $oldImagePath ? public_path($oldImagePath) : null;
+
+                // Only delete if old image exists AND different from new upload
+                if ($fullOldPath && File::exists($fullOldPath)) {
+                    try {
+                        File::delete($fullOldPath);
+                        // Optional: Log deletion
+                        // \Log::info("Deleted old investor image: " . $fullOldPath);
+                    } catch (\Exception $e) {
+                        // Ignore deletion errors (e.g., permissions), but you can log them
+                        \Log::warning("Failed to delete investor image: " . $fullOldPath, ['error' => $e->getMessage()]);
+                    }
+                }
+
+                // Move new file
+                $file->move($uploadDir, $fileName);
+
+                $storedPath = 'property-form-images/' . $fileName;
+            } else {
+                // No new upload → reuse existing image
+                $storedPath = $oldImagePath; // Keep old one
+            }
+
+            $data[] = [
+                'image'       => $storedPath,
+                'title'       => $title,
+                'description' => $description,
+            ];
+        }
+        $jsonContent = json_encode($data);
+        $checkProperty = Property::where('id',$property->id)->first();
+        if($checkProperty){
+            $checkProperty->json_content = $jsonContent;
+            $checkProperty->save();
+        }
     event(new UpdatedContentEvent(PROPERTY_MODULE_SCREEN_NAME, $request, $property));
 
     //   UsersActivityLog::create([
@@ -415,11 +525,56 @@ class PropertyController extends BaseController
 
     $property->features()->sync($request->input('features', []));
 
+
+    if($request->input('property_attractions'))
+    {
+             // Flatten the array and check if all values are null/empty
+            $allEmpty = collect($request->input('property_attractions'))->flatten()->every(fn($value) => empty($value));
+            if ($allEmpty) {
+            }
+            else{
+                $property->propertyAttractionsData()->sync(collect($request->input('property_attractions.attraction_id'))
+                ->mapWithKeys(function ($id, $index) use ($request) {
+                    return [$id => ['title' => $request->input('property_attractions.title')[$index] ?? null]];
+                })->toArray());
+            }
+             
+    }   
+
+
     return $response
     ->setPreviousUrl(route('property.index'))
     ->setNextUrl(route('property.edit', $property->id))
     ->setMessage(trans('core/base::notices.create_success_message'));
 }
+
+
+
+
+ // Helper to extract nested files from $_FILES
+    private function extractNestedFiles($files, $mainKey, $subKey)
+    {
+        if (!isset($files[$mainKey]['name'][$subKey]) || !is_array($files[$mainKey]['name'][$subKey])) {
+            return [];
+        }
+
+        $count = count($files[$mainKey]['name'][$subKey]);
+        $result = [];
+
+        for ($i = 0; $i < $count; $i++) {
+            if ($files[$mainKey]['error'][$subKey][$i] === UPLOAD_ERR_OK) {
+                $result[$i] = new UploadedFile(
+                    $files[$mainKey]['tmp_name'][$subKey][$i],
+                    $files[$mainKey]['name'][$subKey][$i],
+                    $files[$mainKey]['type'][$subKey][$i],
+                    $files[$mainKey]['error'][$subKey][$i],
+                    true
+                );
+            }
+        }
+
+        return $result;
+    }
 
     /**
      * @param int $id
