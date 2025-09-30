@@ -79,18 +79,190 @@ class ProjectController extends BaseController
         $request->merge(['images' => json_encode($request->input('images', []))]);
       
      
+                if($request->input('banner_image')){
+                    $bannerImageInput = $request->input('banner_image');
+                    if (is_array($bannerImageInput)) {
+                        // If input is array, encode to JSON string
+                        $bannerImage = json_encode($bannerImageInput);
+                    } elseif ($bannerImageInput === null || $bannerImageInput === '') {
+                        // Keep existing if not provided
+                        $bannerImage = $project->banner_image;
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($bannerImageInput, true);
+                        $bannerImage = (json_last_error() === JSON_ERROR_NONE)
+                            ? $bannerImageInput // valid JSON
+                            : json_encode([$bannerImageInput]); // treat as raw value
+                    }
+                    $bannerImage = json_encode($request->input('banner_image', null));
+                }
+                else{
+                    $bannerImage = null;
+                }
+
+    
+
+
+            
+              
+                if($request->input('gallery_interior')){
+                    $galleryInteriorInput = $request->input('gallery_interior');
+                    if (is_array($galleryInteriorInput)) {
+                        // If input is array, encode to JSON string
+                        $galleryInterior = json_encode($galleryInteriorInput);
+                    } elseif ($galleryInteriorInput === null || $galleryInteriorInput === '') {
+                        // Keep existing if not provided
+                        $galleryInterior = $project->gallery_interior;
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($galleryInteriorInput, true);
+                        $galleryInterior = (json_last_error() === JSON_ERROR_NONE)
+                            ? $galleryInteriorInput // valid JSON
+                            : json_encode([$galleryInteriorInput]); // treat as raw value
+                    }
+                    $galleryInterior = json_encode($request->input('gallery_interior', null));
+                }
+                else{
+                    $galleryInterior = [];
+                }
+
+
+
+                if($request->input('logo')){
+                    $logoImageInput = $request->input('logo');
+                    // Step 1: Remove all quotes (") and trim slashes and spaces
+                    $clean = str_replace('"', '', $logoImageInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $clean = preg_replace('~/+~', '/', $clean);
+
+                    // Step 3: Trim any leading/trailing slashes and whitespace
+                    $logoImageInput = trim($clean, '/ ');
+                 
+                    if (is_array($logoImageInput)) {
+                        $logoImage = isset($logoImageInput[0]) ? $logoImageInput[0] : null;
+                    } elseif ($logoImageInput === null || $logoImageInput === '') {
+                        // Keep existing if not provided
+                        $logoImage = $project->logo;
+                    } else {
+                        $logoImage = $logoImageInput; // treat as raw value
+                    }
+                }
+                else{
+                    $logoImage = $project->logo;
+                }
+
+
+
+                if($request->input('brochure_image')){
+                    $brochureImageInput = $request->input('brochure_image');
+                    // Step 1: Remove all quotes (") and trim slashes and spaces
+                    $clean = str_replace('"', '', $brochureImageInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $clean = preg_replace('~/+~', '/', $clean);
+
+                    // Step 3: Trim any leading/trailing slashes and whitespace
+                    $brochureImageInput = trim($clean, '/ ');
+                 
+                
+                    
+               
+                    if (is_array($brochureImageInput)) {
+                        // If input is array, encode to JSON string
+                        // $brochureImage = json_encode($brochureImageInput);
+                        $brochureImage = isset($brochureImageInput[0]) ? $brochureImageInput[0] : null;
+                    } elseif ($brochureImageInput === null || $brochureImageInput === '') {
+                        // Keep existing if not provided
+                        $brochureImage = $project->brochure_image;
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        $brochureImage = $brochureImageInput;
+                    }
+                }
+                else{
+                    $brochureImage = $project->brochure_image;
+                }
+
+                     
+            
+                if($request->input('attraction_secondary_image')){
+                    $secondaryImageInput = $request->input('attraction_secondary_image');
+                    // Step 1: Remove all quotes (") and trim slashes and spaces
+                    $clean = str_replace('"', '', $secondaryImageInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $clean = preg_replace('~/+~', '/', $clean);
+
+                    // Step 3: Trim any leading/trailing slashes and whitespace
+                    $secondaryImageInput = trim($clean, '/ ');
+
+                    if (is_array($secondaryImageInput)) {
+                        $secondaryImage = isset($secondaryImageInput[0]) ? $secondaryImageInput[0] : null;
+                    } elseif ($secondaryImageInput === null || $secondaryImageInput === '') {
+                        // Keep existing if not provided
+                        $secondaryImage = $project->attraction_secondary_image;
+                    } else {
+                        $secondaryImage = $secondaryImageInput; // treat as raw value
+                    }
+                }
+                else{
+                    $secondaryImage = $project->attraction_secondary_image;
+                }
+
+                
+
+                if($request->input('qr_code')){
+                    $qrCodeInput = $request->input('qr_code');
+                    // Step 1: Remove all quotes (") and trim slashes and spaces
+                    $clean = str_replace('"', '', $qrCodeInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $clean = preg_replace('~/+~', '/', $clean);
+
+                    // Step 3: Trim any leading/trailing slashes and whitespace
+                    $qrCodeInput = trim($clean, '/ ');
+                    if (is_array($qrCodeInput)) {
+                        $qrCode = isset($qrCodeInput[0]) ? $qrCodeInput[0] : null;
+                    } elseif ($qrCodeInput === null || $qrCodeInput === '') {
+                        // Keep existing if not provided
+                        $qrCode = $project->qr_code;
+                    } else {
+                        $qrCode = $qrCodeInput; // treat as raw value
+                    }
+                }
+                else{
+                    $qrCode = $project->qr_code;
+                }
+
+
+
         $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
         $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
         $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
-     
-        $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
-        $request->merge(['main_image' => json_encode($request->input('banner_image', null))]);
+        $request->merge(['banner_image' => $bannerImage]);
+        $request->merge(['main_image' => $bannerImage]);
+        $request->merge(['logo' => $logoImage]);
+        $request->merge(['gallery_interior' => $galleryInterior]);
+        $request->merge(['brochure_image' => $brochureImage]);
+        $request->merge(['attraction_secondary_image' => $secondaryImage]);
+        $request->merge(['qr_code' => $qrCode]);
 
-        $request->merge(['gallery_interior' => json_encode($request->input('gallery_interior', []))]);
-        $request->merge(['logo' => json_encode($request->input('logo', null))]);
-        $request->merge(['brochure_image' => json_encode($request->input('brochure_image', null))]);
-        $request->merge(['attraction_secondary_image' => json_encode($request->input('attraction_secondary_image', null))]);
-        $request->merge(['qr_code' => json_encode($request->input('qr_code', null))]);
+        // $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
+        // $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
+        // $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
+     
+        // $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
+        // $request->merge(['main_image' => json_encode($request->input('banner_image', null))]);
+
+        // $request->merge(['gallery_interior' => json_encode($request->input('gallery_interior', []))]);
+        // $request->merge(['logo' => json_encode($request->input('logo', null))]);
+        // $request->merge(['brochure_image' => json_encode($request->input('brochure_image', null))]);
+        // $request->merge(['attraction_secondary_image' => json_encode($request->input('attraction_secondary_image', null))]);
+        // $request->merge(['qr_code' => json_encode($request->input('qr_code', null))]);
 
 
          // STEP 1: Get floor plan images (from the image upload section)
@@ -240,29 +412,51 @@ class ProjectController extends BaseController
 
         $request->merge(['images' => json_encode($request->input('images', []))]);
 
-     
-
-
-      
+            
                 if($request->input('banner_image')){
-                    // $bannerImage = json_encode($request->input('banner_image', null));
+                    $bannerImageInput = $request->input('banner_image');
+                    if (is_array($bannerImageInput)) {
+                        // If input is array, encode to JSON string
+                        $bannerImage = json_encode($bannerImageInput);
+                    } elseif ($bannerImageInput === null || $bannerImageInput === '') {
+                        // Keep existing if not provided
+                        $bannerImage = $project->banner_image;
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($bannerImageInput, true);
+                        $bannerImage = (json_last_error() === JSON_ERROR_NONE)
+                            ? $bannerImageInput // valid JSON
+                            : json_encode([$bannerImageInput]); // treat as raw value
+                    }
                     $bannerImage = json_encode($request->input('banner_image', null));
                 }
                 else{
                     $bannerImage = $project->banner_image;
                 }
+
     
 
 
-                if($request->input('logo')){
-                    $logoImage = json_encode($request->input('logo', null));
-                }
-                else{
-                    $logoImage = $project->logo;
-                }
+              
 
-
+              
                 if($request->input('gallery_interior')){
+                    $galleryInteriorInput = $request->input('gallery_interior');
+                    if (is_array($galleryInteriorInput)) {
+                        // If input is array, encode to JSON string
+                        $galleryInterior = json_encode($galleryInteriorInput);
+                    } elseif ($galleryInteriorInput === null || $galleryInteriorInput === '') {
+                        // Keep existing if not provided
+                        $galleryInterior = $project->gallery_interior;
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($galleryInteriorInput, true);
+                        $galleryInterior = (json_last_error() === JSON_ERROR_NONE)
+                            ? $galleryInteriorInput // valid JSON
+                            : json_encode([$galleryInteriorInput]); // treat as raw value
+                    }
                     $galleryInterior = json_encode($request->input('gallery_interior', null));
                 }
                 else{
@@ -270,25 +464,110 @@ class ProjectController extends BaseController
                 }
 
 
+                 
+                if($request->input('logo')){
+                    $logoImageInput = $request->input('logo');
+                    // Step 1: Remove all quotes (") and trim slashes and spaces
+                    $clean = str_replace('"', '', $logoImageInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $clean = preg_replace('~/+~', '/', $clean);
+
+                    // Step 3: Trim any leading/trailing slashes and whitespace
+                    $logoImageInput = trim($clean, '/ ');
+                 
+                    if (is_array($logoImageInput)) {
+                        $logoImage = isset($logoImageInput[0]) ? $logoImageInput[0] : null;
+                    } elseif ($logoImageInput === null || $logoImageInput === '') {
+                        // Keep existing if not provided
+                        $logoImage = $project->logo;
+                    } else {
+                        $logoImage = $logoImageInput; // treat as raw value
+                    }
+                }
+                else{
+                    $logoImage = $project->logo;
+                }
+
+
 
                 if($request->input('brochure_image')){
-                    $brochureImage = json_encode($request->input('brochure_image', null));
+                    $brochureImageInput = $request->input('brochure_image');
+                    // Step 1: Remove all quotes (") and trim slashes and spaces
+                    $clean = str_replace('"', '', $brochureImageInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $clean = preg_replace('~/+~', '/', $clean);
+
+                    // Step 3: Trim any leading/trailing slashes and whitespace
+                    $brochureImageInput = trim($clean, '/ ');
+                 
+                
+                    
+               
+                    if (is_array($brochureImageInput)) {
+                        // If input is array, encode to JSON string
+                        // $brochureImage = json_encode($brochureImageInput);
+                        $brochureImage = isset($brochureImageInput[0]) ? $brochureImageInput[0] : null;
+                    } elseif ($brochureImageInput === null || $brochureImageInput === '') {
+                        // Keep existing if not provided
+                        $brochureImage = $project->brochure_image;
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        $brochureImage = $brochureImageInput;
+                    }
                 }
                 else{
                     $brochureImage = $project->brochure_image;
                 }
 
-
+                     
+            
                 if($request->input('attraction_secondary_image')){
-                    $secondaryImage = json_encode($request->input('attraction_secondary_image', null));
+                    $secondaryImageInput = $request->input('attraction_secondary_image');
+                    // Step 1: Remove all quotes (") and trim slashes and spaces
+                    $clean = str_replace('"', '', $secondaryImageInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $clean = preg_replace('~/+~', '/', $clean);
+
+                    // Step 3: Trim any leading/trailing slashes and whitespace
+                    $secondaryImageInput = trim($clean, '/ ');
+
+                    if (is_array($secondaryImageInput)) {
+                        $secondaryImage = isset($secondaryImageInput[0]) ? $secondaryImageInput[0] : null;
+                    } elseif ($secondaryImageInput === null || $secondaryImageInput === '') {
+                        // Keep existing if not provided
+                        $secondaryImage = $project->attraction_secondary_image;
+                    } else {
+                        $secondaryImage = $secondaryImageInput; // treat as raw value
+                    }
                 }
                 else{
                     $secondaryImage = $project->attraction_secondary_image;
                 }
+
                 
 
                 if($request->input('qr_code')){
-                    $qrCode = json_encode($request->input('qr_code', null));
+                    $qrCodeInput = $request->input('qr_code');
+                    // Step 1: Remove all quotes (") and trim slashes and spaces
+                    $clean = str_replace('"', '', $qrCodeInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $clean = preg_replace('~/+~', '/', $clean);
+
+                    // Step 3: Trim any leading/trailing slashes and whitespace
+                    $qrCodeInput = trim($clean, '/ ');
+                    if (is_array($qrCodeInput)) {
+                        $qrCode = isset($qrCodeInput[0]) ? $qrCodeInput[0] : null;
+                    } elseif ($qrCodeInput === null || $qrCodeInput === '') {
+                        // Keep existing if not provided
+                        $qrCode = $project->qr_code;
+                    } else {
+                        $qrCode = $qrCodeInput; // treat as raw value
+                    }
                 }
                 else{
                     $qrCode = $project->qr_code;
