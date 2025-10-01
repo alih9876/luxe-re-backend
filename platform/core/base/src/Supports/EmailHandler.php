@@ -377,10 +377,12 @@ class EmailHandler
      */
     public function sendUsingTemplate(string $template, $email = null, $args = [], $debug = false)
     {
+      
         if (!$this->templateEnabled($template)) {
             return false;
         }
 
+       
         $this->send($this->getTemplateContent($template), $this->getTemplateSubject($template), $email, $args, $debug);
 
         return true;

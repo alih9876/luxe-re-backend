@@ -3184,19 +3184,40 @@ class HomeController extends Controller
             $contactEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
             $contactWhatsApp = $contactPhone;
 
-            EmailHandler::setModule( CONTACT_MODULE_SCREEN_NAME)
+            $cvUrl =anchor_link(url('/').'/'. $contact->cv_file, 'Download');
+            $jobName = $contact->career->name ?? 'Not specified';
+           $recipient = setting('admin_email');
+        
+            EmailHandler::setModule(CAREER_MODULE_SCREEN_NAME)
             ->setVariableValues([
                 'candidate_name'    => $contact->name ?? 'N/A',
-                'candidate_subject' => 'Career Job Application',
-                'candidate_email'   => $contactEmail ?? 'N/A',
-                'candidate_phone'   => $contactPhone ?? 'N/A',
-                'candidate_cover' => $contact->cover ?? 'N/A',
-                'career' => $contact->career->name ?? 'N/A',
+                'candidate_email'   => $contactEmail,
+                'candidate_phone'   => $contactPhone,
+                'candidate_cover'   => $contact->cover ?? 'No cover letter provided.',
+                'candidate_cv'      => $cvUrl,
+                'job_name'          => $jobName,
+                'site_title'        => setting('site_title', 'Our Company'),
+                'site_url'          => url('/'),
             ])
-            ->sendUsingTemplate('notice');
+            ->sendUsingTemplate('notice', $recipient);
 
+            // EmailHandler::setModule(CAREER_MODULE_SCREEN_NAME)
+            // ->setVariableValues([
+            //     'candidate_name'    => $contact->name ?? 'N/A',
+            //     'candidate_subject' => 'Career Job Application',
+            //     'candidate_email'   => $contactEmail ?? 'N/A',
+            //     'candidate_phone'   => $contactPhone ?? 'N/A',
+            //     'candidate_cover' => $contact->cover ?? 'N/A',
+            //     'candidate_cv' => $cv,
+            //     'job_name' => $contact->career->name ?? 'N/A',
+            // ])
+            // ->sendUsingTemplate('notice','ali.750hz@gmail.com');
+
+
+
+            
             return $response->setMessage('Applied for the position successfully');
-           
+            dd("123");
         } catch (Exception $ex) {
             info($ex->getMessage());
             return $response
@@ -7722,7 +7743,7 @@ class HomeController extends Controller
                     $dubaiLocationLng = null;
                     if($top->dubai_location){
                         $getDubaiLocation = $top->dubai_location;
-                        $dubaiLocation=$getDubaiLocation->city;
+                        $dubaiLocation=$getDubaiLocation->community;
                         $dubaiLocationLat = $getDubaiLocation->lat;
                         $dubaiLocationLng = $getDubaiLocation->long;
                     }

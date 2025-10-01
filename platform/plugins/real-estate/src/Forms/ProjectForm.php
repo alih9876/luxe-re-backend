@@ -635,7 +635,7 @@ class ProjectForm extends FormAbstract
                 'attr'       => [
                     'placeholder' => 'Investment Potential',
                 ],
-            ])
+        ])
 
             ->add('attraction_desc', 'textarea', [
                 'label'      => 'Project Attraction Description',

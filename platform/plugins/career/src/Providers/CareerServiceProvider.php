@@ -2,6 +2,7 @@
 
 namespace Botble\Career\Providers;
 
+use EmailHandler;
 use Botble\Career\Models\Career;
 use Botble\Career\Models\CareerApplicants;
 use Illuminate\Support\ServiceProvider;
@@ -43,7 +44,7 @@ class CareerServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->setNamespace('plugins/career')
-        ->loadAndPublishConfigurations(['permissions'])
+        ->loadAndPublishConfigurations(['permissions','email'])
         ->loadMigrations()
         ->loadAndPublishTranslations()
         ->loadRoutes(['web']);
@@ -75,8 +76,8 @@ class CareerServiceProvider extends ServiceProvider
                 'icon'        => 'far fa-user',
                 'url'         => route('career.applicants'),
                 'permissions' => ['career.index'],
-            ])
-            ;
+            ]);
+            EmailHandler::addTemplateSettings(CAREER_MODULE_SCREEN_NAME, config('plugins.career.email'));
         });
 
         $modules = [Career::class,CareerApplicant::class];
