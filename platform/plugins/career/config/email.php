@@ -16,7 +16,7 @@ return [
         'candidate_name'    => 'Applicant Full Name',
         'candidate_email'   => 'Applicant Email Address',
         'candidate_phone'   => 'Applicant Phone Number',
-        'candidate_cover'   => 'Cover Letter / Message',
+        // 'candidate_cover'   => 'Cover Letter / Message',
         'candidate_cv'      => 'CV/Resume Download Link',
         'job_name'          => 'Job Position Applied For',
         'site_title'        => 'Site Title',

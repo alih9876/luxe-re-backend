@@ -3160,6 +3160,8 @@ class HomeController extends Controller
         try {
 
          
+          
+           
             $contact = $this->careerApplicantRepository->getModel();
             $contact->fill($request->input());
 
@@ -3184,16 +3186,18 @@ class HomeController extends Controller
             $contactEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
             $contactWhatsApp = $contactPhone;
 
-            $cvUrl =anchor_link(url('/').'/'. $contact->cv_file, 'Download');
+            // $cvUrl =anchor_link(url('/').'/'. $contact->cv_file, 'Download');
+            $cvUrl = url($contact->cv_file); // Full absolute URL: https://yoursite.com/applicants/CV_1234.pdf
             $jobName = $contact->career->name ?? 'Not specified';
            $recipient = setting('admin_email');
+        //    $recipient = 'ali.750hz@gmail.com';
         
             EmailHandler::setModule(CAREER_MODULE_SCREEN_NAME)
             ->setVariableValues([
                 'candidate_name'    => $contact->name ?? 'N/A',
                 'candidate_email'   => $contactEmail,
                 'candidate_phone'   => $contactPhone,
-                'candidate_cover'   => $contact->cover ?? 'No cover letter provided.',
+                // 'candidate_cover'   => $contact->cover ?? 'N/A',
                 'candidate_cv'      => $cvUrl,
                 'job_name'          => $jobName,
                 'site_title'        => setting('site_title', 'Our Company'),
@@ -7319,6 +7323,9 @@ class HomeController extends Controller
             $contactWhatsApp = $contactPhone;
 
 
+            $recipient = setting('admin_email');
+            // $recipient = 'ali.750hz@gmail.com';
+
             EmailHandler::setModule(CONTACT_MODULE_SCREEN_NAME)
                 ->setVariableValues([
                     'contact_name'    => $contact->name ?? 'N/A',
@@ -7328,7 +7335,7 @@ class HomeController extends Controller
                     'contact_address' => $contact->address ?? 'N/A',
                     'contact_content' => $contact->content ?? 'N/A',
                 ])
-                ->sendUsingTemplate('notice');
+                ->sendUsingTemplate('notice',$recipient);
                 if(!empty($ajax)){
                     echo json_encode(['status' => 200, 'message' => 'Message Send Successfully. Thank you for contacting luxe Balsam.']);
                     exit;

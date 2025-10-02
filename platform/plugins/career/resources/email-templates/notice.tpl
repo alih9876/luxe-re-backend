@@ -11,52 +11,35 @@
                             <table>
                                 <tbody>
                                     <tr>
-                                        <td align="left" style="padding: 20px 50px;">
+                                        <td align="left" style="padding: 20px 50px; font-family: Arial, sans-serif; font-size: 14px; color: #333;">
                                             <p><strong>Hello,</strong></p>
                                             <p>There is a new <strong>job application</strong> from your site:</p>
 
                                             <p>
-                                                <img src="{{ site_url }}/vendor/core/images/emails/person.png"
-                                                     alt="Name" width="20" style="margin-right: 10px;" />
-                                                <strong>Candidate:</strong> {{ candidate_name }}
+                                                <strong>👤 Candidate Name:</strong> {{ candidate_name }}
                                             </p>
 
                                             <p>
-                                                <img src="{{ site_url }}/vendor/core/images/emails/email.png"
-                                                     alt="Email" width="20" style="margin-right: 10px;" />
-                                                <strong>Email:</strong> 
-                                                {{ candidate_email }}
+                                                <strong>✉️ Email Address:</strong> {{ candidate_email }}
                                             </p>
 
                                             <p>
-                                                <img src="{{ site_url }}/vendor/core/images/emails/phone.png"
-                                                     alt="Phone" width="20" style="margin-right: 10px;" />
-                                                <strong>Phone:</strong> {{ candidate_phone }}
+                                                <strong>📞 Phone Number:</strong> {{ candidate_phone }}
                                             </p>
 
                                             <p>
-                                                <img src="{{ site_url }}/vendor/core/images/emails/briefcase.png"
-                                                     alt="Job Position" width="20" style="margin-right: 10px;" />
-                                                <strong>Position Applied:</strong> {{ job_name }}
+                                                <strong>💼 Position Applied:</strong> {{ job_name }}
                                             </p>
 
-                                            <!-- Cover Letter -->
-                                            <p>
-                                                <img src="{{ site_url }}/vendor/core/images/emails/message.png"
-                                                     alt="Cover Letter" width="20" style="margin-right: 10px;" />
-                                                <strong>Cover Letter:</strong>
-                                            </p>
-                                            <div style="border-left: 4px solid #007bff; padding: 10px; margin: 10px 0; background-color: #f9f9f9; font-style: italic;">
-                                                {{ candidate_cover }}
-                                            </div>
+                                        
 
-                                            <!-- CV Download Link -->
+                                           <!-- Resume (CV) -->
                                             <p>
-                                                <img src="{{ site_url }}/vendor/core/images/emails/file.png"
-                                                     alt="CV" width="20" style="margin-right: 10px;" />
-                                                <strong>Resume (CV):</strong>
-                                                <br><br>
-                                                <a href="{{ candidate_cv }}" target="_blank" style="color: #007bff; text-decoration: none; font-weight: bold;">
+                                                <strong>📎 Resume (CV):</strong>
+                                            </p>
+                                            <p>
+                                                <a href="{{ candidate_cv }}" target="_blank" 
+                                                   style="color: #007bff; text-decoration: underline; font-weight: normal;">
                                                     🔽 Download Candidate's CV
                                                 </a>
                                             </p>
@@ -79,9 +62,11 @@
                             <table>
                                 <tbody>
                                     <tr>
-                                        <td align="center" style="padding: 30px 20px;">
-                                            <p style="font-size: 16px;">You can reply to the applicant directly:</p> <br />
-                                            <a href="mailto:{{ candidate_email }}" class="action-button" 
+                                        <td align="center" style="padding: 30px 20px; font-family: Arial, sans-serif;">
+                                            <p style="font-size: 16px; color: #333;">
+                                                You can reply to the applicant directly:
+                                            </p> <br />
+                                            <a href="mailto:{{ candidate_email }}" 
                                                style="background-color: #007bff; color: white; padding: 12px 30px; text-decoration: none; border-radius: 4px; font-weight: bold; display: inline-block;">
                                                 Reply via Email
                                             </a>

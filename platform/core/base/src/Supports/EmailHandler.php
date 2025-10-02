@@ -217,12 +217,26 @@ class EmailHandler
      */
     public function initVariableValues()
     {
+        $logo = null;
+
+        // Use custom admin logo if set
+        if (setting('admin_logo')) {
+            $imageUrl = get_image_url(setting('admin_logo'));
+            $logo = $imageUrl ? url($imageUrl) : null; // Ensure absolute URL
+        }
+
+        // Fallback to default logo from config
+        if (!$logo) {
+            $defaultLogo = config('core.base.general.logo'); // e.g., '/vendor/core/img/logo.png'
+            $logo = url($defaultLogo); // Force full URL with domain
+        }
+
         $this->variableValues['core'] = [
             'header'           => apply_filters(BASE_FILTER_EMAIL_TEMPLATE_HEADER, get_setting_email_template_content('core', 'base', 'header')),
             'footer'           => apply_filters(BASE_FILTER_EMAIL_TEMPLATE_FOOTER, get_setting_email_template_content('core', 'base', 'footer')),
             'site_title'       => setting('admin_title'),
             'site_url'         => url(''),
-            'site_logo'        => setting('admin_logo') ? get_image_url(setting('admin_logo')) : url(config('core.base.general.logo')),
+            'site_logo'        => $logo,
             'date_time'        => now(config('app.timezone'))->toDateTimeString(),
             'date_year'        => now(config('app.timezone'))->format('Y'),
             'site_admin_email' => setting('admin_email'),

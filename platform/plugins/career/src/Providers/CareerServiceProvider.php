@@ -47,7 +47,10 @@ class CareerServiceProvider extends ServiceProvider
         ->loadAndPublishConfigurations(['permissions','email'])
         ->loadMigrations()
         ->loadAndPublishTranslations()
-        ->loadRoutes(['web']);
+        ->loadRoutes(['web'])
+        ->loadAndPublishViews()
+        ->loadAndPublishTranslations()
+        ->publishAssets();
 
         Event::listen(RouteMatched::class, function () {
             dashboard_menu()->registerItem([
