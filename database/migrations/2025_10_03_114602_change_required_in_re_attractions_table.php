@@ -14,7 +14,10 @@ class ChangeRequiredInReAttractionsTable extends Migration
     public function up()
     {
         Schema::table('re_attractions', function (Blueprint $table) {
-            //
+            $table->text('icon')->nullable()->change();
+            $table->text('image')->nullable()->change();
+            $table->string('title',255)->change();
+            $table->string('type',255)->change();
         });
     }
 

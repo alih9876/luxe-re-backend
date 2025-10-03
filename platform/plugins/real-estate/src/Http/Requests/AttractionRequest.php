@@ -19,7 +19,7 @@ class AttractionRequest extends Request
         return [
             'type'         => 'required|max:120',
             'title'         => 'required|max:120',
-            'image'         => 'required',
+            // 'image'         => 'required',
             // 'icon'         => 'required',
             'location'         => 'required',
             'lat'         => 'required',
