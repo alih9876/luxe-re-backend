@@ -108,25 +108,7 @@ class DubaiLocationForm extends FormAbstract
             ],
         ])
 
-        ->add('lat', 'number', [
-            'label'      => 'Latitude',
-            'label_attr' => ['class' => 'control-label'],
-            'attr'       => [
-                'placeholder'  => 'Latitude',
-                 'step' => 0.01,
-                // 'data-counter' => 120,
-            ],
-        ])
-
-         ->add('long', 'number', [
-            'label'      => 'Longitude',
-            'label_attr' => ['class' => 'control-label'],
-            'attr'       => [
-                'placeholder'  => 'Longitude',
-                'step' => 0.01,
-                // 'data-counter' => 120,
-            ],
-        ])
+      
         ->addMetaBoxes([
                 'qr_code'    => [
                     'title'    => 'QR Code',
@@ -178,9 +160,17 @@ class DubaiLocationForm extends FormAbstract
             'attr'       => [
                 'placeholder'  => trans('plugins/real-estate::project.form.location'),
                 'data-counter' => 300,
+                'id' => 'location',
             ],
         ])
 
+
+        ->add('lat', 'hidden', [
+            'attr' => ['class' => 'js-lat-field']
+        ])
+        ->add('long', 'hidden', [
+            'attr' => ['class' => 'js-long-field']
+        ])
 
         ->addMetaBoxes([
             'banner_image'    => [

@@ -20,8 +20,9 @@ class Attractions extends BaseModel
         'title',
         'image',
         'icon',
-        'latitude',
-        'longitude',
+        'location',
+        'lat',
+        'long',
     ];
 
 

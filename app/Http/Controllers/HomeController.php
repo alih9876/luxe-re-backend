@@ -258,13 +258,18 @@ class HomeController extends Controller
                 else{
                     $logoDev = null;
                 }
-                if($value->dubai_location){
+            
+                if($value->location){
+                    $dubaiLocation= $value->location; 
+                }
+                else if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocation=$getDubaiLocation->community;
                 }
                 else{
-                    $dubaiLocation= $value->location;
+                    $dubaiLocation = null;
                 }
+
                 $result_array[] = [
                     'id' => $value->id,
                     // 'purpose' => $value->purpose,
@@ -703,14 +708,17 @@ class HomeController extends Controller
                     $projSlug3 = null; 
                 }
 
-                if($value->dubai_location){
+        
+                if($value->location){
+                    $dubaiLocation3= $value->location; 
+                }
+                else if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation3=$getDubaiLocation->city;
+                    $dubaiLocation3=$getDubaiLocation->community;
                 }
                 else{
-                    $dubaiLocation3= $value->location;
+                    $dubaiLocation3 = null;
                 }
-                
 
                 $getProjInvestor3 = Investor::where('id',$value->investor_id)->first();
                 if($getProjInvestor3){
@@ -1079,12 +1087,16 @@ class HomeController extends Controller
                     $slugDat = $newSlug->key;
                 }
 
-                if($top->dubai_location){
+        
+                if($top->location){
+                    $dubaiLocation= $top->location; 
+                }
+                else if($top->dubai_location){
                     $getDubaiLocation = $top->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocation=$getDubaiLocation->community;
                 }
                 else{
-                    $dubaiLocation= $top->location;
+                    $dubaiLocation = null;
                 }
 
                 if($top->investor){
@@ -1238,14 +1250,17 @@ class HomeController extends Controller
                     $propSlug = null; 
                 }
 
-                if($value->dubai_location){
+              
+                if($value->location){
+                    $dubaiLocation= $value->location; 
+                }
+                else if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocation=$getDubaiLocation->community;
                 }
                 else{
-                    $dubaiLocation= $value->location;
+                    $dubaiLocation = null;
                 }
-                
                 $propertyCategoryIDs = array();
                 $valuePropertyCategories = array();
                 $getPropertyCategories = PropertyCategories::where('property_id',$value->id)->get();
@@ -1357,14 +1372,17 @@ class HomeController extends Controller
                     $propSlug = null; 
                 }
 
-                if($value4->dubai_location){
+             
+                if($value4->location){
+                    $dubaiLocation= $value4->location; 
+                }
+                else if($value4->dubai_location){
                     $getDubaiLocation = $value4->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocation=$getDubaiLocation->community;
                 }
                 else{
-                    $dubaiLocation= $value4->location;
+                    $dubaiLocation = null;
                 }
-                
                 $propertyCategoryIDs = array();
                 $value4PropertyCategories = array();
                 $getPropertyCategories = PropertyCategories::where('property_id',$value4->id)->get();
@@ -3161,7 +3179,7 @@ class HomeController extends Controller
 
          
           
-           
+        
             $contact = $this->careerApplicantRepository->getModel();
             $contact->fill($request->input());
 
@@ -3548,12 +3566,16 @@ class HomeController extends Controller
                     $propSlug = null; 
                 }
 
-                if($value->dubai_location){
+
+                if($value->location){
+                    $dubaiLocation= $value->location; 
+                }
+                else if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocation=$getDubaiLocation->community;
                 }
                 else{
-                    $dubaiLocation= $value->location;
+                    $dubaiLocation = null;
                 }
 
                 $getPropInvestor1 = Investor::where('id',$value->investor_id)->first();
@@ -3630,12 +3652,16 @@ class HomeController extends Controller
                 else{
                     $propSlug2 = null; 
                 }
-                if($value->dubai_location){
+              
+                if($value->location){
+                    $dubaiLocation2= $value->location; 
+                }
+                else if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation2=$getDubaiLocation->city;
+                    $dubaiLocation2=$getDubaiLocation->community;
                 }
                 else{
-                    $dubaiLocation2= $value->location;
+                    $dubaiLocation2 = null;
                 }
 
 
@@ -3720,14 +3746,17 @@ class HomeController extends Controller
                     $propSlug3 = null; 
                 }
 
-                if($value->dubai_location){
+              
+                if($value->location){
+                    $dubaiLocation3= $value->location; 
+                }
+                else if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation3=$getDubaiLocation->city;
+                    $dubaiLocation3=$getDubaiLocation->community;
                 }
                 else{
-                    $dubaiLocation3= $value->location;
+                    $dubaiLocation3 = null;
                 }
-                
 
                 $getPropInvestor3 = Investor::where('id',$value->investor_id)->first();
                 if($getPropInvestor3){
@@ -4035,14 +4064,25 @@ class HomeController extends Controller
     
                 $dubaiLocationLat = null;
                 $dubaiLocationLng = null;
-                if($value->dubai_location){
-                    $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
-                    $dubaiLocationLat = $getDubaiLocation->lat;
-                    $dubaiLocationLng = $getDubaiLocation->long;
+
+                if($property->location && $property->lat && $property->long){
+                    $dubaiLocation= $property->location; 
+                    $dubaiLocationLat = $property->lat;
+                    $dubaiLocationLng = $property->long;
+                }
+                else if($property->dubai_location){
+                    $getDubaiLocation = $property->dubai_location;
+                    if($getDubaiLocation->lat && $getDubaiLocation->long){
+                        $dubaiLocation=$getDubaiLocation->community;
+                        $dubaiLocationLat = $getDubaiLocation->lat;
+                        $dubaiLocationLng = $getDubaiLocation->long;
+                    }
+                    else{
+                        $dubaiLocation = null;
+                    }
                 }
                 else{
-                    $dubaiLocation= $value->location;
+                    $dubaiLocation = null;
                 }
 
                 $propertyCategoryIDs = array();
@@ -4370,14 +4410,25 @@ class HomeController extends Controller
     
                 $dubaiLocationLat = null;
                 $dubaiLocationLng = null;
-                if($value->dubai_location){
+    
+                if($value->location && $value->lat && $value->long){
+                    $dubaiLocation= $value->location; 
+                    $dubaiLocationLat = $value->lat;
+                    $dubaiLocationLng = $value->long;
+                }
+                else if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
-                    $dubaiLocationLat = $getDubaiLocation->lat;
-                    $dubaiLocationLng = $getDubaiLocation->long;
+                    if($getDubaiLocation->lat && $getDubaiLocation->long){
+                        $dubaiLocation=$getDubaiLocation->community;
+                        $dubaiLocationLat = $getDubaiLocation->lat;
+                        $dubaiLocationLng = $getDubaiLocation->long;
+                    }
+                    else{
+                        $dubaiLocation = null;
+                    }
                 }
                 else{
-                    $dubaiLocation= $value->location;
+                    $dubaiLocation = null;
                 }
 
                 $propertyCategoryIDs = array();
@@ -4701,15 +4752,27 @@ class HomeController extends Controller
 
                 $dubaiLocationLat = null;
                 $dubaiLocationLng = null;
-                if($top->dubai_location){
+             
+                if($top->location && $top->lat && $top->long){
+                    $dubaiLocation= $top->location; 
+                    $dubaiLocationLat = $top->lat;
+                    $dubaiLocationLng = $top->long;
+                }
+                else if($top->dubai_location){
                     $getDubaiLocation = $top->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
-                    $dubaiLocationLat = $getDubaiLocation->lat;
-                    $dubaiLocationLng = $getDubaiLocation->long;
+                    if($getDubaiLocation->lat && $getDubaiLocation->long){
+                        $dubaiLocation=$getDubaiLocation->community;
+                        $dubaiLocationLat = $getDubaiLocation->lat;
+                        $dubaiLocationLng = $getDubaiLocation->long;
+                    }
+                    else{
+                        $dubaiLocation = null;
+                    }
                 }
                 else{
-                    $dubaiLocation= $top->location;
+                    $dubaiLocation = null;
                 }
+
 
                 if($top->investor){
                     $getDeveloper = $top->investor;
@@ -5232,14 +5295,15 @@ class HomeController extends Controller
             }
 
 
-
-
-            if($property->dubai_location){
+            if($property->location){
+                $dubaiLocation= $property->location; 
+            }
+            else if($property->dubai_location){
                 $getDubaiLocation = $property->dubai_location;
-                $dubaiLocation=$getDubaiLocation->city;
+                $dubaiLocation=$getDubaiLocation->community;
             }
             else{
-                $dubaiLocation= $property->location;
+                $dubaiLocation = null;
             }
 
            
@@ -5362,7 +5426,7 @@ class HomeController extends Controller
                             continue;
                         }
 
-                        if($value->attraction->longitude == null || $value->attraction->latitude == null){
+                        if($value->attraction->long == null || $value->attraction->lat == null){
                             continue;
                         }
                     }
@@ -5377,8 +5441,8 @@ class HomeController extends Controller
                         'attraction_type' => $value->attraction->type,
                         'image' => $valueAttractionImage,
                         'icon' => $valueAttractionIcon,
-                        'longitude' => $value->attraction->longitude,
-                        'latitude' => $value->attraction->latitude,
+                        'longitude' => $value->attraction->long,
+                        'latitude' => $value->attraction->lat,
                     ];
                 }
             }
@@ -5593,15 +5657,27 @@ class HomeController extends Controller
                     
                         $dubaiLocationLat = null;
                         $dubaiLocationLng = null;
-                        if($value->dubai_location){
+                      
+                        if($value->location && $value->lat && $value->long){
+                            $dubaiLocation= $value->location; 
+                            $dubaiLocationLat = $value->lat;
+                            $dubaiLocationLng = $value->long;
+                        }
+                        else if($value->dubai_location){
                             $getDubaiLocation = $value->dubai_location;
-                            $dubaiLocation=$getDubaiLocation->city;
-                            $dubaiLocationLat = $getDubaiLocation->lat;
-                            $dubaiLocationLng = $getDubaiLocation->long;
+                            if($getDubaiLocation->lat && $getDubaiLocation->long){
+                                $dubaiLocation=$getDubaiLocation->community;
+                                $dubaiLocationLat = $getDubaiLocation->lat;
+                                $dubaiLocationLng = $getDubaiLocation->long;
+                            }
+                            else{
+                                $dubaiLocation = null;
+                            }
                         }
                         else{
-                            $dubaiLocation= $value->location;
+                            $dubaiLocation = null;
                         }
+
                     
                         $propertyCategoryIDs = array();
                         $valuePropertyCategories = array();
@@ -6002,16 +6078,18 @@ class HomeController extends Controller
 
 
 
-
-          
-            if($property->dubai_location){
+            
+            if($property->location){
+                $dubaiLocation= $property->location; 
+            }
+            else if($property->dubai_location){
                 $getDubaiLocation = $property->dubai_location;
-                $dubaiLocation=$getDubaiLocation->city;
+                $dubaiLocation=$getDubaiLocation->community;
             }
             else{
-                $dubaiLocation= $property->location;
+                $dubaiLocation = null;
             }
-        
+
             $brochureLink = null;
             $propBrouchers = $property->brochure;
             
@@ -6131,12 +6209,16 @@ class HomeController extends Controller
                                 $slugDat = $newSlug->key;
                             }
                         
-                            if($top->dubai_location){
+                            if($top->location){
+                                $dubaiLocation2= $top->location;
+                             
+                            }
+                            else if($top->dubai_location){
                                 $getDubaiLocation = $top->dubai_location;
-                                $dubaiLocation2=$getDubaiLocation->city;
+                                $dubaiLocation2=$getDubaiLocation->community;
                             }
                             else{
-                                $dubaiLocation2= $top->location;
+                                $dubaiLocation2 = null;
                             }
                         
                               
@@ -6308,7 +6390,7 @@ class HomeController extends Controller
                         continue;
                     }
 
-                    if($value->attraction->longitude == null || $value->attraction->latitude == null){
+                    if($value->attraction->long == null || $value->attraction->lat == null){
                         continue;
                     }
                 }
@@ -6323,8 +6405,8 @@ class HomeController extends Controller
                     'attraction_type' => $value->attraction->type,
                     'image' => $valueAttractionImage,
                     'icon' => $valueAttractionIcon,
-                    'longitude' => $value->attraction->longitude,
-                    'latitude' => $value->attraction->latitude,
+                    'longitude' => $value->attraction->long,
+                    'latitude' => $value->attraction->lat,
                 ];
             }
         }
@@ -6599,6 +6681,7 @@ class HomeController extends Controller
             $result_array = [
                 'meta_title' => $metaTitle,
                 'id' => $property->id,
+                'slug' => $project_slug,
                 'logo' => $propertyLogo,
                 'name' => $property->name,
                 'location' => $dubaiLocation,
@@ -7647,13 +7730,18 @@ class HomeController extends Controller
             $getDevProp = Project::where('investor_id',$investor->id)->first();
             if($getDevProp != null){
                 $devPropName = $getDevProp->name;
-                if($getDevProp->dubai_location){
+            
+                if($getDevProp->location){
+                    $devPropLocation= $getDevProp->location; 
+                }
+                else if($getDevProp->dubai_location){
                     $getDubaiLocation = $getDevProp->dubai_location;
-                    $devPropLocation=$getDubaiLocation->city;
+                    $devPropLocation=$getDubaiLocation->community;
                 }
                 else{
-                    $devPropLocation= $getDevProp->location;
+                    $devPropLocation = null;
                 }
+
                 // $metaTitle = $property->name. ' By ' .$investor->name. ' at ' .$dubaiLocation;
                 $metaTitle = $investor->name. ' Off Plan Projects in Dubai UAE - Luxury Real Estate Projects ';
                 // <Developer Name> Off Plan Projects in Dubai UAE - Luxury Real Estate Projects
@@ -7748,14 +7836,26 @@ class HomeController extends Controller
 
                     $dubaiLocationLat = null;
                     $dubaiLocationLng = null;
-                    if($top->dubai_location){
+                   
+
+                    if($top->location && $top->lat && $top->long){
+                        $dubaiLocation= $top->location; 
+                        $dubaiLocationLat = $top->lat;
+                        $dubaiLocationLng = $top->long;
+                    }
+                    else if($top->dubai_location){
                         $getDubaiLocation = $top->dubai_location;
-                        $dubaiLocation=$getDubaiLocation->community;
-                        $dubaiLocationLat = $getDubaiLocation->lat;
-                        $dubaiLocationLng = $getDubaiLocation->long;
+                        if($getDubaiLocation->lat && $getDubaiLocation->long){
+                            $dubaiLocation=$getDubaiLocation->community;
+                            $dubaiLocationLat = $getDubaiLocation->lat;
+                            $dubaiLocationLng = $getDubaiLocation->long;
+                        }
+                        else{
+                            $dubaiLocation = null;
+                        }
                     }
                     else{
-                        $dubaiLocation= $top->location;
+                        $dubaiLocation = null;
                     }
 
                     if($top->investor){
@@ -9438,14 +9538,25 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_id)
 
                 $dubaiLocationLat = null;
                 $dubaiLocationLng = null;
-                if($top->dubai_location){
+               
+                if($top->location && $top->lat && $top->long){
+                    $dubaiLocation= $top->location; 
+                    $dubaiLocationLat = $top->lat;
+                    $dubaiLocationLng = $top->long;
+                }
+                else if($top->dubai_location){
                     $getDubaiLocation = $top->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
-                    $dubaiLocationLat = $getDubaiLocation->lat;
-                    $dubaiLocationLng = $getDubaiLocation->long;
+                    if($getDubaiLocation->lat && $getDubaiLocation->long){
+                        $dubaiLocation=$getDubaiLocation->community;
+                        $dubaiLocationLat = $getDubaiLocation->lat;
+                        $dubaiLocationLng = $getDubaiLocation->long;
+                    }
+                    else{
+                        $dubaiLocation = null;
+                    }
                 }
                 else{
-                    $dubaiLocation= $top->location;
+                    $dubaiLocation = null;
                 }
 
                 if($top->investor){

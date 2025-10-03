@@ -54,11 +54,11 @@ class AttractionTable extends TableAbstract
             ->editColumn('type', function ($item) {
                 return $item->type;
             })
-            ->editColumn('latitude', function ($item) {
-                return $item->latitude;
+            ->editColumn('lat', function ($item) {
+                return $item->lat;
             })
-            ->editColumn('longitude', function ($item) {
-                return $item->longitude;
+            ->editColumn('long', function ($item) {
+                return $item->long;
             });
 
         return apply_filters(BASE_FILTER_GET_LIST_DATA, $data, $this->repository->getModel())
@@ -79,8 +79,8 @@ class AttractionTable extends TableAbstract
             're_attractions.title',
             're_attractions.type',
             're_attractions.icon',
-            're_attractions.latitude',
-            're_attractions.longitude',
+            're_attractions.lat',
+            're_attractions.long',
         ]);
 
         return $this->applyScopes(apply_filters(BASE_FILTER_TABLE_QUERY, $query, $model));
@@ -114,13 +114,13 @@ class AttractionTable extends TableAbstract
                 'class' => 'text-left',
             ],
          
-            'latitude'   => [
-                'name'  => 're_attractions.latitude',
+            'lat'   => [
+                'name'  => 're_attractions.lat',
                 'title' => trans('Latitude'),
                 'class' => 'text-left',
             ],
-            'longitude'   => [
-                'name'  => 're_attractions.longitude',
+            'long'   => [
+                'name'  => 're_attractions.long',
                 'title' => trans('Longitude'),
                 'class' => 'text-left',
             ],
@@ -155,12 +155,12 @@ class AttractionTable extends TableAbstract
                 'type'     => 'text',
                 'validate' => 'required|max:120',
             ],
-             're_attractions.latitude'   => [
+             're_attractions.lat'   => [
                 'title'    => trans('Latitude'),
                 'type'     => 'text',
                 'validate' => 'required|max:120',
             ],
-             're_attractions.longitude'   => [
+             're_attractions.long'   => [
                 'title'    => trans('Longitude'),
                 'type'     => 'text',
                 'validate' => 'required|max:120',

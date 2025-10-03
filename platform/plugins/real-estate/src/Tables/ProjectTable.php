@@ -105,7 +105,7 @@ class ProjectTable extends TableAbstract
                 'width' => '20px',
             ],
             'image'  => [
-                'name'  => 're_projects.image',
+                'name'  => 're_projects.images',
                 'title' => trans('core/base::tables.image'),
                 'width' => '60px',
             ],

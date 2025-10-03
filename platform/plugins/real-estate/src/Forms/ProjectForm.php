@@ -228,7 +228,16 @@ class ProjectForm extends FormAbstract
                 'attr'       => [
                     'placeholder'  => trans('plugins/real-estate::project.form.location'),
                     'data-counter' => 300,
+                    'class' => 'form-control js-location-input',
+                    'id' => 'location',
                 ],
+            ])
+            ->add('lat', 'hidden', [
+                'attr' => ['class' => 'js-lat-field']
+            ])
+
+            ->add('long', 'hidden', [
+                'attr' => ['class' => 'js-long-field']
             ])
             ->add('rowOpen1', 'html', [
                 'html' => '<div class="row">',

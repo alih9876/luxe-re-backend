@@ -21,8 +21,9 @@ class AttractionRequest extends Request
             'title'         => 'required|max:120',
             'image'         => 'required',
             // 'icon'         => 'required',
-            'latitude'         => 'required',
-            'longitude'         => 'required',
+            'location'         => 'required',
+            'lat'         => 'required',
+            'long'         => 'required',
         ];
     }
 }

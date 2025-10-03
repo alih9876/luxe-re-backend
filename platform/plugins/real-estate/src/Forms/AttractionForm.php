@@ -45,6 +45,7 @@ class AttractionForm extends FormAbstract
         $this
         ->setupModel(new Attractions)
         ->withCustomFields()
+        ->addCustomField('location', LocationField::class)
         ->setValidatorClass(AttractionRequest::class)
         ->add('title', 'text', [
             'label'      => trans('Title'),
@@ -98,23 +99,23 @@ class AttractionForm extends FormAbstract
                 ]
         ])
 
-        ->add('longitude', 'text', [
-            'label'      => trans('Longitude'),
-            'label_attr' => ['class' => 'control-label'],
+
+        ->add('location', 'location', [
+            'label'      => trans('plugins/real-estate::project.form.location'),
+            'label_attr' => ['class' => 'control-label required'],
             'attr'       => [
-                'placeholder'  => trans('Longitude'),
-                'data-counter' => 120,
+                'placeholder'  => trans('plugins/real-estate::project.form.location'),
+                'data-counter' => 300,
+                'class' => 'form-control js-location-input',
+                'id' => 'location',
             ],
         ])
 
-
-        ->add('latitude', 'text', [
-            'label'      => trans('Latitude'),
-            'label_attr' => ['class' => 'control-label'],
-            'attr'       => [
-                'placeholder'  => trans('Latitude'),
-                'data-counter' => 120,
-            ],
+        ->add('lat', 'hidden', [
+            'attr' => ['class' => 'js-lat-field']
+        ])
+        ->add('long', 'hidden', [
+            'attr' => ['class' => 'js-long-field']
         ])
 
      
