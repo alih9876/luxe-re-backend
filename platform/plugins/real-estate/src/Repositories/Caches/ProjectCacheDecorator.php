@@ -15,6 +15,11 @@ class ProjectCacheDecorator extends CacheAbstractDecorator implements ProjectInt
         return $this->getDataIfExistCache(__FUNCTION__, func_get_args());
     }
 
+      public function countProjects($filters = [])
+    {
+        return $this->getDataIfExistCache(__FUNCTION__, func_get_args());
+    }
+
     /**
      * {@inheritdoc}
      */

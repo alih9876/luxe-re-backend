@@ -14,6 +14,9 @@ interface ProjectInterface extends RepositoryInterface
      */
     public function getProjects($filters = [], $params = []);
 
+     public function  countProjects($filters = []);
+
+
     /**
      * @param int $projectId
      * @param int $limit

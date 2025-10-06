@@ -462,6 +462,14 @@ class PropertyForm extends FormAbstract
                     'class' => 'form-group ' . (!$this->getModel()->id || $this->getModel()->never_expired == true ? ' hidden' : null),
                 ],
             ])
+            ->add('video', 'url', [
+                'label'      => 'Video Link',
+                'label_attr' => ['class' => 'control-label'],
+              
+                'attr'       => [
+                    'placeholder' => 'Paste Youtube Playable URL',
+                ],
+            ])
             ->add('attraction_desc', 'textarea', [
                 'label'      => 'Property Attraction Description',
                 'label_attr' => ['class' => 'control-label'],
@@ -514,12 +522,12 @@ class PropertyForm extends FormAbstract
                         compact('selectedFeatures', 'features'))->render(),
                     'priority' => 2,
                 ],
-                'features' => [
-                    'title'    => 'Available Viewings',
-                    'content'  => view('plugins/real-estate::partials.form-viewings',
-                        compact('selectedViewings', 'viewings'))->render(),
-                    'priority' => 3,
-                ],
+                // 'features' => [
+                //     'title'    => 'Available Viewings',
+                //     'content'  => view('plugins/real-estate::partials.form-viewings',
+                //         compact('selectedViewings', 'viewings'))->render(),
+                //     'priority' => 3,
+                // ],
             ])
             ->add('status', 'customSelect', [
                 'label'      => trans('core/base::tables.status'),

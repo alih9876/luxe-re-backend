@@ -11,8 +11,8 @@ Route::group([
 
 
     Route::get('home', 'HomeController@home')->name('home');
-    Route::get('projects', 'HomeController@getProjects');
-    Route::get('properties', 'HomeController@getProperties');
+    Route::post('projects', 'HomeController@getProjects');
+    Route::post('properties', 'HomeController@getProperties');
     Route::get('commercial_properties', 'HomeController@getCommercialProperties');
     Route::get('project_detail/{id}', 'HomeController@getProjectDetail')->name('project_detail');
     Route::get('about-us', 'HomeController@about_us');
@@ -28,8 +28,8 @@ Route::group([
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
     Route::get('disclaimer', 'HomeController@disclaimer');
-    Route::get('developers', 'HomeController@developers');
-    Route::get('communities', 'HomeController@communities');
+    Route::post('developers', 'HomeController@developers');
+    Route::post('communities', 'HomeController@communities');
      Route::get('community/{id}', 'HomeController@getCommunityDetail');
     Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
     Route::get('service', 'HomeController@service');

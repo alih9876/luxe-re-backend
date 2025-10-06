@@ -1883,16 +1883,62 @@ class HomeController extends Controller
                 ];
             }
        
+            $search_text = $request->search_text;
+            $order_by = $request->order_by;
+
+            $search_data = array();
+            $search_data = [
+                'text' => $search_text,
+                'order_by' => $order_by,
+            ];  
+
             $developersDataResult = array();
             $developersData = array();
               
-            $getDevelopers = Investor::where('status','published')
+            $query = Investor::where('status','published')
               ->whereHas('slug', function ($query) {
                     $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
                           ->where('prefix', 'investors');
                 })
-                ->whereNotNull('developer_logo')
-                ->orderBy('id','DESC')->paginate(16);
+                ->whereNotNull('developer_logo');
+
+                  // Apply search filter on developer name
+            if (!empty($search_text)) {
+                $query->where('name', 'LIKE', '%' . $search_text . '%');
+            }
+     
+
+            // Apply community filter by checking if developer has projects in that community
+            if (!empty($order_by)) {
+                if($order_by == 1){
+                    // $query->orderBy('created_at', 'DESC');
+                    $query->orderBy('id', 'DESC');
+                }
+                else if($order_by == 2){
+                    // $query->orderBy('created_at', 'ASC');
+                    $query->orderBy('id', 'ASC');
+                }
+                else{
+                    // $query->orderBy('created_at', 'DESC');
+                    $query->orderBy('id', 'DESC');
+                }
+            }
+            else{
+                // $query->orderBy('created_at', 'DESC');
+                $query->orderBy('id', 'DESC');
+            }
+
+             $getDevelopers = $query->paginate(16);
+
+            // $getDevelopers = Investor::where('status','published')
+            //   ->whereHas('slug', function ($query) {
+            //         $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+            //               ->where('prefix', 'investors');
+            //     })
+            //     ->whereNotNull('developer_logo')
+            //     ->orderBy('id','DESC')->paginate(16);
+
+
               if(!$getDevelopers->isEmpty()){
                 foreach ($getDevelopers as $key => $getDeveloper) {
                     // dd($getDeveloper);
@@ -1955,6 +2001,7 @@ class HomeController extends Controller
             }
 
             $result_array = [
+                'search_parameters' => $search_data,
                 'id' => $DeveloperPage->id,
                 'page_name' => $DeveloperPage->name,
                 'page_title' => $DeveloperPage->page_title,
@@ -2066,42 +2113,18 @@ class HomeController extends Controller
 
                 $areasSection = array();
                 $areasData = array();
-                // $getCommunities = DubaiLocations::
-                // // whereNotNull('content')
-                // // ->whereNotNull('banner_image')
-                // whereHas('slug', function ($query) {
-                //     $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
-                //           ->where('prefix', 'communities');
-                // })
-                //   ->withCount([
-                //     'projects as projects_count' => function ($query) {
-                //         $query->where('status', 'selling'); // Only count projects with status = 1
-                //     }
-                //     ])
-                // ->orderBy('projects_count', 'DESC') // Sort by number of projects
-                // ->orderBy('id','DESC')
-                // ->paginate(20)
-                //  ->unique('community');
-            
-                //  // Step 1: Get one ID per unique community (e.g., latest one)
-                // $uniqueCommunityIds = DubaiLocations::whereHas('slug', function ($query) {
-                //         $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
-                //               ->where('prefix', 'communities');
-                //     })
-                //     ->whereNotNull('community') // Optional: exclude null communities
-                //     ->selectRaw('MAX(id) as id') // Pick the most recent record per community
-                //     ->groupBy('community'); // One per community
-
-                //     // Step 2: Query those IDs with counts & paginate
-                // $getCommunities = DubaiLocations::whereIn('id', $uniqueCommunityIds->pluck('id'))
-                //     ->withCount(['projects as projects_count' => function ($q) {
-                //         $q->where('status', 'selling'); // Only selling projects
-                //     }])
-                //     ->orderBy('projects_count', 'DESC')
-                //     ->orderBy('id', 'DESC')
-                //     ->paginate(16);
+          
              
-                $getCommunities = DubaiLocations::
+                $search_text = $request->search_text;
+                $order_by = $request->order_by;
+
+                $search_data = array();
+                $search_data = [
+                    'text' => $search_text,
+                    'order_by' => $order_by,
+                ];  
+
+                $query = DubaiLocations::
                     whereNull('subcommunity')
                     ->whereNull('property')
                     // ->whereNotNull('content')
@@ -2112,12 +2135,37 @@ class HomeController extends Controller
                     })
                     ->withCount(['projects as projects_count' => function ($q) {
                         $q->where('status', 'selling'); // Only selling projects
-                    }])
-                    ->distinct()
-                    ->orderBy('projects_count', 'DESC')
-                    ->orderBy('id', 'DESC')
-                   
+                    }]);
+                  
+                if (!empty($search_text)) {
+                    $query->where('community', 'LIKE', '%' . $search_text . '%');
+                }
+                  // Apply community filter by checking if developer has projects in that community
+                if (!empty($order_by)) {
+                    if($order_by == 1){
+                        // $query->orderBy('created_at', 'DESC');
+                        // $query->orderBy('id', 'DESC');
+                         $query->orderBy('projects_count', 'DESC');
+                    $query->orderBy('id', 'DESC');
+                    }
+                    else if($order_by == 2){
+                             $query->orderBy('projects_count', 'ASC');
+                    $query->orderBy('id', 'ASC');
+                    }
+                    else{
+                           $query->orderBy('projects_count', 'DESC');
+                    $query->orderBy('id', 'DESC');
+                    }
+                }
+                else{
+                        $query->orderBy('projects_count', 'DESC');
+                    $query->orderBy('id', 'DESC');
+                }
+
+                $getCommunities = $query->distinct()
                      ->paginate(16);
+
+               
                   
 
                 if(!$getCommunities->isEmpty()){
@@ -2158,6 +2206,7 @@ class HomeController extends Controller
                 }
 
             $result_array = [
+                'search_parameters' => $search_data,
                 'id' => $CommunityPage->id,
                 'page_name' => $pageName,
                 'page_title' => $CommunityPage->page_title,
@@ -3970,22 +4019,118 @@ class HomeController extends Controller
     public function getProperties(Request $request, BaseHttpResponse $response)
     {
 
+      
         $sale_properties = array();
         $salePropertiesData = array();
-        $totalProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->count();
-        $getSaleProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->orderBy('id','DESC')->paginate(9);
+
+      
+       
+        $search_data = array();
+        $type = $request->type;
+        $search_text = $request->search_text;
+        $property_type_id = $request->property_type_id;
+        $min_price = $request->min_price;
+        $max_price = $request->max_price;
+        $number_bedrooms = $request->number_bedrooms;
+        $order_by = $request->order_by;
+        $sort_by_price = $request->sort_by_price;
+        $search_data = [
+            'type' => $type,
+            'text' => $search_text,
+            'property_type_id' => $property_type_id,
+            'min_price' => $min_price,
+            'max_price' => $max_price,
+            'number_bedrooms' => $number_bedrooms,
+            'order_by' => $order_by,
+            'sort_by_price' => $sort_by_price,
+        ];  
+
+        $query = Property::where('moderation_status', 'approved'); // Initial condition
+        // 1. Filter by type (e.g., Sale / Rent) - assuming 'type' maps to 'purpose'
+        if (!empty($type)) {
+            $query->whereIn('purpose', [$type, ucfirst(strtolower($type))]);
+        }
+        // 2. Search text (match in title, address, description, etc.)
+       if (!empty($search_text)) {
+            $query->where(function ($q) use ($search_text) {
+                // 1. Match in property title
+                $q->where('name', 'LIKE', '%' . $search_text . '%');
+            
+                // 2. Match in redubailocation.community via LEFT JOIN
+                $q->orWhereHas('dubai_location', function ($locQuery) use ($search_text) {
+                    $locQuery->where('community', 'LIKE', '%' . $search_text . '%');
+                });
+
+                $q->orWhereHas('investor', function ($invQuery) use ($search_text) {
+                    $invQuery->where('name', 'LIKE', '%' . $search_text . '%');
+                });
+            });
+        }
+        // Property Type
+        if (!empty($property_type_id)) {
+            $query->where('category_id', $property_type_id);
+        }
+        // Price Range
+        if (!empty($min_price)) {
+            $query->where('price', '>=', $min_price);
+        }
+        if (!empty($max_price)) {
+            $query->where('price', '<=', $max_price);
+        }
+
+        // Bedrooms
+        if (!empty($number_bedrooms)) {
+            $query->where('number_bedroom','>=', $number_bedrooms);
+        }
+
+
+        if(!empty($order_by)){
+            if($order_by == 1){  // ASCENDING
+                $query->orderBy('created_at', 'desc');
+            }
+            else if($order_by == 2){ // DESCENDING
+                $query->orderBy('created_at', 'asc');
+            }
+            else{
+               $query->orderBy('created_at', 'desc');
+            }
+        }
+        else{
+            $query->orderBy('created_at', 'desc');
+        }
+        
+
+        if(!empty($sort_by_price)){
+            if($sort_by_price == 1){  // ASCENDING
+                $query->orderBy('price', 'asc');
+            }
+            else if($sort_by_price == 2){ // DESCENDING
+                $query->orderBy('price', 'desc');
+            }
+            else{
+               $query->orderBy('price', 'asc');
+            }
+        }
+        else{
+            $query->orderBy('price', 'asc');
+        }
+        
+      
+
+        // Get total count
+        $totalProperties = $query->count();
+        // Paginate results
+        $getSaleProperties = $query->paginate(9)->appends($search_data);
+        // $totalProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->count();
+        // $getSaleProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->orderBy('id','DESC')->paginate(9);
+
         // $getRentProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Rent','rent'])->orderBy('id','DESC')->limit(3)->get();
         if(!$getSaleProperties->isEmpty()){
             foreach ($getSaleProperties as $key => $value) {
                 $agentData2 = array();
                 $multiSaleImages = array();
                 $salePropImages = $value->images;
-                // if(!empty($salePropImages)){
-                //     // Map relative paths to asset URLs
-                //     $multiSaleImages = array_map(function ($relativePath) {
-                //         return asset('storage/' . $relativePath);
-                //     }, $salePropImages);
-                // }
+            
               
 
                  if (!empty($salePropImages)) {
@@ -4046,12 +4191,12 @@ class HomeController extends Controller
                 else{
                    $agentData2 = [];
                 }
-                if($value->default_image){
-                     $propertyDefaultImage = asset('storage/' . $value->default_image);
-                }
-                else{
-                     $propertyDefaultImage = null;
-                }
+                // if($value->default_image){
+                //      $propertyDefaultImage = asset('storage/' . $value->default_image);
+                // }
+                // else{
+                //      $propertyDefaultImage = null;
+                // }
               
                 $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
                 if($slugData){
@@ -4065,13 +4210,13 @@ class HomeController extends Controller
                 $dubaiLocationLat = null;
                 $dubaiLocationLng = null;
 
-                if($property->location && $property->lat && $property->long){
-                    $dubaiLocation= $property->location; 
-                    $dubaiLocationLat = $property->lat;
-                    $dubaiLocationLng = $property->long;
+                if($value->location && $value->lat && $value->long){
+                    $dubaiLocation= $value->location; 
+                    $dubaiLocationLat = $value->lat;
+                    $dubaiLocationLng = $value->long;
                 }
-                else if($property->dubai_location){
-                    $getDubaiLocation = $property->dubai_location;
+                else if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
                     if($getDubaiLocation->lat && $getDubaiLocation->long){
                         $dubaiLocation=$getDubaiLocation->community;
                         $dubaiLocationLat = $getDubaiLocation->lat;
@@ -4292,6 +4437,7 @@ class HomeController extends Controller
             $pageName = $PropertyPage->name;
         }
         $result_array = [
+            'search_parameters' => $search_data,
             'id' => $PropertyPage->id,
             'page_name' => $pageName,
             'page_title' => $PropertyPage->page_title,
@@ -4700,6 +4846,24 @@ class HomeController extends Controller
        public function getProjects(Request $request, BaseHttpResponse $response)
     {
 
+       
+        $search_data = array();
+        $search_text = $request->search_text;
+        $property_type_id = $request->property_type_id;
+        $min_price = $request->min_price;
+        $max_price = $request->max_price;
+        $number_bedrooms = $request->number_bedrooms;
+        $order_by = $request->order_by;
+        $sort_by_price = $request->sort_by_price;
+        $search_data = [
+            'text' => $search_text,
+            'property_type_id' => $property_type_id,
+            'min_price' => $min_price,
+            'max_price' => $max_price,
+            'number_bedrooms' => $number_bedrooms,
+            'order_by' => $order_by,
+            'sort_by_price' => $sort_by_price,
+        ];  
         $result_array = array();
         $sale_projects = array();
         $saleProjects = array();
@@ -4710,25 +4874,70 @@ class HomeController extends Controller
         $topProjectsResults = array();
         $projectRepository = app(ProjectInterface::class);
       
-        $currentPage = $request->input('page', 1); // default to 1 if not passed
-    
+        if($sort_by_price){
+            if($sort_by_price == 1){  // ASCENDING
+                $sort = 'price-lh';
+              
+            }
+            else if($sort_by_price == 2){ // DESCENDING
+                $sort = 'price-hl';
+             
+            }
+            else{
+                $sort = 'price-lh';
+               
+            }
+        }
+        else{
+          
+            $sort = null;
+          
+        
+        }
+
+
+        if($order_by){
+            if($order_by == 1){
+                $sortOrder = 'ASC';
+            }
+            else if($order_by == 2){
+                $sortOrder = 'DESC';
+            }
+        }
+        else{
+            $sortOrder = 'ASC';
+        }
         $filters = [
             'status' => 'selling',
+            'completion_status' => 'Offplan',
+            'category_id' => $property_type_id,
+            'bedroom' => $number_bedrooms,
+            'min_price' => $min_price,
+            'max_price' => $max_price,
+            'sort_by' => $sort,
+            'keyword' => $search_text,
         ];
+
+
+       
+        $currentPage = $request->input('page', 1); // default to 1 if not passed
+    
+      
+        // $totalProjects = Project::where('status','selling')->where('completion_status','Offplan')->count();
 
         $params = [
             'paginate' => [
                 'per_page'      => 9,
                 'current_paged' => $currentPage,
             ],
-            'order_by' => ['re_projects.updated_at' => 'DESC'],
+            'order_by' => ['re_projects.created_at' => $sortOrder],
         ];
 
-   
+       
 
-        $totalProjects = Project::where('status','selling')->count();
+        
         $forOffPlanProjects = $projectRepository->getProjects($filters, $params);
-   
+        $totalProjects = $projectRepository->countProjects($filters);
       
         if(!$forOffPlanProjects->isEmpty()){
             foreach ($forOffPlanProjects as $key => $top) {
@@ -5041,6 +5250,7 @@ class HomeController extends Controller
             $pageName = $ProjectPage->name;
         }
         $result_array = [
+            'search_parameters' => $search_data,
             'id' => $ProjectPage->id,
             'page_name' => $pageName,
             'page_title' => $ProjectPage->page_title,
@@ -7473,8 +7683,13 @@ class HomeController extends Controller
         $investorRepository = app(InvestorInterface::class);
         
         $search_text = $request->search_text;
-        $filter_by = $request->filter_by;
+        $order_by = $request->order_by;
 
+        $search_data = array();
+        $search_data = [
+            'text' => $search_text,
+            'order_by' => $order_by,
+        ];  
 
         $query = Investor::where('status', 'published')
          ->whereNotNull('banner_image')
@@ -7501,16 +7716,32 @@ class HomeController extends Controller
      
 
         // Apply community filter by checking if developer has projects in that community
-        if (!empty($filter_by)) {
-            $query->whereHas('projects', function ($projectQuery) use ($filter_by) {
-                $projectQuery->where('dubai_location_id', $filter_by);
-            });
+        if (!empty($order_by)) {
+            if($order_by == 1){
+                // $query->orderBy('created_at', 'DESC');
+                $query->orderBy('projects_count', 'DESC');
+                $query->orderBy('id', 'DESC');
+            }
+            else if($order_by == 2){
+                // $query->orderBy('created_at', 'ASC');
+                $query->orderBy('projects_count', 'ASC');
+                $query->orderBy('id', 'ASC');
+            }
+            else{
+                // $query->orderBy('created_at', 'DESC');
+                $query->orderBy('projects_count', 'DESC');
+                $query->orderBy('id', 'DESC');
+            }
+        }
+        else{
+            // $query->orderBy('created_at', 'DESC');
+            $query->orderBy('projects_count', 'DESC');
+            $query->orderBy('id', 'DESC');
         }
 
-
         $forDevelopers = $query
-        ->orderBy('projects_count', 'DESC')
-        ->orderBy('id', 'DESC')
+        // ->orderBy('projects_count', 'DESC')
+        // ->orderBy('id', 'DESC')
         ->paginate(12);
 
       
@@ -7935,12 +8166,12 @@ class HomeController extends Controller
                         ];
                     }
 
-                    if($dubaiLocationLat == null){
-                        $dubaiLocationLat = $top->lat;
-                    }
-                    if($dubaiLocationLng == null){
-                        $dubaiLocationLng = $top->long;
-                    }
+                    // if($dubaiLocationLat == null){
+                    //     $dubaiLocationLat = $top->lat;
+                    // }
+                    // if($dubaiLocationLng == null){
+                    //     $dubaiLocationLng = $top->long;
+                    // }
 
                 
 
@@ -7951,8 +8182,8 @@ class HomeController extends Controller
                         'name' => $top->name,
                         'images' => $multiProjectImages,
                         'location' => $dubaiLocation,
-                        // 'lat' => $dubaiLocationLat,
-                        // 'lng' => $dubaiLocationLng,
+                        'lat' => $dubaiLocationLat,
+                        'lng' => $dubaiLocationLng,
                         'price' => $top->price_from,
                         'agent_data' => $agentData,
                         'number_bedroom' => $top->number_bedroom ?? 0,
@@ -8916,56 +9147,18 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
     $communitiesArray = array();
     $slugDat = null;
     
-    // $communities = DubaiLocations::whereNotNull('content')->whereNull('property')
-    //     ->withCount([
-    //             'projects',
-    //             'developers'
-    //         ])->orderBy('id','DESC')->paginate(12);
    
 
     // Manual pagination
     $page = request()->get('page', 1);
     $perPage = 12;
 
-//   $LocationsRaw = DB::table('re_dubai_locations as dl')
-//     ->select(
-//         'dl.*',
-//         DB::raw('(SELECT COUNT(DISTINCT p.id) FROM re_projects as p WHERE p.location LIKE CONCAT("%", dl.community, "%")) as projects_count'),
-//         DB::raw('(SELECT COUNT(DISTINCT i.id) FROM re_investors as i JOIN re_projects as p ON i.id = p.investor_id WHERE p.location LIKE CONCAT("%", dl.community, "%")) as developers_count')
-//     )
-//     ->whereNotNull('dl.content')
-//     ->whereNotNull('dl.banner_image')
-//     ->orderBy('dl.id', 'desc')
-//     ->skip(($page - 1) * $perPage)
-//     ->take($perPage)
-//     ->get();
-
-// $subQuery = DB::table('re_dubai_locations as dl')
-//     ->select(
-//         'dl.*',
-//         // Only count projects with status = 1
-//         DB::raw('(
-//             SELECT COUNT(DISTINCT p.id)
-//             FROM re_projects as p
-//             WHERE p.status = "selling"
-//               AND p.location LIKE CONCAT("%", dl.community, "%")
-//         ) as projects_count'),
-//         // Count all distinct developers (no status filter)
-//         DB::raw('(
-//             SELECT COUNT(DISTINCT i.id)
-//             FROM re_investors as i
-//             JOIN re_projects as p ON i.id = p.investor_id
-//             WHERE p.location LIKE CONCAT("%", dl.community, "%")
-//         ) as developers_count')
-//     )
-//     ->whereNotNull('dl.content')
-//     ->whereNotNull('dl.banner_image');
 
 
     $subQuery = DB::table('re_dubai_locations as dl')
     ->select(
         'dl.*',
-        // Count projects with status = "selling" and matching dubai_location_id
+    
         DB::raw('(
             SELECT COUNT(DISTINCT p.id)
             FROM re_projects as p
@@ -8973,19 +9166,14 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
               AND p.dubai_location_id = dl.id
         ) as projects_count'),
         
-        // Count all distinct developers (investors) for the location
+     
         DB::raw('(
             SELECT COUNT(DISTINCT i.id)
             FROM re_investors as i
             JOIN re_projects as p ON i.id = p.investor_id
             WHERE p.dubai_location_id = dl.id
         ) as developers_count'),
-        // DB::raw('(
-        //     SELECT COUNT(DISTINCT p.investor_id)
-        //     FROM re_projects as p
-        //     WHERE p.dubai_location_id = dl.id
-        //       AND p.investor_id IS NOT NULL
-        // ) as developers_count')
+    
     )
     ->whereNotNull('dl.content')
     ->whereNotNull('dl.banner_image');

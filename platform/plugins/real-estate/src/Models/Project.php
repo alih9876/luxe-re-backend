@@ -109,6 +109,14 @@ class Project extends BaseModel
      */
     protected $casts = [
         'status' => ProjectStatusEnum::class,
+        'images' => 'array',
+        'brochure' => 'array',
+        'payment_plan' => 'array',
+        'floor_plan' => 'array',
+        'gallery_interior' => 'array',
+        'banner_image' => 'array',
+        'main_image' => 'array',
+        'project_attractions' => 'array',
     ];
 
     public function project_categories(){

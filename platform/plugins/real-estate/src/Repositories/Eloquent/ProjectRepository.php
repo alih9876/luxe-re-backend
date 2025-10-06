@@ -36,7 +36,7 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
             'sort_by'   => null,
         ], $filters);
 
-        // dd($filters);
+     
 
 
 
@@ -134,23 +134,16 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
         if ($filters['keyword'] !== null) {
             // dd($filters);
             $this->model = $this->model
-            ->join('re_investors', 're_investors.id', '=', 're_projects.investor_id')
+            ->leftJoin('re_dubai_locations', 're_dubai_locations.id', '=', 're_projects.dubai_location_id')
+            ->leftJoin('re_investors', 're_investors.id', '=', 're_projects.investor_id')
             ->where(function (Builder $query) use ($filters) {
                 return $query
-                 ->where('re_projects.name', 'LIKE', '%' . $filters['keyword'] . '%')
-                ->orWhere('re_projects.location', 'LIKE', '%' . $filters['keyword'] . '%')
+                ->where('re_projects.name', 'LIKE', '%' . $filters['keyword'] . '%')
+                ->orWhere('re_dubai_locations.community', 'LIKE', '%' . $filters['keyword'] . '%')
+                // ->orWhere('re_projects.location', 'LIKE', '%' . $filters['keyword'] . '%')
                 ->orWhere('re_investors.name', 'LIKE', '%' . $filters['keyword'] . '%')
-                /*->orWhere(function (Builder $query) use ($filters) {
-                    return $query
-                    ->Where('re_investors.name', 'LIKE', '%' . $filters['keyword'] . '%');
-                });*/
-                         /*->join('re_investors', 're_investors.id', '=', ' re_projects.investor_id')
-                         ->orWhere('re_investors.name', $filters['keyword'])*/
                          ;
                      });
-           /* $this->model = $this->model
-                ->join('re_investors', 're_investors.id', '=', 're_projects.investor_id')
-                ->where('re_investors.aname', 'LIKE', '%' . $filters['keyword'] . '%');*/
             }
             if ($filters['posession'] !== null) {
                 $this->model = $this->model
@@ -265,13 +258,13 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
                     $this->model = $this->model->where('re_projects.location', 'LIKE', '%'. $filters['location'].'%');
                 }
             }
-/*
-        if ($filters['city'] !== null) {
-            $this->model = $this->model
-                ->join('cities', 'cities.id', '=', 're_projects.city_id')
-                ->where('cities.slug', $filters['city']);
-            }*/
-/*
+    /*
+            if ($filters['city'] !== null) {
+                $this->model = $this->model
+                    ->join('cities', 'cities.id', '=', 're_projects.city_id')
+                    ->where('cities.slug', $filters['city']);
+                }*/
+    /*
         if ($filters['type']) {
             if ($filters['blocks'] < 5) {
                 $this->model = $this->model->where('re_projects.number_block', $filters['blocks']);
@@ -353,6 +346,150 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
 
             return $this->advancedGet($params);
 }
+
+
+
+public function countProjects($filters = [])
+{
+    $filters = array_merge([
+        'keyword'             => null,
+        'category_id'         => null,
+        'investor_id'         => null,
+        'dubai_location_id'   => null,
+        'is_featured'         => 0,
+        'property_type'       => null,
+        'bedrooms'            => null,
+        'bedroom'             => null,
+        'bathroom'            => null,
+        'status'              => null,
+        'location'            => null,
+        'posession'           => null,
+        'min_price'           => null,
+        'max_price'           => null,
+        'min_area'            => null,
+        'max_area'            => null,
+        'completion_status'   => null,
+        'sort_by'             => null,
+    ], $filters);
+
+    // Start with the base model
+    $query = $this->originalModel;
+
+    if ($filters['keyword'] !== null) {
+        $query = $query
+            ->leftJoin('re_dubai_locations', 're_dubai_locations.id', '=', 're_projects.dubai_location_id')
+            ->leftJoin('re_investors', 're_investors.id', '=', 're_projects.investor_id')
+            ->where(function ($q) use ($filters) {
+                $q->where('re_projects.name', 'LIKE', '%' . $filters['keyword'] . '%')
+                  ->orWhere('re_dubai_locations.community', 'LIKE', '%' . $filters['keyword'] . '%')
+                  ->orWhere('re_investors.name', 'LIKE', '%' . $filters['keyword'] . '%');
+            });
+    }
+
+    if ($filters['posession'] !== null) {
+        $query = $query->where('re_projects.date_finish', 'LIKE', '%' . $filters['posession'] . '%');
+    }
+
+    if ($filters['bedrooms'] !== null) {
+        $query = $query->where('re_projects.number_bedroom', 'LIKE', '%' . $filters['bedrooms'] . '%');
+    }
+
+    if ($filters['bedroom']) {
+        $query = $query->where('re_projects.number_bedroom', '>=', $filters['bedroom']);
+    }
+
+    if ($filters['bathroom']) {
+        $query = $query->where('re_projects.number_bathroom', '>=', $filters['bathroom']);
+    }
+
+    if ($filters['is_featured'] !== 0) {
+        $query = $query->where('re_projects.is_featured', 1);
+    }
+
+    if (isset($filters['isArea']) && $filters['isArea'] !== 0) {
+        $query = $query->where('re_projects.area_from', '>', 0)
+                       ->where('re_projects.content', '<>', null);
+    }
+
+    if ($filters['category_id'] !== null) {
+        $query = $query->where('re_projects.category_id', $filters['category_id']);
+    }
+
+    if ($filters['investor_id'] !== null) {
+        $query = $query->where('re_projects.investor_id', $filters['investor_id']);
+    }
+
+    if ($filters['dubai_location_id'] !== null) {
+        $query = $query->where('re_projects.dubai_location_id', $filters['dubai_location_id']);
+    }
+
+    if ($filters['completion_status'] !== null) {
+        if (in_array(strtolower($filters['completion_status']), ['ready', 'completed_property'])) {
+            $query = $query->where(function ($q) {
+                $q->where('re_projects.completion_status', 'like', '%ready%')
+                  ->orWhere('re_projects.completion_status', 'completed_property')
+                  ->orWhereNull('re_projects.completion_status');
+            });
+        } elseif (in_array(strtolower($filters['completion_status']), ['off_plan', 'off-plan', 'offplan'])) {
+            $query = $query->where(function ($q) {
+                $q->where('re_projects.completion_status', 'off_plan')
+                  ->orWhere('re_projects.completion_status', 'off-plan')
+                  ->orWhere('re_projects.completion_status', 'Offplan');
+            });
+        }
+    }
+
+    if ($filters['status'] !== null) {
+        $query = $query->where('re_projects.status', $filters['status']); // assuming 'selling'
+    }
+
+    if ($filters['location'] !== null && !empty($filters['location'])) {
+        if (is_array($filters['location'])) {
+            $query = $query
+                ->join('re_investors', 're_investors.id', '=', 're_projects.investor_id')
+                ->where(function ($q) use ($filters) {
+                    $q->whereIn('re_projects.location', $filters['location'])
+                      ->orWhereIn('re_investors.name', $filters['location'])
+                      ->orWhereIn('re_projects.name', $filters['location']);
+                });
+        } else {
+            $query = $query->where('re_projects.location', 'LIKE', '%' . $filters['location'] . '%');
+        }
+    }
+
+    if ($filters['min_area'] !== null || $filters['max_area'] !== null) {
+        $query = $query->where(function ($q) use ($filters) {
+            if ($filters['min_area'] !== null) {
+                $q->where('re_projects.area_from', '>=', $filters['min_area']);
+            }
+            if ($filters['max_area'] !== null) {
+                $q->where('re_projects.area_to', '<=', $filters['max_area']);
+            }
+        });
+    }
+
+    if ($filters['min_price'] !== null || $filters['max_price'] !== null) {
+        $query = $query->where(function ($q) use ($filters) {
+            if ($filters['min_price'] !== null) {
+                $q->where('re_projects.price_from', '<=', $filters['min_price']);
+            }
+            if ($filters['max_price'] !== null) {
+                $q->where('re_projects.price_from', '>=', $filters['max_price']);
+            }
+        });
+    }
+
+    if ($filters['property_type'] !== null) {
+        $query = $query->where('re_projects.category_id', $filters['property_type']);
+    }
+
+    // Final status filter
+    $query = $query->where('re_projects.status', ProjectStatusEnum::SELLING);
+
+    // Return count
+    return $query->count();
+}
+
 
     /**
      * {@inheritdoc}

@@ -76,9 +76,12 @@ class ProjectController extends BaseController
      */
     public function store(ProjectRequest $request, BaseHttpResponse $response)
     {
-        $request->merge(['images' => json_encode($request->input('images', []))]);
+    
+        // $request->merge(['images' => json_encode($request->input('images', []))]);
       
-     
+        
+
+
                 if($request->input('banner_image')){
                     $bannerImageInput = $request->input('banner_image');
                     if (is_array($bannerImageInput)) {
@@ -86,7 +89,7 @@ class ProjectController extends BaseController
                         $bannerImage = json_encode($bannerImageInput);
                     } elseif ($bannerImageInput === null || $bannerImageInput === '') {
                         // Keep existing if not provided
-                        $bannerImage = $project->banner_image;
+                        $bannerImage = [];
                     } else {
                         // Assume it's already a JSON string; validate & reuse
                         // Optional: try decoding to verify integrity
@@ -98,7 +101,7 @@ class ProjectController extends BaseController
                     $bannerImage = json_encode($request->input('banner_image', null));
                 }
                 else{
-                    $bannerImage = null;
+                    $bannerImage = [];
                 }
 
     
@@ -113,7 +116,7 @@ class ProjectController extends BaseController
                         $galleryInterior = json_encode($galleryInteriorInput);
                     } elseif ($galleryInteriorInput === null || $galleryInteriorInput === '') {
                         // Keep existing if not provided
-                        $galleryInterior = $project->gallery_interior;
+                        $galleryInterior = [];
                     } else {
                         // Assume it's already a JSON string; validate & reuse
                         // Optional: try decoding to verify integrity
@@ -122,7 +125,6 @@ class ProjectController extends BaseController
                             ? $galleryInteriorInput // valid JSON
                             : json_encode([$galleryInteriorInput]); // treat as raw value
                     }
-                    $galleryInterior = json_encode($request->input('gallery_interior', null));
                 }
                 else{
                     $galleryInterior = [];
@@ -151,7 +153,7 @@ class ProjectController extends BaseController
                     }
                 }
                 else{
-                    $logoImage = $project->logo;
+                    $logoImage = null;
                 }
 
 
@@ -184,7 +186,7 @@ class ProjectController extends BaseController
                     }
                 }
                 else{
-                    $brochureImage = $project->brochure_image;
+                    $brochureImage = null;
                 }
 
                      
@@ -210,7 +212,7 @@ class ProjectController extends BaseController
                     }
                 }
                 else{
-                    $secondaryImage = $project->attraction_secondary_image;
+                    $secondaryImage = null;
                 }
 
                 
@@ -235,14 +237,121 @@ class ProjectController extends BaseController
                     }
                 }
                 else{
-                    $qrCode = $project->qr_code;
+                    $qrCode = null;
                 }
 
 
 
-        $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
-        $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
-        $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
+                 
+            if($request->input('images')){
+                    $imagesInput = $request->input('images');
+                    if (is_array($imagesInput)) {
+                        // If input is array, encode to JSON string
+                        $images = json_encode($imagesInput);
+                    } elseif ($imagesInput === null || $imagesInput === '') {
+                        // Keep existing if not provided
+                        $images = [];
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($imagesInput, true);
+                        $images = (json_last_error() === JSON_ERROR_NONE)
+                            ? $imagesInput // valid JSON
+                            : json_encode([$imagesInput]); // treat as raw value
+                    }
+            }
+            else{
+                $images = [];
+            }
+
+
+            if($request->input('brochure')){
+                    $brochureInput = $request->input('brochure');
+                    if (is_array($brochureInput)) {
+                        // If input is array, encode to JSON string
+                        $brochure = json_encode($brochureInput);
+                    } elseif ($brochureInput === null || $brochureInput === '') {
+                        // Keep existing if not provided
+                        $brochure = [];
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($brochureInput, true);
+                        $brochure = (json_last_error() === JSON_ERROR_NONE)
+                            ? $brochureInput // valid JSON
+                            : json_encode([$brochureInput]); // treat as raw value
+                    }
+            }
+            else{
+                $brochure = [];
+            }
+
+            if($request->input('floor_plan')){
+                    $floor_planInput = $request->input('floor_plan');
+                    if (is_array($floor_planInput)) {
+                        // If input is array, encode to JSON string
+                        $floor_plan = json_encode($floor_planInput);
+                    } elseif ($floor_planInput === null || $floor_planInput === '') {
+                        // Keep existing if not provided
+                        $floor_plan = [];
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($floor_planInput, true);
+                        $floor_plan = (json_last_error() === JSON_ERROR_NONE)
+                            ? $floor_planInput // valid JSON
+                            : json_encode([$floor_planInput]); // treat as raw value
+                    }
+            }
+            else{
+                $floor_plan = [];
+            }
+
+
+            
+            if($request->input('payment_plan')){
+                    $payment_planInput = $request->input('payment_plan');
+                    $check = array_map(fn($v) => $v[0] ?? null, $payment_planInput);
+                    $allNull = !array_filter($check, fn($v) => $v !== null);
+                    $payment_planInput = $allNull ? [] : $payment_planInput;
+
+                  
+                    
+                    if (is_array($payment_planInput)) {
+                      
+                        if(!empty($payment_planInput)){
+                              // If input is array, encode to JSON string
+                            $payment_plan = json_encode($payment_planInput);
+                        }
+                        else{
+                            $payment_plan = [];
+                        }
+                    } 
+                    elseif ($payment_planInput === null || $payment_planInput === '') {
+                        // Keep existing if not provided
+                        $payment_plan = [];
+                    } 
+                    else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($payment_planInput, true);
+                        $payment_plan = (json_last_error() === JSON_ERROR_NONE)
+                            ? $payment_planInput // valid JSON
+                            : json_encode([$payment_planInput]); // treat as raw value
+                    }
+
+            }
+            else{
+                $payment_plan = [];
+            }
+
+
+             
+        $request->merge(['images' => $images]);
+        $request->merge(['brochure' => $brochure]);
+        $request->merge(['floor_plan' => $floor_plan]);
+        $request->merge(['payment_plan' => $payment_plan]);
+          
         $request->merge(['banner_image' => $bannerImage]);
         $request->merge(['main_image' => $bannerImage]);
         $request->merge(['logo' => $logoImage]);
@@ -251,6 +360,8 @@ class ProjectController extends BaseController
         $request->merge(['attraction_secondary_image' => $secondaryImage]);
         $request->merge(['qr_code' => $qrCode]);
 
+        
+      
         // $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
         // $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
         // $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
@@ -266,10 +377,18 @@ class ProjectController extends BaseController
 
 
          // STEP 1: Get floor plan images (from the image upload section)
-        $floorPlanImages = json_decode($request->input('floor_plan', '[]'), true) ?: [];
-
+         if(is_array($request->input('floor_plan', []))){
+            $floorPlanImages = $request->input('floor_plan', []);
+         }
+         else{
+             $floorPlanImages = json_decode($request->input('floor_plan', []), true) ?: [];
+         }
+       
+      
          // STEP 2: Get structured floor plan data
         $floorPlansData = $request->input('floor_plans', []);
+
+        
 
              // Normalize structured data to ensure consistent format
         $normalizedData = [
@@ -328,9 +447,18 @@ class ProjectController extends BaseController
         // STEP 7: Remove the structured floor plan data from request
         // We've processed it and don't need to store it as JSON
         $request->request->remove('floor_plans');
+      
+        
+        
      
+        
+        
+          
+      
         $project = $this->projectRepository->create($request->input());
-
+        
+              
+       
         if ($project) {
             $pref = Project::WhereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
             if(!empty($pref)){
@@ -344,9 +472,11 @@ class ProjectController extends BaseController
         }
     
 
+        
             $project->features()->sync($request->input('features', []));
 
-
+            
+        
               if($request->input('project_attractions'))
             {
                  // Flatten the array and check if all values are null/empty
@@ -410,7 +540,7 @@ class ProjectController extends BaseController
     {
         $project = $this->projectRepository->findOrFail($id);
 
-        $request->merge(['images' => json_encode($request->input('images', []))]);
+        // $request->merge(['images' => json_encode($request->input('images', []))]);
 
             
                 if($request->input('banner_image')){
@@ -457,7 +587,6 @@ class ProjectController extends BaseController
                             ? $galleryInteriorInput // valid JSON
                             : json_encode([$galleryInteriorInput]); // treat as raw value
                     }
-                    $galleryInterior = json_encode($request->input('gallery_interior', null));
                 }
                 else{
                     $galleryInterior = $project->gallery_interior;
@@ -573,11 +702,112 @@ class ProjectController extends BaseController
                     $qrCode = $project->qr_code;
                 }
 
-        $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
-        $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
-        $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
-        // $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
-        // $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
+
+
+            if($request->input('images')){
+                    $imagesInput = $request->input('images');
+                    if (is_array($imagesInput)) {
+                        // If input is array, encode to JSON string
+                        $images = json_encode($imagesInput);
+                    } elseif ($imagesInput === null || $imagesInput === '') {
+                        // Keep existing if not provided
+                        $images = $project->images;
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($imagesInput, true);
+                        $images = (json_last_error() === JSON_ERROR_NONE)
+                            ? $imagesInput // valid JSON
+                            : json_encode([$imagesInput]); // treat as raw value
+                    }
+
+            }
+            else{
+                $images = $project->images;
+            }
+
+
+            if($request->input('brochure')){
+                    $brochureInput = $request->input('brochure');
+                    if (is_array($brochureInput)) {
+                        // If input is array, encode to JSON string
+                        $brochure = json_encode($brochureInput);
+                    } elseif ($brochureInput === null || $brochureInput === '') {
+                        // Keep existing if not provided
+                        $brochure = $project->brochure;
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($brochureInput, true);
+                        $brochure = (json_last_error() === JSON_ERROR_NONE)
+                            ? $brochureInput // valid JSON
+                            : json_encode([$brochureInput]); // treat as raw value
+                    }
+            }
+            else{
+                $brochure = $project->brochure;
+            }
+
+            if($request->input('floor_plan')){
+                    $floor_planInput = $request->input('floor_plan');
+                    if (is_array($floor_planInput)) {
+                        // If input is array, encode to JSON string
+                        $floor_plan = json_encode($floor_planInput);
+                    } elseif ($floor_planInput === null || $floor_planInput === '') {
+                        // Keep existing if not provided
+                        $floor_plan = $project->floor_plan;
+                    } else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($floor_planInput, true);
+                        $floor_plan = (json_last_error() === JSON_ERROR_NONE)
+                            ? $floor_planInput // valid JSON
+                            : json_encode([$floor_planInput]); // treat as raw value
+                    }
+            }
+            else{
+                $floor_plan = $project->floor_plan;
+            }
+
+
+            if($request->input('payment_plan')){
+                    $payment_planInput = $request->input('payment_plan');
+                    $check = array_map(fn($v) => $v[0] ?? null, $payment_planInput);
+                    $allNull = !array_filter($check, fn($v) => $v !== null);
+                    $payment_planInput = $allNull ? [] : $payment_planInput;
+
+                  
+                    
+                    if (is_array($payment_planInput)) {
+                        if(!empty($payment_planInput)){
+                              // If input is array, encode to JSON string
+                            $payment_plan = json_encode($payment_planInput);
+                        }
+                        else{
+                            $payment_plan = $project->payment_plan;
+                        }
+                    }  
+                    elseif ($payment_planInput === null || $payment_planInput === '') {
+                        // Keep existing if not provided
+                        $payment_plan = $project->payment_plan;
+                    } 
+                    else {
+                        // Assume it's already a JSON string; validate & reuse
+                        // Optional: try decoding to verify integrity
+                        json_decode($payment_planInput, true);
+                        $payment_plan = (json_last_error() === JSON_ERROR_NONE)
+                            ? $payment_planInput // valid JSON
+                            : json_encode([$payment_planInput]); // treat as raw value
+                    }
+            }
+            else{
+                $payment_plan = $project->payment_plan;
+            }
+
+        $request->merge(['images' => $images]);
+        $request->merge(['brochure' => $brochure]);
+        $request->merge(['floor_plan' => $floor_plan]);
+        $request->merge(['payment_plan' => $payment_plan]);
         $request->merge(['banner_image' => $bannerImage]);
         $request->merge(['main_image' => $bannerImage]);
         $request->merge(['logo' => $logoImage]);
@@ -587,9 +817,18 @@ class ProjectController extends BaseController
         $request->merge(['qr_code' => $qrCode]);
 
 
+      
+
+
          
         // STEP 1: Get floor plan images (from the image upload section)
-        $floorPlanImages = json_decode($request->input('floor_plan', '[]'), true) ?: [];
+        if(is_array($request->input('floor_plan', []))){
+             $floorPlanImages = $request->input('floor_plan', []);
+        }
+        else{
+             $floorPlanImages = json_decode($request->input('floor_plan', []), true) ?: [];
+        }
+       
 
          // STEP 2: Get structured floor plan data
         $floorPlansData = $request->input('floor_plans', []);

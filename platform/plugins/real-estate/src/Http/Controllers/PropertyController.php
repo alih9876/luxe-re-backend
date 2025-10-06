@@ -389,7 +389,7 @@ class PropertyController extends BaseController
             $defaultImage = json_encode($request->input('default_image', []));
         }
         else{
-            $defaultImage = $project->default_image;
+            $defaultImage = $property->default_image;
         }
 
 
