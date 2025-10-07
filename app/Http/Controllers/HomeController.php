@@ -1152,10 +1152,17 @@ class HomeController extends Controller
                 $multiProjectImages = array();
                 $projImages = $top->images;
                 if(!empty($projImages)){
+                     $imagesArray = is_string($projImages) ? json_decode($projImages, true) : $projImages;
+                     // Make sure it's actually an array and not null/false after decode
+                    if (is_array($imagesArray)) {
+                        $multiProjectImages = array_map(function ($relativePath) {
+                            return asset('storage/' . $relativePath);
+                        }, $imagesArray);
+                    }
                     // Map relative paths to asset URLs
-                    $multiProjectImages = array_map(function ($relativePath) {
-                        return asset('storage/' . $relativePath);
-                    }, $projImages);
+                    // $multiProjectImages = array_map(function ($relativePath) {
+                    //     return asset('storage/' . $relativePath);
+                    // }, $projImages);
                 }
                 $topProjects[] = [
                     'id' => $top->id,
@@ -5036,23 +5043,22 @@ class HomeController extends Controller
 
                 $multiProjectImages = array();
                 $projImages = $top->images;
-                // if(!empty($projImages)){
-                //     // Map relative paths to asset URLs
-                //     $multiProjectImages = array_map(function ($relativePath) {
-                //         return asset('storage/' . $relativePath);
-                //     }, $projImages);
-                // }
 
                 if (!empty($projImages)) {
-                    $storagePath = public_path('storage');       
-                    $multiProjectImages = array_map(function ($relativePath) {
-                        return get_image_url($relativePath);
-                    }, array_filter($projImages, function ($relativePath) use ($storagePath) {
-                        $relativePath = trim($relativePath);
-                        if (empty($relativePath)) return false;
-                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                        return file_exists($fullPath);
-                    }));
+                    $storagePath = public_path('storage');  
+                    $imagesArray = is_string($projImages) ? json_decode($projImages, true) : $projImages;  
+                  
+                    if (is_array($imagesArray)) {
+                        $multiProjectImages = array_map(function ($relativePath) {
+                            return get_image_url($relativePath);
+                        }, array_filter($imagesArray, function ($relativePath) use ($storagePath) {
+                            $relativePath = trim($relativePath);
+                            if (empty($relativePath)) return false;
+                            $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                            return file_exists($fullPath);
+                        }));
+                    } 
+                  
                 } else {
                     $multiProjectImages = [];
                 }
@@ -5936,41 +5942,137 @@ class HomeController extends Controller
                     }
                 }
             }
-            $result_array = [
-                'meta_title' => $metaTitle,
-                'id' => $property->id,
-                'name' => $property->name,
-                'banner_image' => $propertyDefaultImage,
-                'qr_code' => $propertyQRCode,
-                 'broucher_link' => $brochureLink,
-                'location' => $dubaiLocation,
-                'developer_name' => $developerName,
-                'qr_code_desc' => $property->qr_code_desc,
-                'price' => $property->price,
-                'completion_date' => $property->completion_date,
-                'square' => $property->square,
-                'number_bedroom' => $property->number_bedroom,
-                'number_bathroom' => $property->number_bathroom,
-                'number_garage' => $property->garage,
-                'type' => $completionStatus,
-                'property_status' => ucfirst($property->purpose),
-                'number_parking_spaces' => $property->parking_spaces,
-                'amenities' => $propertyAmenties,
-                'economic_appeal' => $economicAppealData,
-                'images' => $multiImages,
-                'We_cover_all_your_requirements' => $whySection,
-                'agent_id' => $property->agent_id,
-                'agent_phone' => $agentPhone,
-                'agent_whatsapp' => $agentWhatsApp,
-                'video' => $property->video,
-                'other_properties' => $otherProperties,
-                'top_review' => $topReviewData,
-                'popular_developers' => $featuredDevelopersData,
-                // 'floor_plans' => $propertyFloorPlans,
-                // 'floor_plan_details' => $floorPlanDetails,
-                // 'faqs' => $faqFormatted,
-                // 'category' => $property->category,
-            ];
+
+
+
+            // $result_array = [
+            //     'meta_title' => $metaTitle,
+            //     'id' => $property->id,
+            //     'name' => $property->name,
+            //     'banner_image' => $propertyDefaultImage,
+            //     'qr_code' => $propertyQRCode,
+            //      'broucher_link' => $brochureLink,
+            //     'location' => $dubaiLocation,
+            //     'developer_name' => $developerName,
+            //     'qr_code_desc' => $property->qr_code_desc,
+            //     'price' => $property->price,
+            //     'completion_date' => $property->completion_date,
+            //     'square' => $property->square,
+            //     'number_bedroom' => $property->number_bedroom,
+            //     'number_bathroom' => $property->number_bathroom,
+            //     'number_garage' => $property->garage,
+            //     'type' => $completionStatus,
+            //     'property_status' => ucfirst($property->purpose),
+            //     'number_parking_spaces' => $property->parking_spaces,
+            //     'amenities' => $propertyAmenties,
+            //     'economic_appeal' => $economicAppealData,
+            //     'images' => $multiImages,
+            //     'We_cover_all_your_requirements' => $whySection,
+            //     'agent_id' => $property->agent_id,
+            //     'agent_phone' => $agentPhone,
+            //     'agent_whatsapp' => $agentWhatsApp,
+            //     'video' => $property->video,
+            //     'other_properties' => $otherProperties,
+            //     'top_review' => $topReviewData,
+            //     'popular_developers' => $featuredDevelopersData,
+            // ];
+            // =============== STATIC DUMMY DATA REPLACEMENT ===============
+        // Replace ONLY the $result_array assignment with static data
+        $result_array = [
+            'meta_title' => $metaTitle,
+            'id' => $property->id,
+            'name' => $property->name,
+            'banner_image' => $propertyDefaultImage,
+            'qr_code' => $propertyQRCode,
+            'broucher_link' => get_image_url('test_banner.pdf'),
+            'location' => $dubaiLocation,
+            'developer_name' => $developerName,
+            'qr_code_desc' => $property->qr_code_desc,
+            'price' => $property->price,
+            'completion_date' => $property->completion_date,
+            'square' => $property->square,
+            'number_bedroom' => (int)$property->number_bedroom,
+            'number_bathroom' => (int)$property->number_bathroom,
+            'number_garage' => $property->garage,
+            'type' => $completionStatus,
+            'property_status' => ucfirst($property->purpose),
+            'number_parking_spaces' =>$property->parking_spaces,
+            'amenities' => [
+                ['name' => 'Swimming Pool'],
+                ['name' => '24/7 Security'],
+                ['name' => 'Gymnasium'],
+                ['name' => 'Smart Home System'],
+                ['name' => 'Private Beach Access']
+            ],
+            'economic_appeal' => $economicAppealData,
+            'images' => $multiImages,
+            'We_cover_all_your_requirements' => [
+                [
+                    'image' => get_image_url('test_why_image.png'),
+                    'title' => 'Premium Location',
+                    'description' => 'Situated in the heart of Dubai Marina with panoramic views'
+                ],
+                [
+                    'image' => get_image_url('test_why_image.png'),
+                    'title' => 'Luxury Finishes',
+                    'description' => 'High-end materials and designer interiors throughout'
+                ],
+                [
+                    'image' => get_image_url('test_why_image.png'),
+                    'title' => 'Smart Living',
+                    'description' => 'Integrated smart home technology for modern comfort'
+                ]
+            ],
+            'agent_id' => $property->agent_id,
+            'agent_phone' => $agentPhone,
+            'agent_whatsapp' => $agentWhatsApp,
+            'video' => 'https://manage.tanamiproperties.com/Project/ProjectVideo/1557/Videos/Kaya_at_Town_Square.mp4',
+            'other_properties' => [
+                [
+                    'id' => 1001,
+                    'slug' => 'dubai-marina-penthouse',
+                    'purpose' => 'sale',
+                    'name' => 'Marina Penthouse',
+                    'images' => [get_image_url('test_property_image.png'), get_image_url('test_property_image.png')],
+                    'price' => 3200000,
+                    'location' => 'Dubai Marina',
+                    'lat' => 25.0712,
+                    'lng' => 55.1412,
+                    'agent_data' => [
+                        'image' => get_image_url('test_agent.jpg'),
+                        'phone' => '+971509876543',
+                        'whatsApp' => '+971509876543'
+                    ],
+                    'number_bedroom' => 3,
+                    'number_bathroom' => 2,
+                    'square' => '2100 sq.ft',
+                    'property_categories' => ['Luxury', 'Apartment']
+                ],
+                [
+                    'id' => 1002,
+                    'slug' => 'palm-jumeirah-villa',
+                    'purpose' => 'sale',
+                    'name' => 'Palm Villa',
+                    'images' => [get_image_url('test_property_image.png'), get_image_url('test_property_image.png')],
+                    'price' => 8750000,
+                    'location' => 'Palm Jumeirah',
+                    'lat' => 25.1412,
+                    'lng' => 55.1212,
+                    'agent_data' => [
+                        'image' => get_image_url('test_agent.jpg'),
+                        'phone' => '+971501122334',
+                        'whatsApp' => '+971501122334'
+                    ],
+                    'number_bedroom' => 5,
+                    'number_bathroom' => 4,
+                    'square' => '4500 sq.ft',
+                    'property_categories' => ['Villa', 'Luxury']
+                ]
+            ],
+            'top_review' => $topReviewData,
+            'popular_developers' => $featuredDevelopersData
+        ];
+        // =============== END STATIC DUMMY DATA ===============
            
             return $response
             ->setData($result_array)
@@ -6485,10 +6587,14 @@ class HomeController extends Controller
                             $multiProjectImages = array();
                             $projImages = $top->images;
                             if(!empty($projImages)){
-                                // Map relative paths to asset URLs
-                                $multiProjectImages = array_map(function ($relativePath) {
-                                    return asset('storage/' . $relativePath);
-                                }, $projImages);
+                                $imagesArray = is_string($projImages) ? json_decode($projImages, true) : $projImages;
+                                if(is_array($imagesArray)){
+                                    // Map relative paths to asset URLs
+                                    $multiProjectImages = array_map(function ($relativePath) {
+                                        return asset('storage/' . $relativePath);
+                                    }, $imagesArray);
+                                }
+                              
                             }
                             $developerProjects[] = [
                                 'id' => $top->id,
@@ -8145,15 +8251,19 @@ class HomeController extends Controller
                 
 
                     if (!empty($projImages)) {
-                        $storagePath = public_path('storage');       
-                        $multiProjectImages = array_map(function ($relativePath) {
-                            return get_image_url($relativePath);
-                        }, array_filter($projImages, function ($relativePath) use ($storagePath) {
-                            $relativePath = trim($relativePath);
-                            if (empty($relativePath)) return false;
-                            $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                            return file_exists($fullPath);
-                        }));
+                        $storagePath = public_path('storage');      
+                        $imagesArray = is_string($projImages) ? json_decode($projImages, true) : $projImages; 
+                        if(is_array($imagesArray)){
+                            $multiProjectImages = array_map(function ($relativePath) {
+                                return get_image_url($relativePath);
+                            }, array_filter($imagesArray, function ($relativePath) use ($storagePath) {
+                                $relativePath = trim($relativePath);
+                                if (empty($relativePath)) return false;
+                                $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                                return file_exists($fullPath);
+                            }));
+                        }
+                        
                     } else {
                         $multiProjectImages = [];
                     }
@@ -9804,14 +9914,17 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_id)
 
                 if (!empty($projImages)) {
                     $storagePath = public_path('storage');       
-                    $multiProjectImages = array_map(function ($relativePath) {
-                        return get_image_url($relativePath);
-                    }, array_filter($projImages, function ($relativePath) use ($storagePath) {
-                        $relativePath = trim($relativePath);
-                        if (empty($relativePath)) return false;
-                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                        return file_exists($fullPath);
-                    }));
+                    $imagesArray = is_string($projImages) ? json_decode($projImages, true) : $projImages; 
+                    if(is_array($imagesArray)){
+                        $multiProjectImages = array_map(function ($relativePath) {
+                            return get_image_url($relativePath);
+                        }, array_filter($imagesArray, function ($relativePath) use ($storagePath) {
+                            $relativePath = trim($relativePath);
+                            if (empty($relativePath)) return false;
+                            $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                            return file_exists($fullPath);
+                        }));
+                    } 
                 } else {
                     $multiProjectImages = [];
                 }
