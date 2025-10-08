@@ -84,6 +84,13 @@ class ProjectController extends BaseController
 
                 if($request->input('banner_image')){
                     $bannerImageInput = $request->input('banner_image');
+                    $clean = str_replace('"', '', $bannerImageInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $bannerImageInput = preg_replace('~/+~', '/', $clean);
+
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $bannerImageInput = trim($clean, '/ ');
                     if (is_array($bannerImageInput)) {
                         // If input is array, encode to JSON string
                         $bannerImage = json_encode($bannerImageInput);
@@ -98,7 +105,6 @@ class ProjectController extends BaseController
                             ? $bannerImageInput // valid JSON
                             : json_encode([$bannerImageInput]); // treat as raw value
                     }
-                    $bannerImage = json_encode($request->input('banner_image', null));
                 }
                 else{
                     $bannerImage = [];
@@ -111,6 +117,13 @@ class ProjectController extends BaseController
               
                 if($request->input('gallery_interior')){
                     $galleryInteriorInput = $request->input('gallery_interior');
+                    $clean = str_replace('"', '', $galleryInteriorInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $galleryInteriorInput = preg_replace('~/+~', '/', $clean);
+
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $galleryInteriorInput = trim($clean, '/ ');
                     if (is_array($galleryInteriorInput)) {
                         // If input is array, encode to JSON string
                         $galleryInterior = json_encode($galleryInteriorInput);
@@ -138,10 +151,10 @@ class ProjectController extends BaseController
                     $clean = str_replace('"', '', $logoImageInput);           // Remove all double quotes
 
                     // Step 2: Replace multiple slashes with single slash
-                    $clean = preg_replace('~/+~', '/', $clean);
+                    $logoImageInput = preg_replace('~/+~', '/', $clean);
 
-                    // Step 3: Trim any leading/trailing slashes and whitespace
-                    $logoImageInput = trim($clean, '/ ');
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $logoImageInput = trim($clean, '/ ');
                  
                     if (is_array($logoImageInput)) {
                         $logoImage = isset($logoImageInput[0]) ? $logoImageInput[0] : null;
@@ -164,10 +177,10 @@ class ProjectController extends BaseController
                     $clean = str_replace('"', '', $brochureImageInput);           // Remove all double quotes
 
                     // Step 2: Replace multiple slashes with single slash
-                    $clean = preg_replace('~/+~', '/', $clean);
+                    $brochureImageInput = preg_replace('~/+~', '/', $clean);
 
-                    // Step 3: Trim any leading/trailing slashes and whitespace
-                    $brochureImageInput = trim($clean, '/ ');
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $brochureImageInput = trim($clean, '/ ');
                  
                 
                     
@@ -197,10 +210,10 @@ class ProjectController extends BaseController
                     $clean = str_replace('"', '', $secondaryImageInput);           // Remove all double quotes
 
                     // Step 2: Replace multiple slashes with single slash
-                    $clean = preg_replace('~/+~', '/', $clean);
+                    $secondaryImageInput = preg_replace('~/+~', '/', $clean);
 
-                    // Step 3: Trim any leading/trailing slashes and whitespace
-                    $secondaryImageInput = trim($clean, '/ ');
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $secondaryImageInput = trim($clean, '/ ');
 
                     if (is_array($secondaryImageInput)) {
                         $secondaryImage = isset($secondaryImageInput[0]) ? $secondaryImageInput[0] : null;
@@ -223,10 +236,10 @@ class ProjectController extends BaseController
                     $clean = str_replace('"', '', $qrCodeInput);           // Remove all double quotes
 
                     // Step 2: Replace multiple slashes with single slash
-                    $clean = preg_replace('~/+~', '/', $clean);
+                    $qrCodeInput = preg_replace('~/+~', '/', $clean);
 
-                    // Step 3: Trim any leading/trailing slashes and whitespace
-                    $qrCodeInput = trim($clean, '/ ');
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $qrCodeInput = trim($clean, '/ ');
                     if (is_array($qrCodeInput)) {
                         $qrCode = isset($qrCodeInput[0]) ? $qrCodeInput[0] : null;
                     } elseif ($qrCodeInput === null || $qrCodeInput === '') {
@@ -245,6 +258,13 @@ class ProjectController extends BaseController
                  
             if($request->input('images')){
                     $imagesInput = $request->input('images');
+                    $clean = str_replace('"', '', $imagesInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $imagesInput = preg_replace('~/+~', '/', $clean);
+
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $imagesInput = trim($clean, '/ ');
                     if (is_array($imagesInput)) {
                         // If input is array, encode to JSON string
                         $images = json_encode($imagesInput);
@@ -267,6 +287,13 @@ class ProjectController extends BaseController
 
             if($request->input('brochure')){
                     $brochureInput = $request->input('brochure');
+                    $clean = str_replace('"', '', $brochureInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $brochureInput = preg_replace('~/+~', '/', $clean);
+
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $brochureInput = trim($clean, '/ ');
                     if (is_array($brochureInput)) {
                         // If input is array, encode to JSON string
                         $brochure = json_encode($brochureInput);
@@ -288,6 +315,13 @@ class ProjectController extends BaseController
 
             if($request->input('floor_plan')){
                     $floor_planInput = $request->input('floor_plan');
+                    $clean = str_replace('"', '', $floor_planInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $floor_planInput = preg_replace('~/+~', '/', $clean);
+
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $floor_planInput = trim($clean, '/ ');
                     if (is_array($floor_planInput)) {
                         // If input is array, encode to JSON string
                         $floor_plan = json_encode($floor_planInput);
@@ -521,7 +555,7 @@ class ProjectController extends BaseController
     public function edit($id, Request $request, FormBuilder $formBuilder)
     {
         $project = $this->projectRepository->findOrFail($id);
-      
+        // dd($project);
         page_title()->setTitle(trans('plugins/real-estate::project.edit') . ' "' . $project->name . '"');
 
         event(new BeforeEditContentEvent($request, $project));
@@ -545,6 +579,11 @@ class ProjectController extends BaseController
             
                 if($request->input('banner_image')){
                     $bannerImageInput = $request->input('banner_image');
+                  
+                    $clean = str_replace('"', '', $bannerImageInput);           // Remove all double quotes
+                    
+                    // Step 2: Replace multiple slashes with single slash
+                    $bannerImageInput = preg_replace('~/+~', '/', $clean);
                     if (is_array($bannerImageInput)) {
                         // If input is array, encode to JSON string
                         $bannerImage = json_encode($bannerImageInput);
@@ -552,6 +591,7 @@ class ProjectController extends BaseController
                         // Keep existing if not provided
                         $bannerImage = $project->banner_image;
                     } else {
+                        $bannerImageInput = trim($bannerImageInput, '/ ');
                         // Assume it's already a JSON string; validate & reuse
                         // Optional: try decoding to verify integrity
                         json_decode($bannerImageInput, true);
@@ -559,7 +599,6 @@ class ProjectController extends BaseController
                             ? $bannerImageInput // valid JSON
                             : json_encode([$bannerImageInput]); // treat as raw value
                     }
-                    $bannerImage = json_encode($request->input('banner_image', null));
                 }
                 else{
                     $bannerImage = $project->banner_image;
@@ -573,6 +612,13 @@ class ProjectController extends BaseController
               
                 if($request->input('gallery_interior')){
                     $galleryInteriorInput = $request->input('gallery_interior');
+                    $clean = str_replace('"', '', $galleryInteriorInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $galleryInteriorInput = preg_replace('~/+~', '/', $clean);
+
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $galleryInteriorInput = trim($clean, '/ ');
                     if (is_array($galleryInteriorInput)) {
                         // If input is array, encode to JSON string
                         $galleryInterior = json_encode($galleryInteriorInput);
@@ -626,14 +672,12 @@ class ProjectController extends BaseController
                     $clean = str_replace('"', '', $brochureImageInput);           // Remove all double quotes
 
                     // Step 2: Replace multiple slashes with single slash
-                    $clean = preg_replace('~/+~', '/', $clean);
+                    $brochureImageInput = preg_replace('~/+~', '/', $clean);
 
-                    // Step 3: Trim any leading/trailing slashes and whitespace
-                    $brochureImageInput = trim($clean, '/ ');
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $brochureImageInput = trim($clean, '/ ');
                  
                 
-                    
-               
                     if (is_array($brochureImageInput)) {
                         // If input is array, encode to JSON string
                         // $brochureImage = json_encode($brochureImageInput);
@@ -659,10 +703,10 @@ class ProjectController extends BaseController
                     $clean = str_replace('"', '', $secondaryImageInput);           // Remove all double quotes
 
                     // Step 2: Replace multiple slashes with single slash
-                    $clean = preg_replace('~/+~', '/', $clean);
+                    $secondaryImageInput = preg_replace('~/+~', '/', $clean);
 
-                    // Step 3: Trim any leading/trailing slashes and whitespace
-                    $secondaryImageInput = trim($clean, '/ ');
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $secondaryImageInput = trim($clean, '/ ');
 
                     if (is_array($secondaryImageInput)) {
                         $secondaryImage = isset($secondaryImageInput[0]) ? $secondaryImageInput[0] : null;
@@ -685,10 +729,10 @@ class ProjectController extends BaseController
                     $clean = str_replace('"', '', $qrCodeInput);           // Remove all double quotes
 
                     // Step 2: Replace multiple slashes with single slash
-                    $clean = preg_replace('~/+~', '/', $clean);
+                    $qrCodeInput = preg_replace('~/+~', '/', $clean);
 
-                    // Step 3: Trim any leading/trailing slashes and whitespace
-                    $qrCodeInput = trim($clean, '/ ');
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $qrCodeInput = trim($clean, '/ ');
                     if (is_array($qrCodeInput)) {
                         $qrCode = isset($qrCodeInput[0]) ? $qrCodeInput[0] : null;
                     } elseif ($qrCodeInput === null || $qrCodeInput === '') {
@@ -706,6 +750,13 @@ class ProjectController extends BaseController
 
             if($request->input('images')){
                     $imagesInput = $request->input('images');
+                    $clean = str_replace('"', '', $imagesInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $imagesInput = preg_replace('~/+~', '/', $clean);
+
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $imagesInput = trim($clean, '/ ');
                     if (is_array($imagesInput)) {
                         // If input is array, encode to JSON string
                         $images = json_encode($imagesInput);
@@ -729,6 +780,13 @@ class ProjectController extends BaseController
 
             if($request->input('brochure')){
                     $brochureInput = $request->input('brochure');
+                    $clean = str_replace('"', '', $brochureInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $brochureInput = preg_replace('~/+~', '/', $clean);
+
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $brochureInput = trim($clean, '/ ');
                     if (is_array($brochureInput)) {
                         // If input is array, encode to JSON string
                         $brochure = json_encode($brochureInput);
@@ -750,6 +808,13 @@ class ProjectController extends BaseController
 
             if($request->input('floor_plan')){
                     $floor_planInput = $request->input('floor_plan');
+                    $clean = str_replace('"', '', $floor_planInput);           // Remove all double quotes
+
+                    // Step 2: Replace multiple slashes with single slash
+                    $floor_planInput = preg_replace('~/+~', '/', $clean);
+
+                    // // Step 3: Trim any leading/trailing slashes and whitespace
+                    // $floor_planInput = trim($clean, '/ ');
                     if (is_array($floor_planInput)) {
                         // If input is array, encode to JSON string
                         $floor_plan = json_encode($floor_planInput);

@@ -53,10 +53,56 @@ class ProjectTable extends TableAbstract
             ->editColumn('name', function ($item) {
                 return anchor_link(route('project.edit', $item->id), $item->name);
             })
-            ->editColumn('image', function ($item) {
+            // ->editColumn('images', function ($item) {
                 
-                // return Html::image(get_object_image($item->image, 'thumb'), $item->name, ['width' => 50]);
-                return Html::image(get_object_image($item->image), $item->name, ['width' => 50]);
+            //     // return Html::image(get_object_image($item->image, 'thumb'), $item->name, ['width' => 50]);
+            //     return Html::image(get_object_image($item->image), $item->name, ['width' => 50]);
+            // })
+            ->editColumn('images', function ($item) {
+                $firstImage = null;
+                        
+                $raw = $item->images ?? null;
+                        
+                if (empty($raw)) {
+                    // Handle null, empty string, or []
+                    return Html::image(get_object_image(null), $item->name, ['width' => 50]);
+                    // return '<span class="text-muted">' . trans('core/base::tables.no_image') . '</span>';
+                }
+            
+                // Case 1: Already an array (e.g., Laravel cast or decoded by model)
+                if (is_array($raw)) {
+                    $firstImage = $raw[0] ?? null;
+                }
+            
+                // Case 2: String — could be JSON or malformed
+                elseif (is_string($raw)) {
+                    $decoded = json_decode($raw, true);
+                    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                        $firstImage = $decoded[0] ?? null;
+                    } else {
+                        // Maybe it's a single quoted value like '["a"]' but broken? Try fallback
+                        $trimmed = trim($raw, " \t\n\r\[\]\"'");
+                        if (!empty($trimmed)) {
+                            $firstImage = $trimmed; // Use as fallback (e.g., "/storage/...")
+                        }
+                    }
+                }
+            
+                // If we got a valid image key/URL/ID
+                if ($firstImage) {
+                    $url = get_object_image($firstImage); // Resolves media ID or returns URL
+                    if ($url) {
+                        return Html::image($url, $item->name, [
+                            'width' => 50,
+                            // 'class' => 'img-thumbnail',
+                            // 'style' => 'height: auto; max-height: 50px;'
+                        ])->toHtml();
+                    }
+                }
+            
+                // Fallback if nothing worked
+                // return '<span class="text-muted">' . trans('core/base::tables.no_image') . '</span>';
+                return Html::image(get_object_image(null), $item->name, ['width' => 50]);
             })
             ->editColumn('checkbox', function ($item) {
                 return table_checkbox($item->id);
@@ -104,7 +150,7 @@ class ProjectTable extends TableAbstract
                 'title' => trans('core/base::tables.id'),
                 'width' => '20px',
             ],
-            'image'  => [
+            'images'  => [
                 'name'  => 're_projects.images',
                 'title' => trans('core/base::tables.image'),
                 'width' => '60px',

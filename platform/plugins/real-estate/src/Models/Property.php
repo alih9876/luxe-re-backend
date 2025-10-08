@@ -232,7 +232,7 @@ class Property extends BaseModel
     public function getImagesAttribute($value)
     {
         try {
-            if ($value === '[null]') {
+            if ($value === '[null]' || $value === '[]') {
                 return [];
             }
 
@@ -304,7 +304,26 @@ class Property extends BaseModel
         if($this->default_image != null && !empty($this->default_image))
             return $this->default_image;
 
-        return Arr::first($this->images) ?? null; 
+
+        $images = $this->images;
+    
+        // Decode if it's a JSON string
+        if (is_string($images)) {
+            $decoded = json_decode($images, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $images = $decoded;
+            } else {
+                // Fallback: treat invalid string as empty
+                $images = [];
+            }
+        }
+    
+        // Ensure it's an array before passing to Arr::first
+        if (!is_array($images)) {
+            $images = [];
+        }
+    
+        return Arr::first($images) ?? null;
     }
 
 
@@ -313,7 +332,7 @@ class Property extends BaseModel
     public function getDefaultImageAttribute($value)
     {
         try {
-            if ($value === '[null]') {
+            if ($value === '[null]' || $value === '[]') {
                 return [];
             }
 
@@ -325,7 +344,25 @@ class Property extends BaseModel
 
      public function getDefaultAttribute($value): ?string
     {
-        return Arr::first($this->default_image) ?? null;
+        $defaults = $this->default_image;
+
+        // Decode if it's a JSON string
+        if (is_string($defaults)) {
+            $decoded = json_decode($defaults, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $defaults = $decoded;
+            } else {
+                // Fallback: treat invalid string as empty
+                $defaults = [];
+            }
+        }
+
+        // Ensure it's an array before passing to Arr::first
+        if (!is_array($defaults)) {
+            $defaults = [];
+        }
+
+        return Arr::first($defaults) ?? null;
     }
 
 
@@ -341,7 +378,25 @@ class Property extends BaseModel
 
        public function getDefaultImageTwoAttribute(): ?string
     {
-       return Arr::first($this->images) ?? null; 
+        $images = $this->images;
+
+        // Decode if it's a JSON string
+        if (is_string($images)) {
+            $decoded = json_decode($images, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $images = $decoded;
+            } else {
+                // Fallback: treat invalid string as empty
+                $images = [];
+            }
+        }
+
+        // Ensure it's an array before passing to Arr::first
+        if (!is_array($images)) {
+            $images = [];
+        }
+
+        return Arr::first($images) ?? null;
     }
 
     /**

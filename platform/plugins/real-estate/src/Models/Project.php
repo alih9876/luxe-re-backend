@@ -185,7 +185,7 @@ class Project extends BaseModel
     public function getImagesAttribute($value)
     {
         try {
-            if ($value === '[null]') {
+            if ($value === '[null]' || $value === '[]') {
                 return [];
             }
 
@@ -200,7 +200,7 @@ class Project extends BaseModel
      public function getGalleryInteriorAttribute($value)
     {
         try {
-            if ($value === '[null]') {
+            if ($value === '[null]' || $value === '[]') {
                 return [];
             }
 
@@ -231,7 +231,7 @@ class Project extends BaseModel
     public function getBannerImageAttribute($value)
     {
         try {
-            if ($value === '[null]') {
+            if ($value === '[null]' || $value === '[]') {
                 return [];
             }
 
@@ -258,7 +258,25 @@ class Project extends BaseModel
      */
     public function getImageAttribute(): ?string
     {
-        return Arr::first($this->images) ?? null;
+        $images = $this->images;
+    
+        // Decode if it's a JSON string
+        if (is_string($images)) {
+            $decoded = json_decode($images, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $images = $decoded;
+            } else {
+                // Fallback: treat invalid string as empty
+                $images = [];
+            }
+        }
+    
+        // Ensure it's an array before passing to Arr::first
+        if (!is_array($images)) {
+            $images = [];
+        }
+    
+        return Arr::first($images) ?? null;
     }
 
 
@@ -282,11 +300,34 @@ class Project extends BaseModel
     /**
      * @return string|null
      */
+    // public function getBannerAttribute(): ?string
+    // {
+    //     // dd($this->banner_image);
+    //     return Arr::first($this->banner_image) ?? null;
+    // }
+
     public function getBannerAttribute(): ?string
     {
-        return Arr::first($this->banner_image) ?? null;
-    }
+        $banners = $this->banner_image;
 
+        // Decode if it's a JSON string
+        if (is_string($banners)) {
+            $decoded = json_decode($banners, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $banners = $decoded;
+            } else {
+                // Fallback: treat invalid string as empty
+                $banners = [];
+            }
+        }
+
+        // Ensure it's an array before passing to Arr::first
+        if (!is_array($banners)) {
+            $banners = [];
+        }
+
+        return Arr::first($banners) ?? null;
+    }
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class, 'agent_id')->withDefault();
@@ -356,7 +397,7 @@ class Project extends BaseModel
     public function getFloorPlanAttribute($value)
     {
         try {
-            if ($value === '[null]') {
+            if ($value === '[null]' || $value === '[]') {
                 return [];
             }
 
@@ -373,7 +414,7 @@ class Project extends BaseModel
     public function getBrochureAttribute($value)
     {
         try {
-            if ($value === '[null]') {
+            if ($value === '[null]' || $value === '[]') {
                 return [];
             }
 
@@ -389,7 +430,25 @@ class Project extends BaseModel
      */
     public function getSingleBrochureAttribute($value)
     {
-        return Arr::first($this->brochure) ?? null;
+         $brochures = $this->brochure;
+
+        // Decode if it's a JSON string
+        if (is_string($brochures)) {
+            $decoded = json_decode($brochures, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $brochures = $decoded;
+            } else {
+                // Fallback: treat invalid string as empty
+                $brochures = [];
+            }
+        }
+
+        // Ensure it's an array before passing to Arr::first
+        if (!is_array($brochures)) {
+            $brochures = [];
+        }
+
+        return Arr::first($brochures) ?? null;
     }
 
     
@@ -401,7 +460,7 @@ class Project extends BaseModel
     public function getPaymentPlanAttribute($value)
     {
         try {
-            if ($value === '[null]') {
+            if ($value === '[null]' || $value === '[]') {
                 return [];
             }
 
@@ -418,7 +477,7 @@ class Project extends BaseModel
     public function getPaymentPlansAttribute($value)
     {
         try {
-            if ($value === '[null]') {
+            if ($value === '[null]' || $value === '[]') {
                 return [];
             }
 
@@ -431,11 +490,11 @@ class Project extends BaseModel
     public function getPdfFloorPlanAttribute()
     {
         try {
-            /*if ($value === '[null]') {
+            /*if ($value === '[null]' || $value === '[]') {
                 return [];
             }*/
+        if (is_string($this->floor_plan)) {
             $fps = json_decode($this->floor_plan);
-            // print_r($fps);exit;
             if(is_array($fps) &&!empty($fps)){
                 foreach ($fps as $fp) {
                     if(strpos($fp, ".pdf") === true){
@@ -443,6 +502,9 @@ class Project extends BaseModel
                     }
                 }
             }
+        }
+           
+
 
             // return json_decode($value) ?: [];
         } catch (Exception $exception) {

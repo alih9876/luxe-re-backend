@@ -1193,9 +1193,13 @@ class HomeController extends Controller
                 $salePropImages = $value->images;
                 if(!empty($salePropImages)){
                     // Map relative paths to asset URLs
-                    $multiSaleImages = array_map(function ($relativePath) {
-                        return asset('storage/' . $relativePath);
-                    }, $salePropImages);
+                    $Array = is_string($salePropImages) ? json_decode($salePropImages, true) : $salePropImages;
+                    if(is_array($Array)){
+                        $multiSaleImages = array_map(function ($relativePath) {
+                            return asset('storage/' . $relativePath);
+                        }, $Array);
+                    }
+                   
                 }
               
                  $checkSlug = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
@@ -1315,9 +1319,13 @@ class HomeController extends Controller
                 $rentPropImages = $value->images;
                 if(!empty($rentPropImages)){
                     // Map relative paths to asset URLs
-                    $multiRentImages = array_map(function ($relativePath) {
-                        return asset('storage/' . $relativePath);
-                    }, $rentPropImages);
+                    $Array = is_string($rentPropImages) ? json_decode($rentPropImages, true) : $rentPropImages;
+                    if(is_array($Array)){
+                        $multiRentImages = array_map(function ($relativePath) {
+                            return asset('storage/' . $relativePath);
+                        }, $Array);
+                    }
+                   
                 }
 
                  $checkSlug = Slug::where('reference_id',$value4->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
@@ -1838,10 +1846,7 @@ class HomeController extends Controller
                             $defaultLogoImage = get_image_url($getFeaturedDeveloper->developer_logo);
                             $logo = str_replace(['\\"', '"'], '', $defaultLogoImage);
                             $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
-                            // $DefaultImage = asset('storage/' . $forDev->developer_logo);
-                            // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
-                            // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
-
+                     
                     }
                     else{
                         $getFeaturedDeveloperImage = get_image_url('community_image2.jpeg');  
@@ -1937,18 +1942,22 @@ class HomeController extends Controller
 
              $getDevelopers = $query->paginate(16);
 
-            // $getDevelopers = Investor::where('status','published')
-            //   ->whereHas('slug', function ($query) {
-            //         $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
-            //               ->where('prefix', 'investors');
-            //     })
-            //     ->whereNotNull('developer_logo')
-            //     ->orderBy('id','DESC')->paginate(16);
+        
 
-
+            $pagination = [
+                'current_page' => $getDevelopers->currentPage(),
+                'last_page' => $getDevelopers->lastPage(),
+                'per_page' => $getDevelopers->perPage(),
+                'total' => $getDevelopers->total(),
+                'next_page_url' => $getDevelopers->nextPageUrl(),
+                'prev_page_url' => $getDevelopers->previousPageUrl(),
+                'from' => $getDevelopers->firstItem(),
+                'to' => $getDevelopers->lastItem(),
+            ];
+            
               if(!$getDevelopers->isEmpty()){
                 foreach ($getDevelopers as $key => $getDeveloper) {
-                    // dd($getDeveloper);
+                  
                     if($getDeveloper->developer_logo){
                                 $storagePath = public_path('storage');
                                 $logoPath = trim($getDeveloper->developer_logo, "\"\\/ \t\n\r\0\x0B"); // Remove quotes, slashes, whitespace
@@ -1988,24 +1997,14 @@ class HomeController extends Controller
                    ];
                 }
 
-                $pagination = [
-                    'current_page' => $getDevelopers->currentPage(),
-                    'last_page' => $getDevelopers->lastPage(),
-                    'per_page' => $getDevelopers->perPage(),
-                    'total' => $getDevelopers->total(),
-                    'next_page_url' => $getDevelopers->nextPageUrl(),
-                    'prev_page_url' => $getDevelopers->previousPageUrl(),
-                    'from' => $getDevelopers->firstItem(),
-                    'to' => $getDevelopers->lastItem(),
-                ];
-            
-            
+              
                 $developersDataResult = [
                     'developers' => $developersData,
                     'pagination' => $pagination,
                 ];
 
             }
+         
 
             $result_array = [
                 'search_parameters' => $search_data,
@@ -4132,6 +4131,18 @@ class HomeController extends Controller
         // $getSaleProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Sale','sale'])->orderBy('id','DESC')->paginate(9);
 
         // $getRentProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Rent','rent'])->orderBy('id','DESC')->limit(3)->get();
+        
+        $pagination = [
+            'current_page' => $getSaleProperties->currentPage(),
+            'last_page' => $getSaleProperties->lastPage(),
+            'per_page' => $getSaleProperties->perPage(),
+            'total' => $getSaleProperties->total(),
+            'next_page_url' => $getSaleProperties->nextPageUrl(),
+            'prev_page_url' => $getSaleProperties->previousPageUrl(),
+            'from' => $getSaleProperties->firstItem(),
+            'to' => $getSaleProperties->lastItem(),
+        ];
+
         if(!$getSaleProperties->isEmpty()){
             foreach ($getSaleProperties as $key => $value) {
                 $agentData2 = array();
@@ -4141,15 +4152,19 @@ class HomeController extends Controller
               
 
                  if (!empty($salePropImages)) {
-                    $storagePath = public_path('storage');       
-                    $multiSaleImages = array_map(function ($relativePath) {
-                        return get_image_url($relativePath);
-                    }, array_filter($salePropImages, function ($relativePath) use ($storagePath) {
-                        $relativePath = trim($relativePath);
-                        if (empty($relativePath)) return false;
-                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                        return file_exists($fullPath);
-                    }));
+                    $storagePath = public_path('storage');
+                    $Array = is_string($salePropImages) ? json_decode($salePropImages, true) : $salePropImages;  
+                    if(is_array($Array)){
+                        $multiSaleImages = array_map(function ($relativePath) {
+                            return get_image_url($relativePath);
+                        }, array_filter($Array, function ($relativePath) use ($storagePath) {
+                            $relativePath = trim($relativePath);
+                            if (empty($relativePath)) return false;
+                            $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                            return file_exists($fullPath);
+                        }));
+                    }
+                    
                 } else {
                     $multiSaleImages = [];
                 }
@@ -4286,24 +4301,26 @@ class HomeController extends Controller
         }
 
         $result_array = array();
-        // Pagination metadata
-        $pagination = [
-            'current_page' => $getSaleProperties->currentPage(),
-            'last_page' => $getSaleProperties->lastPage(),
-            'per_page' => $getSaleProperties->perPage(),
-            'total' => $getSaleProperties->total(),
-            'next_page_url' => $getSaleProperties->nextPageUrl(),
-            'prev_page_url' => $getSaleProperties->previousPageUrl(),
-            'from' => $getSaleProperties->firstItem(),
-            'to' => $getSaleProperties->lastItem(),
-        ];
+    
+       
 
-
-        $sale_properties = [
-            'properties_found' => $totalProperties,
-            'properties' => $salePropertiesData,
-            'pagination' => $pagination,
-        ];
+        if(!empty($salePropertiesData)){
+            $sale_properties = [
+                'message' => 'Properties retrieved successfully',
+                'properties_found' => $totalProperties,
+                'properties' => $salePropertiesData,
+                'pagination' => $pagination,
+            ];
+        }
+        else{
+            $sale_properties = [
+                'message' => 'No Properties Found',
+                'properties_found' => $totalProperties,
+                'properties' => $salePropertiesData,
+                'pagination' => $pagination,
+            ];
+        }
+       
 
         $PropertyPage = Page::where('name','Properties')->first();
         if($PropertyPage){
@@ -4452,7 +4469,7 @@ class HomeController extends Controller
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
             'properties_section' => $sale_properties,
-            // 'sale_properties' => $sale_properties,
+      
             'popular_searches' => $featuredCommunitiesData,
             'top_review' => $topReviewData,
             'popular_developers' => $featuredDevelopersData,
@@ -4462,9 +4479,7 @@ class HomeController extends Controller
 
         return $response
         ->setData($result_array)
-        // ->setError()
-        // ->setMessage($ex->getMessage())
-          // ->setMessage('Results Retrieved')
+     
         ->toApiResponse();
    
 
@@ -4488,15 +4503,19 @@ class HomeController extends Controller
                 $commercialPropImages = $value->images;
         
                  if (!empty($commercialPropImages)) {
-                    $storagePath = public_path('storage');       
-                    $multiCommImages = array_map(function ($relativePath) {
-                        return get_image_url($relativePath);
-                    }, array_filter($commercialPropImages, function ($relativePath) use ($storagePath) {
-                        $relativePath = trim($relativePath);
-                        if (empty($relativePath)) return false;
-                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                        return file_exists($fullPath);
-                    }));
+                    $storagePath = public_path('storage');
+                    $Array = is_string($commercialPropImages) ? json_decode($commercialPropImages, true) : $commercialPropImages;    
+                    if(is_array($Array)){
+                        $multiCommImages = array_map(function ($relativePath) {
+                            return get_image_url($relativePath);
+                        }, array_filter($Array, function ($relativePath) use ($storagePath) {
+                            $relativePath = trim($relativePath);
+                            if (empty($relativePath)) return false;
+                            $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                            return file_exists($fullPath);
+                        }));
+                    }    
+                    
                 } else {
                     $multiCommImages = [];
                 }
@@ -4862,6 +4881,11 @@ class HomeController extends Controller
         $number_bedrooms = $request->number_bedrooms;
         $order_by = $request->order_by;
         $sort_by_price = $request->sort_by_price;
+        $developerSlug = $request->developer_slug;
+      
+        
+
+      
         $search_data = [
             'text' => $search_text,
             'property_type_id' => $property_type_id,
@@ -4914,16 +4938,49 @@ class HomeController extends Controller
         else{
             $sortOrder = 'ASC';
         }
-        $filters = [
-            'status' => 'selling',
-            'completion_status' => 'Offplan',
-            'category_id' => $property_type_id,
-            'bedroom' => $number_bedrooms,
-            'min_price' => $min_price,
-            'max_price' => $max_price,
-            'sort_by' => $sort,
-            'keyword' => $search_text,
-        ];
+
+
+        if($developerSlug){
+             $slugRepository = app(SlugInterface::class);
+            $slugDev = $slugRepository->getFirstBy(['slugs.key' => $developerSlug, 'prefix' => 'investors']);
+            if (!$slugDev) {
+                abort(404);
+            }
+        
+            $investorDev = Investor::where('id',$slugDev->reference_id)
+            ->first();
+        
+            if (!$investorDev) {
+                abort(404);
+            }
+            
+            $filters = [
+                'status' => 'selling',
+                'completion_status' => 'Offplan',
+                'category_id' => $property_type_id,
+                'bedroom' => $number_bedrooms,
+                'min_price' => $min_price,
+                'max_price' => $max_price,
+                'sort_by' => $sort,
+                'keyword' => $search_text,
+                'investor_id' => $investorDev->id,
+            ];
+        }
+        else{
+            $filters = [
+                'status' => 'selling',
+                'completion_status' => 'Offplan',
+                'category_id' => $property_type_id,
+                'bedroom' => $number_bedrooms,
+                'min_price' => $min_price,
+                'max_price' => $max_price,
+                'sort_by' => $sort,
+                'keyword' => $search_text,
+            ];
+        }
+         
+
+        
 
 
        
@@ -4946,6 +5003,21 @@ class HomeController extends Controller
         $forOffPlanProjects = $projectRepository->getProjects($filters, $params);
         $totalProjects = $projectRepository->countProjects($filters);
       
+         $paginationData =  [
+                    'total' => $forOffPlanProjects->total(),
+                    'per_page' => $forOffPlanProjects->perPage(),
+                    'current_page' => $forOffPlanProjects->currentPage(),
+                    'last_page' => $forOffPlanProjects->lastPage(),
+                    'from' => $forOffPlanProjects->firstItem(),
+                    'to' => $forOffPlanProjects->lastItem(),
+                    'links' => [
+                        'first' => $forOffPlanProjects->url(1),
+                        'last' => $forOffPlanProjects->url($forOffPlanProjects->lastPage()),
+                        'prev' => $forOffPlanProjects->previousPageUrl(),
+                        'next' => $forOffPlanProjects->nextPageUrl(),
+                    ],
+        ];
+
         if(!$forOffPlanProjects->isEmpty()){
             foreach ($forOffPlanProjects as $key => $top) {
                 $agentData = array();
@@ -5086,27 +5158,19 @@ class HomeController extends Controller
             }
 
             $topProjectsResults = [
+                'message' => 'Projects retrieved successfully',
                 'data' => $topProjects,
-                'pagination' => [
-                    'total' => $forOffPlanProjects->total(),
-                    'per_page' => $forOffPlanProjects->perPage(),
-                    'current_page' => $forOffPlanProjects->currentPage(),
-                    'last_page' => $forOffPlanProjects->lastPage(),
-                    'from' => $forOffPlanProjects->firstItem(),
-                    'to' => $forOffPlanProjects->lastItem(),
-                    'links' => [
-                        'first' => $forOffPlanProjects->url(1),
-                        'last' => $forOffPlanProjects->url($forOffPlanProjects->lastPage()),
-                        'prev' => $forOffPlanProjects->previousPageUrl(),
-                        'next' => $forOffPlanProjects->nextPageUrl(),
-                    ],
-                ],
+                'pagination' => $paginationData,
             ];
-
-       
         }
-        else{
-            $topProjectsResults = [];
+        else 
+        {
+            // No projects found — return structured response with message
+            $topProjectsResults = [
+                'message' => 'No Projects Found',
+                'data' => [],
+                'pagination' => $paginationData,
+            ];
         }
 
 
@@ -5265,12 +5329,7 @@ class HomeController extends Controller
             'meta_description' => $metaDesc,
             'projects_section' => $sale_properties,
             'popular_searches' => $featuredCommunitiesData,
-            // 'top_review' => [
-            //     'review' => "Together with my wife, I've been choosing apartments in Dubai for a long time and decided to contact Luxe Balsam Properties. We were offered several options, an apartment tour, and helped to find the best price. Thank you for your professionalism!",
-            //     'rating' => 5.0,
-            //     'name' => 'Yusuf Karem',
-            //     'designation' => 'Apartments in Dubai'
-            // ],
+       
             'top_review' => $topReviewData,
             'popular_developers' => $featuredDevelopersData,
             'content' => $ProjectPage->content,
@@ -5279,9 +5338,7 @@ class HomeController extends Controller
         
         return $response
         ->setData($result_array)
-        // ->setError()
-        // ->setMessage($ex->getMessage())
-          // ->setMessage('Results Retrieved')
+    
         ->toApiResponse();
    
 
@@ -5355,30 +5412,42 @@ class HomeController extends Controller
             // }
 
             if (!empty($propImages)) {
-                $storagePath = public_path('storage');       
-                $multiImages = array_map(function ($relativePath) {
-                    return get_image_url($relativePath);
-                }, array_filter($propImages, function ($relativePath) use ($storagePath) {
-                    $relativePath = trim($relativePath);
-                    if (empty($relativePath)) return false;
-                    $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                    return file_exists($fullPath);
-                }));
+                $storagePath = public_path('storage');   
+                $Array = is_string($propImages) ? json_decode($propImages, true) : $propImages;    
+                if(is_array($Array)){
+                    $multiImages = array_map(function ($relativePath) {
+                        return get_image_url($relativePath);
+                    }, array_filter($Array, function ($relativePath) use ($storagePath) {
+                        $relativePath = trim($relativePath);
+                        if (empty($relativePath)) return false;
+                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                        return file_exists($fullPath);
+                    }));
+                }
+                
             } else {
                 $multiImages = [];
             }
 
             if(!empty($propFloorPlans)){
                 // Map relative paths to asset URLs
-                $propertyFloorPlans = array_map(function ($relativePath2) {
-                    return asset('storage/' . $relativePath2);
-                }, $propFloorPlans);
+                $Array = is_string($propFloorPlans) ? json_decode($propFloorPlans, true) : $propFloorPlans;    
+                if(is_array($Array)){
+                    $propertyFloorPlans = array_map(function ($relativePath2) {
+                        return asset('storage/' . $relativePath2);
+                    }, $Array);
+                }
+                
             }
             if(!empty($propBrouchers)){
                 // Map relative paths to asset URLs
-                $propertyBrochures = array_map(function ($relativePath3) {
-                    return asset('storage/' . $relativePath3);
-                }, $propBrouchers);
+                $Array = is_string($propBrouchers) ? json_decode($propBrouchers, true) : $propBrouchers;    
+                if(is_array($Array)){
+                    $propertyBrochures = array_map(function ($relativePath3) {
+                        return asset('storage/' . $relativePath3);
+                    }, $Array);
+                }
+                
             }
            if($property->category){
              $propertyCategory= $property->category;
@@ -5531,15 +5600,19 @@ class HomeController extends Controller
            
                 $storagePath = public_path('storage');
                     // Filter existing files only, then map to URLs
-                $propertyBrochures = array_map(function ($relativePath) {
-                    $safePath = str_replace(' ', '%20', trim($relativePath)); // Always safe
-                    return get_image_url($safePath);
-                    }, array_filter($propBrouchers, function ($relativePath) use ($storagePath) {
-                    $relativePath = trim($relativePath);
-                    if (empty($relativePath)) return false;
-                    $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                    return file_exists($fullPath);
-                }));
+                $Array = is_string($propBrouchers) ? json_decode($propBrouchers, true) : $propBrouchers;    
+                if(is_array($Array)){
+                    $propertyBrochures = array_map(function ($relativePath) {
+                        $safePath = str_replace(' ', '%20', trim($relativePath)); // Always safe
+                        return get_image_url($safePath);
+                        }, array_filter($Array, function ($relativePath) use ($storagePath) {
+                        $relativePath = trim($relativePath);
+                        if (empty($relativePath)) return false;
+                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                        return file_exists($fullPath);
+                    }));
+                }
+                
 
             }
             if(isset($propertyBrochures[0])){
@@ -5808,15 +5881,19 @@ class HomeController extends Controller
                         $salePropImages = $value->images;
 
                          if (!empty($salePropImages)) {
-                            $storagePath = public_path('storage');       
-                            $multiSaleImages = array_map(function ($relativePath) {
-                                return get_image_url($relativePath);
-                            }, array_filter($salePropImages, function ($relativePath) use ($storagePath) {
-                                $relativePath = trim($relativePath);
-                                if (empty($relativePath)) return false;
-                                $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                                return file_exists($fullPath);
-                            }));
+                            $storagePath = public_path('storage');   
+                            $Array = is_string($salePropImages) ? json_decode($salePropImages, true) : $salePropImages;    
+                            if(is_array($Array)){
+                                $multiSaleImages = array_map(function ($relativePath) {
+                                    return get_image_url($relativePath);
+                                }, array_filter($Array, function ($relativePath) use ($storagePath) {
+                                    $relativePath = trim($relativePath);
+                                    if (empty($relativePath)) return false;
+                                    $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                                    return file_exists($fullPath);
+                                }));
+                            }
+                            
                         } else {
                             $multiSaleImages = [];
                         }
@@ -6137,15 +6214,19 @@ class HomeController extends Controller
             //     }, $propImages);
             // }
             if (!empty($propImages)) {
-                $storagePath = public_path('storage');       
-                $multiImages = array_map(function ($relativePath) {
-                    return get_image_url($relativePath);
-                }, array_filter($propImages, function ($relativePath) use ($storagePath) {
-                    $relativePath = trim($relativePath);
-                    if (empty($relativePath)) return false;
-                    $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                    return file_exists($fullPath);
-                }));
+                $storagePath = public_path('storage');    
+                $imagesArray = is_string($propImages) ? json_decode($propImages, true) : $propImages;  
+                if (is_array($imagesArray)) {
+                    $multiImages = array_map(function ($relativePath) {
+                        return get_image_url($relativePath);
+                    }, array_filter($imagesArray, function ($relativePath) use ($storagePath) {
+                        $relativePath = trim($relativePath);
+                        if (empty($relativePath)) return false;
+                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                        return file_exists($fullPath);
+                    }));
+                }
+                
             } else {
                 $multiImages = [];
             }
@@ -6157,32 +6238,44 @@ class HomeController extends Controller
             //     }, $propGalleryInteriorImages);
             // }
             if (!empty($propGalleryInteriorImages)) {
-                $storagePath = public_path('storage');       
-                $gallaryInterior = array_map(function ($relativePath) {
-                    return get_image_url($relativePath);
-                }, array_filter($propGalleryInteriorImages, function ($relativePath) use ($storagePath) {
-                    $relativePath = trim($relativePath);
-                    if (empty($relativePath)) return false;
-                    $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                    return file_exists($fullPath);
-                }));
+                $storagePath = public_path('storage');
+                $imagesArray = is_string($propGalleryInteriorImages) ? json_decode($propGalleryInteriorImages, true) : $propGalleryInteriorImages;
+                if(is_array($imagesArray)){
+                    $gallaryInterior = array_map(function ($relativePath) {
+                        return get_image_url($relativePath);
+                    }, array_filter($imagesArray, function ($relativePath) use ($storagePath) {
+                        $relativePath = trim($relativePath);
+                        if (empty($relativePath)) return false;
+                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                        return file_exists($fullPath);
+                    }));
+                }
+               
             } else {
                 $gallaryInterior = [];
             }
 
             if(!empty($propFloorPlans)){
                 // Map relative paths to asset URLs
-                $propertyFloorPlans = array_map(function ($relativePath2) {
-                    // return asset('storage/' . $relativePath2);
-                    return get_image_url($relativePath2);
-                }, $propFloorPlans);
+                $floorPlanArray = is_string($propFloorPlans) ? json_decode($propFloorPlans, true) : $propFloorPlans;
+                if(is_array($floorPlanArray)){
+                    $propertyFloorPlans = array_map(function ($relativePath2) {
+                        // return asset('storage/' . $relativePath2);
+                        return get_image_url($relativePath2);
+                    }, $floorPlanArray);
+                }   
+             
             }
             if(!empty($propBrouchers)){
                 // Map relative paths to asset URLs
-                $propertyBrochures = array_map(function ($relativePath3) {
-                    // return asset('storage/' . $relativePath3);
-                     return get_image_url($relativePath3);
-                }, $propBrouchers);
+                $Array = is_string($propBrouchers) ? json_decode($propBrouchers, true) : $propBrouchers;
+                if(is_array($Array)){
+                    $propertyBrochures = array_map(function ($relativePath3) {
+                        // return asset('storage/' . $relativePath3);
+                         return get_image_url($relativePath3);
+                    }, $Array);
+                }
+                
             }
            if($property->category){
              $projectCategory= $property->category;
@@ -6419,15 +6512,19 @@ class HomeController extends Controller
 
                 $storagePath = public_path('storage');
                     // Filter existing files only, then map to URLs
-                $propertyBrochures = array_map(function ($relativePath) {
-                    $safePath = str_replace(' ', '%20', trim($relativePath)); // Always safe
-                    return get_image_url($safePath);
-                    }, array_filter($propBrouchers, function ($relativePath) use ($storagePath) {
-                    $relativePath = trim($relativePath);
-                    if (empty($relativePath)) return false;
-                    $fullPath = $storagePath . '/' . trim($relativePath, '/');
-                    return file_exists($fullPath);
-                }));
+                $Array = is_string($propBrouchers) ? json_decode($propBrouchers, true) : $propBrouchers;
+                if(is_array($Array)){
+                    $propertyBrochures = array_map(function ($relativePath) {
+                        $safePath = str_replace(' ', '%20', trim($relativePath)); // Always safe
+                        return get_image_url($safePath);
+                        }, array_filter($Array, function ($relativePath) use ($storagePath) {
+                        $relativePath = trim($relativePath);
+                        if (empty($relativePath)) return false;
+                        $fullPath = $storagePath . '/' . trim($relativePath, '/');
+                        return file_exists($fullPath);
+                    }));
+                }
+                
 
             }
             if(isset($propertyBrochures[0])){
@@ -7470,11 +7567,15 @@ class HomeController extends Controller
 
         if(!empty($checkProjectSite->images)){
          
-            // Map relative paths to asset URLs
-            $imagesSliderArray = array_map(function ($relativePath) {
-                // return asset('storage/' . $relativePath);
-                return get_image_url($relativePath);
-            }, json_decode($checkProjectSite->images,true));
+            $Array = is_string($checkProjectSite->images) ? json_decode($checkProjectSite->images, true) : $checkProjectSite->images;    
+            if(is_array($Array)){
+                // Map relative paths to asset URLs
+                $imagesSliderArray = array_map(function ($relativePath) {
+                    // return asset('storage/' . $relativePath);
+                    return get_image_url($relativePath);
+                }, json_decode($Array,true));
+            }
+           
         }
 
 
@@ -7616,9 +7717,13 @@ class HomeController extends Controller
                 $propBrouchers = $prop->brochures;
                 if(!empty($propBrouchers)){
                     // Map relative paths to asset URLs
-                    $propertyBrochures = array_map(function ($relativePath3) {
+                     $Array = is_string($propBrouchers) ? json_decode($propBrouchers, true) : $propBrouchers;    
+            if(is_array($Array)){
+                 $propertyBrochures = array_map(function ($relativePath3) {
                         return asset('storage/' . $relativePath3);
-                    }, $propBrouchers);
+                }, $Array);
+            }
+                   
                 }
                 if(isset($propertyBrochures[0])){
                     $brochureLink = $propertyBrochures[0];
@@ -8682,7 +8787,7 @@ ProjectInterface $projectRepository)
         }
      
       
-
+        
         if($request->input('property_id')){
             $checkProp = Property::where('id',$request->input('property_id'))->first();
             if($checkProp == null){
@@ -8721,14 +8826,14 @@ ProjectInterface $projectRepository)
         }
     
         if($request->input('has_invested_before')){
-            $request->merge(['has_invested_before' => $$request->input('has_invested_before')]);
+            $request->merge(['has_invested_before' => $request->input('has_invested_before')]);
         }
         else{
             $request->merge(['has_invested_before' => 0]);
         }
 
 
-         
+        
 
 
         if($request->input('category_id')){
@@ -8820,101 +8925,7 @@ ProjectInterface $projectRepository)
 
 
 
-        // if($request->input('is_floor_plan')){
-        //     if($request->input('project_id')){
-        //          // Fetch all floor plans for project
-        //         $getProjectFloorPlans = ProjectFloorPlan::where('project_id', $checkProj->id)->get();
-
-        //         // Filter only those with valid floor_plan_url
-        //         $validFloorPlans = $getProjectFloorPlans->filter(function ($item) {
-        //             return !empty(trim($item->floor_plan_url));
-        //         });
-             
-        //         if ($validFloorPlans->isEmpty()) {
-        //             info("No valid floor plans found for project ID: {$checkProj->id}");
-        //         } else {
-        //             $rawEmail = trim($request->input('email'));
-        //             $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
-                
-        //             if ($userEmail) {
-        //                 // Temporary directory for downloaded files
-        //                 $tempDir = sys_get_temp_dir();
-        //                 // $downloadedFiles = [];
-        //                 $downloadedFile = null; // Store only one file
-                    
-        //                 try {
-                               
-        //                     // Download each image from HTTPS URL
-        //                     foreach ($validFloorPlans as $plan) {
-                               
-        //                         $plan = $validFloorPlans->first();
-        //                         $url = trim($plan->floor_plan_url);
-                                
-        //                         $fileName = basename(parse_url($url, PHP_URL_PATH)); // Extract filename from URL
-                            
-        //                         if (empty($fileName)) {
-        //                             $fileName = "floor-plan-" . $plan->id . ".jpg"; // fallback name
-        //                         }
-                            
-        //                         // Ensure safe filename
-        //                         $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileName);
-                            
-        //                         $tempFilePath = $tempDir . '/' . $fileName;
-        //                         // Download image content
-        //                        // Download only ONE image
-        //                         $imageContent = @file_get_contents($url);
-        //                         if ($imageContent === false) {
-        //                             info("Failed to download floor plan image: {$url}");
-        //                         } 
-        //                         elseif (file_put_contents($tempFilePath, $imageContent) !== false) {
-        //                             $downloadedFile = [
-        //                                 'path' => $tempFilePath,
-        //                                 'name' => $fileName,
-        //                                 'mime' => $this->guessMimeType($tempFilePath),
-        //                             ];
-        //                         }
-                               
-        //                     }
-                          
-        //                     // Only send email if we have at least one attachment
-        //                   // Send email only if we downloaded the file successfully
-        //                     if ($downloadedFile) {
-        //                         dd($downloadedFile);
-        //                         \Mail::html("
-        //                             <h1>Hello,</h1>
-        //                             <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
-        //                             <p>Please find the requested floor plan attached.</p>
-        //                             <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
-        //                         ", function ($message) use ($userEmail, $downloadedFile, $checkProj) {
-        //                             $message->to($userEmail)
-        //                                     ->subject("Floor Plan: {$checkProj->name}")
-        //                                     ->from(
-        //                                         setting('email_from_address', config('mail.from.address')),
-        //                                         setting('email_from_name', config('app.name'))
-        //                                     )
-        //                                     ->attach($downloadedFile['path'], [
-        //                                         'as' => $downloadedFile['name'],
-        //                                         'mime' => $downloadedFile['mime'],
-        //                                     ]);
-        //                         });
-                            
-        //                         // Cleanup
-        //                         @unlink($downloadedFile['path']);
-        //                     } else {
-        //                         info("Could not download any floor plan image for project: {$checkProj->name}");
-        //                     }
-        //                 } catch (\Exception $e) {
-        //                     dd('Failed to send floor plan email: ' . $e->getMessage());
-        //                     info('Failed to send floor plan email: ' . $e->getMessage());
-        //                     // Cleanup on error
-        //                     foreach ($downloadedFiles as $file) {
-        //                         @unlink($file['path']);
-        //                     }
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
+   
         if ($request->input('is_floor_plan')) {
             if ($request->input('project_id')) {
                     // Fetch all floor plans for project
@@ -9026,8 +9037,9 @@ ProjectInterface $projectRepository)
                     }
             }
         }
+      
         $consult->fill($request->input());
-    
+        
 
         if(!$request->input('is_brochure') && !$request->input('is_floor_plan')){
             $rawPhone = $consult->phone;
