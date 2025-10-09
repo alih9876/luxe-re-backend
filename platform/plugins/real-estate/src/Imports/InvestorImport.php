@@ -151,7 +151,7 @@ class InvestorImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, Sk
 
         foreach ($rows as $row) {
             // Dispatch a job for each row
-            ProcessInvestorImport::dispatch($row->toArray(), $this->importId);
+        ProcessInvestorImport::dispatch($row->toArray(), $this->importId);
         }
     }
 

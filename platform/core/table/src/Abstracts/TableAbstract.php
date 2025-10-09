@@ -574,6 +574,11 @@ abstract class TableAbstract extends DataTable
                     $(document).find(".select-full").select2({
                         width: "100%",
                         minimumResultsForSearch: -1
+                    })
+                    // Handle Import Modal button
+                    $(document).off("click", "#showImportModal").on("click", "#showImportModal", function(e) {
+                        e.preventDefault();
+                        $("#importModal").modal("show");
                     });
                 }
             ';
@@ -635,9 +640,25 @@ abstract class TableAbstract extends DataTable
      * @throws Throwable
      * @since 2.4
      */
+    // public function renderTable($data = [], $mergeData = [])
+    // {
+    //     return $this->render($this->view, $data, $mergeData);
+    // }
+
+
     public function renderTable($data = [], $mergeData = [])
     {
-        return $this->render($this->view, $data, $mergeData);
+        $view = $this->render($this->view, $data, $mergeData);
+    
+        // Only include modal HTML when NOT an AJAX request
+        if (!request()->ajax()) {
+            $extra = $this->renderExtraData();
+            if ($extra) {
+            $view .= $extra;
+            }
+        }
+    
+        return $view;
     }
 
     /**
@@ -958,4 +979,16 @@ abstract class TableAbstract extends DataTable
 
         return $actions;
     }
+
+
+    /**
+ * Render extra HTML (like modals) below the table.
+ *
+ * @return string|null
+ */
+public function renderExtraData(): ?string
+{
+    return null; // Override this in your child table class
+}
+
 }

@@ -4053,7 +4053,11 @@ class HomeController extends Controller
 
         $query = Property::where('moderation_status', 'approved'); // Initial condition
         // 1. Filter by type (e.g., Sale / Rent) - assuming 'type' maps to 'purpose'
+       
         if (!empty($type)) {
+            if($type == 'Buy' || $type == 'buy'){
+                $type = 'Sale';
+            }
             $query->whereIn('purpose', [$type, ucfirst(strtolower($type))]);
         }
         // 2. Search text (match in title, address, description, etc.)

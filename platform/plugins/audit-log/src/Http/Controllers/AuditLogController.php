@@ -44,7 +44,7 @@ class AuditLogController extends BaseController
         ->limit(50) // Restrict to top 50 records
         ->paginate($limit); // Paginate with 10 records per page
 
-        dd($histories);
+        // dd($histories);
     return $response
         ->setData(view('plugins/audit-log::widgets.activities', compact('histories', 'limit'))->render());
 }

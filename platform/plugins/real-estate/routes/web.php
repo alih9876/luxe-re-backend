@@ -101,6 +101,35 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
 
 
 
+
+        Route::group(['prefix' => 'dld_transaction', 'as' => 'dld_transaction.'], function () {
+            Route::resource('', 'DldTransactionController')->parameters(['' => 'dld_transaction']);
+
+            Route::get('items/import', [
+                'as' => 'import',
+                'uses' => 'DldTransactionController@import',
+                'permission' => 'dld_transaction.import',
+            ]);
+
+            Route::post('items/import', [
+                'as' => 'import.post',
+                'uses' => 'DldTransactionController@importPost',
+                'permission' => 'dld_transaction.import',
+            ]);
+
+            // Route::post('items/import', [DldTransactionController::class, 'import'])->name('import');
+            Route::delete('items/destroy', [
+                'as'         => 'deletes',
+                'uses'       => 'DldTransactionController@deletes',
+                'permission' => 'dld_transaction.destroy',
+            ]);
+        });
+
+
+
+
+
+
         Route::group(['prefix' => 'attractions', 'as' => 'attraction.'], function () {
             Route::resource('', 'AttractionController')->parameters(['' => 'attraction']);
 

@@ -16,3 +16,4 @@
 @else
     @include('core/dashboard::partials.no-data')
 @endif
+
