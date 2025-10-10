@@ -10584,16 +10584,20 @@ public function handleTest(){
             // Initialize group if not exists
             if (!isset($data[$group])) {
                 $data[$group] = [
-                    "total_transactions" => 0.00,
+                    "total_transactions" => 0,   // <-- Now count
+                    "total_worth" => 0.00,       // <-- New: sum of trans_value
                     "total_units" => 0,
                     "total_residentials" => 0,
                     "total_commercials" => 0,
                 ];
             }
         
+             // --- Count total transactions ---
+            $data[$group]["total_transactions"] += $row->total_count;
+
             // Global group sums
             // $data[$group]["sum_of_latest_14_instance_dates_of_{$group}_group_en_trans_value"] += $row->total_trans_value;
-            $data[$group]["total_transactions"] += $row->total_trans_value;
+            $data[$group]["total_worth"] += $row->total_trans_value;
            
             // Property type counts
             if ($row->prop_type_en === 'Unit') {
@@ -10644,7 +10648,9 @@ public function handleTest(){
         // Step 4: Round all float values to 2 decimals
         foreach ($data as $group => &$values) {
             // Round top-level numeric values
-            $values["total_transactions"] = round($values["total_transactions"], 2);
+            // $values["total_transactions"] = round($values["total_transactions"], 2);
+              // Round worth
+            $values["total_worth"] = round($values["total_worth"], 2);
         
             // Loop through per-date values
             foreach ($values as $key => &$val) {
