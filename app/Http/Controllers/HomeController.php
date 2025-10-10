@@ -66,6 +66,8 @@ use Botble\RealEstate\Models\ProjectAttractions;
 use Botble\RealEstate\Models\PropertyAttractions;
 use Botble\RealEstate\Models\ProjectCategories;
 use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\DldTransaction;
+
 use Botble\RealEstate\Models\Testimonial;
 use Botble\RealEstate\Models\Investor;
 use Botble\RealEstate\Models\Template;
@@ -5368,9 +5370,7 @@ class HomeController extends Controller
      
         return $response
         ->setData($result_array)
-        // ->setError()
-        // ->setMessage($ex->getMessage())
-          // ->setMessage('Results Retrieved')
+     
         ->toApiResponse();
 
     }
@@ -10541,6 +10541,202 @@ public function handleTest(){
         ]);
 
     }
+
+
+
+        public function dldTransactions(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+       // Step 1: Get latest 14 instance dates
+        $latestDates = DldTransaction::selectRaw('DATE(instance_date) as date')
+            ->groupBy('date')
+            ->orderByDesc('date')
+            ->limit(14)
+            ->pluck('date')
+            ->toArray();
+   
+
+             // Step 2: Aggregate transactions for those dates
+        $records = DldTransaction::selectRaw('
+                group_en,
+                DATE(instance_date) as date,
+                is_offplan_en,
+                usage_en,
+                prop_type_en,
+                SUM(trans_value) as total_trans_value,
+                COUNT(id) as total_count
+            ')
+            ->whereIn(DB::raw('DATE(instance_date)'), $latestDates)
+            ->groupBy('group_en', 'date', 'is_offplan_en', 'usage_en', 'prop_type_en')
+            ->orderBy('date', 'desc')
+            ->get();
+
+
+            // Step 3: Transform to desired structure
+        $data = [];
+
+        foreach ($records as $row) {
+           
+            $group = $row->group_en;
+             
+            $dateFormatted = Carbon::parse($row->date)->format('j-M'); // e.g. "8-Oct"
+          
+            // Initialize group if not exists
+            if (!isset($data[$group])) {
+                $data[$group] = [
+                    "total_transactions" => 0.00,
+                    "total_units" => 0,
+                    "total_residentials" => 0,
+                    "total_commercials" => 0,
+                ];
+            }
+        
+            // Global group sums
+            // $data[$group]["sum_of_latest_14_instance_dates_of_{$group}_group_en_trans_value"] += $row->total_trans_value;
+            $data[$group]["total_transactions"] += $row->total_trans_value;
+           
+            // Property type counts
+            if ($row->prop_type_en === 'Unit') {
+                // $data[$group]["count_of_latest_14_instance_dates_of_{$group}_group_en_property_type_en(Unit)"] += $row->total_count;
+                $data[$group]["total_units"] += $row->total_count;
+            }
+
+            // Usage counts
+            if ($row->usage_en === 'Residential') {
+                // $data[$group]["count_of_latest_14_instance_dates_of_{$group}_group_en_usage_en(Residential)"] += $row->total_count;
+                $data[$group]["total_residentials"] += $row->total_count;
+            } elseif ($row->usage_en === 'Commercial') {
+                // $data[$group]["count_of_latest_14_instance_dates_of_{$group}_group_en_usage_en(Commercial)"] += $row->total_count;
+                $data[$group]["total_commercials"] += $row->total_count;
+            }
+
+             
+            // Daily breakdown (Ready / Off-Plan)
+            // if (!isset($data[$group]["{$dateFormatted}(instance_date)"])) {
+            //     $data[$group]["{$dateFormatted}(instance_date)"] = [
+            //         "sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_{$group}_group_en" => 0,
+            //         "sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_{$group}_group_en" => 0,
+            //     ];
+            // }
+            if (!isset($data[$group]["{$dateFormatted}"])) {
+                $data[$group]["{$dateFormatted}"] = [
+                    "total_existing_properties_transactions" => 0,
+                    "total_offplan_properties_transactions" => 0,
+                ];
+            }
+
+           
+            // if ($row->is_offplan_en === 'Ready') {
+            //     $data[$group]["{$dateFormatted}(instance_date)"]["sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_{$group}_group_en"] += $row->total_trans_value;
+            // } elseif ($row->is_offplan_en === 'Off-Plan') {
+            //     $data[$group]["{$dateFormatted}(instance_date)"]["sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_{$group}_group_en"] += $row->total_trans_value;
+            // }
+
+            if ($row->is_offplan_en === 'Ready') {
+                $data[$group]["{$dateFormatted}"]["total_existing_properties_transactions"] += $row->total_trans_value;
+            } elseif ($row->is_offplan_en === 'Off-Plan') {
+                $data[$group]["{$dateFormatted}"]["total_offplan_properties_transactions"] += $row->total_trans_value;
+            }
+              
+        }
+       
+
+        // Step 4: Round all float values to 2 decimals
+        foreach ($data as $group => &$values) {
+            // Round top-level numeric values
+            $values["total_transactions"] = round($values["total_transactions"], 2);
+        
+            // Loop through per-date values
+            foreach ($values as $key => &$val) {
+                if (is_array($val) && isset($val["total_existing_properties_transactions"])) {
+                    $val["total_existing_properties_transactions"] = round($val["total_existing_properties_transactions"], 2);
+                    $val["total_offplan_properties_transactions"] = round($val["total_offplan_properties_transactions"], 2);
+                }
+            }
+        }
+
+     
+        return $response
+        ->setData($data)
+     
+        ->toApiResponse();
+
+    }
+
+
+
+
+    //       public function TESTTT(Request $request, BaseHttpResponse $response)
+    // {
+
+    //     $response = [
+    //         'Sale' => [
+    //             'sum_of_latest_14_instance_dates_of_sale_group_en_trans_value' => 500000000,
+    //             'count_of_latest_14_instance_dates_of_sale_group_en_property_type_en(Unit)'=> 1327,
+    //             'count_of_latest_14_instance_dates_of_sale_group_en_usage_en(Residential)'=> 1300,
+    //             'count_of_latest_14_instance_dates_of_sale_group_en_usage_en(Commercial)'=> 1300,
+    //             '8-Oct(instance_date)' => [
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_sale_group_en' => 430000,
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_sale_group_en' => 480000,
+    //             ],
+    //             '7-Oct(instance_date)' => [
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_sale_group_en' => 490000,
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_sale_group_en' => 440000,
+    //             ],
+    //             '6-Oct(instance_date)' => [
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_sale_group_en' => 490000,
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_sale_group_en' => 440000,
+    //             ],
+    //             ....
+    //             ....
+    //             .... (Remaining 11 Dates)
+    //         ],
+    //         'Mortgage' => [
+    //             'sum_of_latest_14_instance_dates_of_mortgage_group_en_trans_value' => 500000000,
+    //             'count_of_latest_14_instance_dates_of_mortgage_group_en_property_type_en(Unit)'=> 1327,
+    //             'count_of_latest_14_instance_dates_of_mortgage_group_en_usage_en(Residential)'=> 1300,
+    //             'count_of_latest_14_instance_dates_of_mortgage_group_en_usage_en(Commercial)'=> 1300,
+    //             '8-Oct(instance_date)' => [
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_mortgage_group_en' => 430000,
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_mortgage_group_en' => 480000,
+    //             ],
+    //             '7-Oct(instance_date)' => [
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_mortgage_group_en' => 490000,
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_mortgage_group_en' => 440000,
+    //             ],
+    //             '6-Oct(instance_date)' => [
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_mortgage_group_en' => 490000,
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_mortgage_group_en' => 440000,
+    //             ],
+    //             ....
+    //             ....
+    //             .... (Remaining 11 Dates)
+    //         ],
+    //         'Gifts' => [
+    //             'sum_of_latest_14_instance_dates_of_gifts_group_en_trans_value' => 500000000,
+    //             'count_of_latest_14_instance_dates_of_gifts_group_en_property_type_en(Unit)'=> 1327,
+    //             'count_of_latest_14_instance_dates_of_gifts_group_en_usage_en(Residential)'=> 1300,
+    //             'count_of_latest_14_instance_dates_of_gifts_group_en_usage_en(Commercial)'=> 1300,
+    //             '8-Oct(instance_date)' => [
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_gifts_group_en' => 430000,
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_gifts_group_en' => 480000,
+    //             ],
+    //             '7-Oct(instance_date)' => [
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_gifts_group_en' => 490000,
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_gifts_group_en' => 440000,
+    //             ],
+    //             '6-Oct(instance_date)' => [
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Ready)_for_gifts_group_en' => 490000,
+    //                 'sum_of_trans_value_for_given_date_for_is_offplan_en(Off-Plan)_for_gifts_group_en' => 440000,
+    //             ],
+    //             ....
+    //             ....
+    //             .... (Remaining 11 Dates)
+    //         ],
+    //     ];
+    // }
+
+
 
 
 }

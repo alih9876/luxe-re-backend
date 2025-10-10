@@ -24,6 +24,7 @@ Route::group([
     Route::post('apply_for_job', 'HomeController@applyForJob');
      Route::get('blog_page', 'HomeController@blog');
     Route::post('post_contact', 'HomeController@postContact');
+     Route::get('dld_transactions', 'HomeController@dldTransactions');
     
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
