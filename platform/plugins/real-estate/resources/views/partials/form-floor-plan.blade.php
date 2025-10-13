@@ -1,3 +1,5 @@
+
+
 <style type="text/css">
     .custom-image-box input.label{
         position: absolute;
@@ -12,17 +14,19 @@
     <a href="#" class="add-new-object-image js-btn-trigger-add-image"
        data-name="floor_plan[]">{{ trans('plugins/real-estate::project.form.button_add_floor_plan') }}
     </a>
-    @php $object_images = old('floor_plan', !empty($object) ? $object->floor_plan : null); @endphp
+    @php $object_images = old('floor_plan', !empty($object) ? $object->floor_plan : null);
+   
+     @endphp
     <div class="images-wrapper">
-        <div data-name="floor_plan[]" class="text-center cursor-pointer js-btn-trigger-add-image default-placeholder-object-image @if (is_array($object_images) && !empty($object_images)) hidden @endif">
-            <i class="far fa-file-alt"  style="font-size: 30px; opacity: 0.5;"></i>
+        <div data-name="images[]" class="text-center cursor-pointer js-btn-trigger-add-image default-placeholder-object-image @if (is_array($object_images) && !empty($object_images)) hidden @endif">
+            <img src="{{ url('vendor/core/images/placeholder.png') }}" alt="{{ __('Image') }}" width="120">
             <br>
         </div>
         <ul class="list-unstyled list-gallery-media-images clearfix @if (!is_array($object_images) || empty($object_images)) hidden @endif" style="padding-top: 20px;">
             @if (is_array($object_images) && !empty($object_images))
                 @foreach($object_images as $floor_plan)
                     <li class="object-image-item-handler">
-                        @include('plugins/real-estate::partials.components.document', [
+                        @include('plugins/real-estate::partials.components.image', [
                             'name' => 'floor_plan[]',
                             'value' => $floor_plan
                         ])
@@ -34,7 +38,7 @@
 </div>
 
 <script id="object_select_image_template" type="text/x-custom-template">
-    @include('plugins/real-estate::partials.components.document', [
+    @include('plugins/real-estate::partials.components.image', [
         'name' => '__name__',
         'value' => null
     ])

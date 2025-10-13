@@ -10,19 +10,21 @@
 
 <div class="object-images-wrapper">
     <a href="#" class="add-new-object-image js-btn-trigger-add-image"
-       data-name="brochure[]">{{ trans('plugins/real-estate::project.form.button_add_project') }}
+       data-name="brochure[]">{{ trans('plugins/real-estate::property.form.button_add_image') }}
     </a>
-    @php $object_images = old('brochure', !empty($object) ? $object->brochure : null); @endphp
+    @php $object_images = old('brochure', !empty($object) ? $object->brochure : null);
+ 
+     @endphp
     <div class="images-wrapper">
         <div data-name="images[]" class="text-center cursor-pointer js-btn-trigger-add-image default-placeholder-object-image @if (is_array($object_images) && !empty($object_images)) hidden @endif">
-            <i class="far fa-file-alt"  style="font-size: 30px; opacity: 0.5;"></i>
+            <img src="{{ url('vendor/core/images/placeholder.png') }}" alt="{{ __('Image') }}" width="120">
             <br>
         </div>
         <ul class="list-unstyled list-gallery-media-images clearfix @if (!is_array($object_images) || empty($object_images)) hidden @endif" style="padding-top: 20px;">
             @if (is_array($object_images) && !empty($object_images))
                 @foreach($object_images as $brochure)
                     <li class="object-image-item-handler">
-                        @include('plugins/real-estate::partials.components.document', [
+                        @include('plugins/real-estate::partials.components.image', [
                             'name' => 'brochure[]',
                             'value' => $brochure
                         ])
@@ -34,7 +36,7 @@
 </div>
 
 <script id="object_select_image_template" type="text/x-custom-template">
-    @include('plugins/real-estate::partials.components.document', [
+    @include('plugins/real-estate::partials.components.image', [
         'name' => '__name__',
         'value' => null
     ])

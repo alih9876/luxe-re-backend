@@ -7021,13 +7021,16 @@ class HomeController extends Controller
                 $validPlansAll = $getProjectFloorPlans->filter(function ($item) {
                     return !empty(trim($item->floor_plan_url));
                 });
+                $nameTypes = array();
                 // Step 2: Add 'All' group (all floor plans as indexed array)
-                $floorPlanData['All'] = $validPlansAll->map(function ($item) {
+                $floorPlanData['All'] = $validPlansAll->map(function ($item) use ($nameTypes) {
                     $url = trim($item->floor_plan_url);
                     // 🔧 URL Processing: Check if it's external or internal
                     $processedUrl = $url && str_starts_with($url, 'http') 
                         ? $url 
                         : get_image_url($url); // Internal: convert to asset URL
+
+                       
 
                     return [
                         'type' => $item->type,
@@ -7037,7 +7040,7 @@ class HomeController extends Controller
                         'floor_plan_url' => $processedUrl,
                     ];
                 })->values()->toArray(); // 🔑 Re-index to remove numeric keys
-
+              
                 // Step 3: Build type-specific groups in correct order
                 foreach ($orderedBedroomCounts as $count) {
                     $label = ($count == 0) ? 'Studio' : "{$count} Bed";

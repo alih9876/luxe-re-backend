@@ -185,10 +185,41 @@ class Project extends BaseModel
     public function getImagesAttribute($value)
     {
         try {
-            if ($value === '[null]' || $value === '[]') {
+            if (empty($value) || $value === '[null]' || $value === '[]') {
                 return [];
             }
+            // Case 2: already an array
+            if (is_array($value)) {
+                return $value;
+            }
 
+           
+             // Case 3: string → clean slashes then decode
+            if (is_string($value)) {
+                $cleaned = $value;
+             
+                if (
+                    strlen($cleaned) > 2 &&
+                    str_starts_with($cleaned, '"') &&
+                    str_ends_with($cleaned, '"') &&
+                    (strpos($cleaned, '[', 1) !== false || strpos($cleaned, '{', 1) !== false)
+                ) 
+                {
+                    $cleaned = trim($cleaned, '"');
+                }
+                
+                // 🔹 Remove escape slashes
+                $cleaned = stripslashes($cleaned);
+                 
+                // Decode JSON
+                $decoded = json_decode($cleaned, true);
+                // If decoding still gives a string (double-encoded JSON), decode again
+                if (is_string($decoded)) {
+                    $decoded = json_decode($decoded, true);
+                }
+
+                return is_array($decoded) ? $decoded : [];
+            }
             return json_decode($value) ?: [];
         } catch (Exception $exception) {
             return [];
@@ -200,11 +231,44 @@ class Project extends BaseModel
      public function getGalleryInteriorAttribute($value)
     {
         try {
-            if ($value === '[null]' || $value === '[]') {
+
+            if (empty($value) || $value === '[null]' || $value === '[]') {
                 return [];
             }
+            // Case 2: already an array
+            if (is_array($value)) {
+                return $value;
+            }
 
+           
+             // Case 3: string → clean slashes then decode
+            if (is_string($value)) {
+                $cleaned = $value;
+             
+                if (
+                    strlen($cleaned) > 2 &&
+                    str_starts_with($cleaned, '"') &&
+                    str_ends_with($cleaned, '"') &&
+                    (strpos($cleaned, '[', 1) !== false || strpos($cleaned, '{', 1) !== false)
+                ) 
+                {
+                    $cleaned = trim($cleaned, '"');
+                }
+                
+                // 🔹 Remove escape slashes
+                $cleaned = stripslashes($cleaned);
+                 
+                // Decode JSON
+                $decoded = json_decode($cleaned, true);
+                // If decoding still gives a string (double-encoded JSON), decode again
+                if (is_string($decoded)) {
+                    $decoded = json_decode($decoded, true);
+                }
+
+                return is_array($decoded) ? $decoded : [];
+            }
             return json_decode($value) ?: [];
+
         } catch (Exception $exception) {
             return [];
         }
@@ -231,11 +295,44 @@ class Project extends BaseModel
     public function getBannerImageAttribute($value)
     {
         try {
-            if ($value === '[null]' || $value === '[]') {
+
+            if (empty($value) || $value === '[null]' || $value === '[]') {
                 return [];
             }
+            // Case 2: already an array
+            if (is_array($value)) {
+                return $value;
+            }
 
+           
+             // Case 3: string → clean slashes then decode
+            if (is_string($value)) {
+                $cleaned = $value;
+             
+                if (
+                    strlen($cleaned) > 2 &&
+                    str_starts_with($cleaned, '"') &&
+                    str_ends_with($cleaned, '"') &&
+                    (strpos($cleaned, '[', 1) !== false || strpos($cleaned, '{', 1) !== false)
+                ) 
+                {
+                    $cleaned = trim($cleaned, '"');
+                }
+                
+                // 🔹 Remove escape slashes
+                $cleaned = stripslashes($cleaned);
+                 
+                // Decode JSON
+                $decoded = json_decode($cleaned, true);
+                // If decoding still gives a string (double-encoded JSON), decode again
+                if (is_string($decoded)) {
+                    $decoded = json_decode($decoded, true);
+                }
+
+                return is_array($decoded) ? $decoded : [];
+            }
             return json_decode($value) ?: [];
+
         } catch (Exception $exception) {
             return [];
         }
@@ -397,10 +494,41 @@ class Project extends BaseModel
     public function getFloorPlanAttribute($value)
     {
         try {
-            if ($value === '[null]' || $value === '[]') {
+            if (empty($value) || $value === '[null]' || $value === '[]') {
                 return [];
             }
+            // Case 2: already an array
+            if (is_array($value)) {
+                return $value;
+            }
 
+           
+             // Case 3: string → clean slashes then decode
+            if (is_string($value)) {
+                $cleaned = $value;
+             
+                if (
+                    strlen($cleaned) > 2 &&
+                    str_starts_with($cleaned, '"') &&
+                    str_ends_with($cleaned, '"') &&
+                    (strpos($cleaned, '[', 1) !== false || strpos($cleaned, '{', 1) !== false)
+                ) 
+                {
+                    $cleaned = trim($cleaned, '"');
+                }
+                
+                // 🔹 Remove escape slashes
+                $cleaned = stripslashes($cleaned);
+                 
+                // Decode JSON
+                $decoded = json_decode($cleaned, true);
+                // If decoding still gives a string (double-encoded JSON), decode again
+                if (is_string($decoded)) {
+                    $decoded = json_decode($decoded, true);
+                }
+
+                return is_array($decoded) ? $decoded : [];
+            }
             return json_decode($value) ?: [];
         } catch (Exception $exception) {
             return [];
@@ -414,11 +542,63 @@ class Project extends BaseModel
     public function getBrochureAttribute($value)
     {
         try {
-            if ($value === '[null]' || $value === '[]') {
+           
+            if (empty($value) || $value === '[null]' || $value === '[]') {
                 return [];
             }
+            // Case 2: already an array
+            if (is_array($value)) {
+                return $value;
+            }
 
+           
+             // Case 3: string → clean slashes then decode
+            if (is_string($value)) {
+                $cleaned = $value;
+             
+                if (
+                    strlen($cleaned) > 2 &&
+                    str_starts_with($cleaned, '"') &&
+                    str_ends_with($cleaned, '"') &&
+                    (strpos($cleaned, '[', 1) !== false || strpos($cleaned, '{', 1) !== false)
+                ) 
+                {
+                    $cleaned = trim($cleaned, '"');
+                }
+                
+                // 🔹 Remove escape slashes
+                $cleaned = stripslashes($cleaned);
+                 
+                // Decode JSON
+                $decoded = json_decode($cleaned, true);
+                // If decoding still gives a string (double-encoded JSON), decode again
+                if (is_string($decoded)) {
+                    $decoded = json_decode($decoded, true);
+                }
+
+                return is_array($decoded) ? $decoded : [];
+            }
             return json_decode($value) ?: [];
+
+
+
+            // if (empty($value) || $value === '[null]' || $value === '[]') {
+            //     return [];
+            // }
+        
+            //  // First, clean the string (remove extra escape slashes)
+            // $cleaned = stripslashes($value);
+         
+            // // Decode once
+            // $decoded = json_decode($cleaned, true);
+             
+            // // If it’s still a string, decode again
+            // if (is_string($decoded)) {
+            //     $decoded = json_decode($decoded, true);
+            // }
+         
+            // // Ensure array
+            // return is_array($decoded) ? $decoded : [];
         } catch (Exception $exception) {
             return [];
         }
@@ -460,10 +640,41 @@ class Project extends BaseModel
     public function getPaymentPlanAttribute($value)
     {
         try {
-            if ($value === '[null]' || $value === '[]') {
+            if (empty($value) || $value === '[null]' || $value === '[]') {
                 return [];
             }
+            // Case 2: already an array
+            if (is_array($value)) {
+                return $value;
+            }
 
+           
+             // Case 3: string → clean slashes then decode
+            if (is_string($value)) {
+                $cleaned = $value;
+             
+                if (
+                    strlen($cleaned) > 2 &&
+                    str_starts_with($cleaned, '"') &&
+                    str_ends_with($cleaned, '"') &&
+                    (strpos($cleaned, '[', 1) !== false || strpos($cleaned, '{', 1) !== false)
+                ) 
+                {
+                    $cleaned = trim($cleaned, '"');
+                }
+                
+                // 🔹 Remove escape slashes
+                $cleaned = stripslashes($cleaned);
+                 
+                // Decode JSON
+                $decoded = json_decode($cleaned, true);
+                // If decoding still gives a string (double-encoded JSON), decode again
+                if (is_string($decoded)) {
+                    $decoded = json_decode($decoded, true);
+                }
+
+                return is_array($decoded) ? $decoded : [];
+            }
             return json_decode($value) ?: [];
         } catch (Exception $exception) {
             return [];
@@ -477,10 +688,41 @@ class Project extends BaseModel
     public function getPaymentPlansAttribute($value)
     {
         try {
-            if ($value === '[null]' || $value === '[]') {
+             if (empty($value) || $value === '[null]' || $value === '[]') {
                 return [];
             }
+            // Case 2: already an array
+            if (is_array($value)) {
+                return $value;
+            }
 
+           
+             // Case 3: string → clean slashes then decode
+            if (is_string($value)) {
+                $cleaned = $value;
+             
+                if (
+                    strlen($cleaned) > 2 &&
+                    str_starts_with($cleaned, '"') &&
+                    str_ends_with($cleaned, '"') &&
+                    (strpos($cleaned, '[', 1) !== false || strpos($cleaned, '{', 1) !== false)
+                ) 
+                {
+                    $cleaned = trim($cleaned, '"');
+                }
+                
+                // 🔹 Remove escape slashes
+                $cleaned = stripslashes($cleaned);
+                 
+                // Decode JSON
+                $decoded = json_decode($cleaned, true);
+                // If decoding still gives a string (double-encoded JSON), decode again
+                if (is_string($decoded)) {
+                    $decoded = json_decode($decoded, true);
+                }
+
+                return is_array($decoded) ? $decoded : [];
+            }
             return json_decode($value) ?: [];
         } catch (Exception $exception) {
             return [];

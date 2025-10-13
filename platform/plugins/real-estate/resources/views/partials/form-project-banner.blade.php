@@ -12,7 +12,6 @@
     <a href="#" class="add-new-object-image js-btn-trigger-add-image"
     data-name="banner_image[]">{{ trans('plugins/real-estate::project.form.button_add_banner_image') }}
 </a>
-{{-- @php $object_imag = old('banner_image', !empty($object) ? $object->banner: null); @endphp --}}
 @php
     $object_imag = old('banner_image', !empty($object) ? $object->banner : []);
 @endphp
