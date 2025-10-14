@@ -6984,92 +6984,176 @@ class HomeController extends Controller
                 }
             }
 
-            $floorPlanData = array();
-            $getProjectFloorPlans = ProjectFloorPlan::where('project_id',$property->id)->get();
+            // $floorPlanData = array();
+            // $getProjectFloorPlans = ProjectFloorPlan::where('project_id',$property->id)->get();
             
-            // Step 1: Prepare types array (always starts with 'All')
-            $ProjectFloorPlanTypes = ['All']; // Always include 'All' as first element
-            if(!$getProjectFloorPlans->isEmpty()){
-                 // Extract distinct bedroom counts and sort: non-zero ascending, Studio (0) last
-                $bedroomCounts = $getProjectFloorPlans->pluck('no_of_bedrooms')
-                    ->unique()
-                    ->filter(function ($count) {
-                        // Keep 0, but exclude null, '', or invalid values
-                        return is_numeric($count); // This keeps 0 and filters out non-numeric/null
-                    })
-                    ->map(function ($count) {
-                        return (int)$count; // Ensure integer values
-                    })
-                    ->values();
+            // // Step 1: Prepare types array (always starts with 'All')
+            // $ProjectFloorPlanTypes = ['All']; // Always include 'All' as first element
+            // if(!$getProjectFloorPlans->isEmpty()){
+            //      // Extract distinct bedroom counts and sort: non-zero ascending, Studio (0) last
+            //     $bedroomCounts = $getProjectFloorPlans->pluck('no_of_bedrooms')
+            //         ->unique()
+            //         ->filter(function ($count) {
+            //             // Keep 0, but exclude null, '', or invalid values
+            //             return is_numeric($count); // This keeps 0 and filters out non-numeric/null
+            //         })
+            //         ->map(function ($count) {
+            //             return (int)$count; // Ensure integer values
+            //         })
+            //         ->values();
                 
-                // Separate non-zero and zero (Studio) counts
-                $nonZero = $bedroomCounts->filter(fn($count) => $count > 0)->sort()->values();
-                $zero = $bedroomCounts->filter(fn($count) => $count === 0);
+            //     // Separate non-zero and zero (Studio) counts
+            //     $nonZero = $bedroomCounts->filter(fn($count) => $count > 0)->sort()->values();
+            //     $zero = $bedroomCounts->filter(fn($count) => $count === 0);
                        
-                 // Combine in required order: non-zero first, then Studio
-                $orderedBedroomCounts = $nonZero->merge($zero)->toArray();
+            //      // Combine in required order: non-zero first, then Studio
+            //     $orderedBedroomCounts = $nonZero->merge($zero)->toArray();
                
-                // Convert to labels (0 → Studio, others → "X Bed")
-                $typeLabels = array_map(function ($count) {
-                    return $count == 0 ? 'Studio' : "{$count} Bed";
-                }, $orderedBedroomCounts);
+            //     // Convert to labels (0 → Studio, others → "X Bed")
+            //     $typeLabels = array_map(function ($count) {
+            //         return $count == 0 ? 'Studio' : "{$count} Bed";
+            //     }, $orderedBedroomCounts);
 
-                $ProjectFloorPlanTypes = array_merge($ProjectFloorPlanTypes, $typeLabels);
+            //     $ProjectFloorPlanTypes = array_merge($ProjectFloorPlanTypes, $typeLabels);
              
               
-               // Step 2: Build 'All' group (only valid floor plans with non-empty URL)
-                $validPlansAll = $getProjectFloorPlans->filter(function ($item) {
-                    return !empty(trim($item->floor_plan_url));
-                });
-                $nameTypes = array();
-                // Step 2: Add 'All' group (all floor plans as indexed array)
-                $floorPlanData['All'] = $validPlansAll->map(function ($item) use ($nameTypes) {
-                    $url = trim($item->floor_plan_url);
-                    // 🔧 URL Processing: Check if it's external or internal
-                    $processedUrl = $url && str_starts_with($url, 'http') 
-                        ? $url 
-                        : get_image_url($url); // Internal: convert to asset URL
+            //    // Step 2: Build 'All' group (only valid floor plans with non-empty URL)
+            //     $validPlansAll = $getProjectFloorPlans->filter(function ($item) {
+            //         return !empty(trim($item->floor_plan_url));
+            //     });
+            //     $nameTypes = array();
+            //     // Step 2: Add 'All' group (all floor plans as indexed array)
+            //     $floorPlanData['All'] = $validPlansAll->map(function ($item) use ($nameTypes) {
+            //         $url = trim($item->floor_plan_url);
+            //         // 🔧 URL Processing: Check if it's external or internal
+            //         $processedUrl = $url && str_starts_with($url, 'http') 
+            //             ? $url 
+            //             : get_image_url($url); // Internal: convert to asset URL
 
                        
 
+            //         return [
+            //             'type' => $item->type,
+            //             'area' => $item->area,
+            //             'price' => $item->price,
+            //             'price_per_square' => $item->price_per_square,
+            //             'floor_plan_url' => $processedUrl,
+            //         ];
+            //     })->values()->toArray(); // 🔑 Re-index to remove numeric keys
+              
+            //     // Step 3: Build type-specific groups in correct order
+            //     foreach ($orderedBedroomCounts as $count) {
+            //         $label = ($count == 0) ? 'Studio' : "{$count} Bed";
+
+            //         // Filter by bedroom count first
+            //         $plansForCount = $getProjectFloorPlans->where('no_of_bedrooms', $count);
+
+            //         // Then filter valid URLs
+            //         $validPlansForCount = $plansForCount->filter(function ($item) {
+            //             return !empty(trim($item->floor_plan_url));
+            //         });
+                
+            //         $floorPlanData[$label] = $validPlansForCount->map(function ($item) {
+            //             $url2 = trim($item->floor_plan_url);
+            //             $processedUrl2 = $url2 && str_starts_with($url2, 'http') 
+            //                 ? $url2 
+            //                 : get_image_url($url2);
+
+            //             return [
+            //                 'type' => $item->type,
+            //                 'area' => $item->area,
+            //                 'price' => $item->price,
+            //                 'price_per_square' => $item->price_per_square,
+            //                 'floor_plan_url' => $processedUrl2,
+            //             ];
+            //         })->values()->toArray();
+            //     }
+            // }
+    
+
+            $floorPlanData = [];
+            $getProjectFloorPlans = ProjectFloorPlan::where('project_id', $property->id)->get();
+            
+            $ProjectFloorPlanTypes = ['All'];
+            
+            if (!$getProjectFloorPlans->isEmpty()) {
+                // Extract distinct bedroom counts and sort
+                $bedroomCounts = $getProjectFloorPlans->pluck('no_of_bedrooms')
+                    ->unique()
+                    ->filter(fn($count) => is_numeric($count))
+                    ->map(fn($count) => (int)$count)
+                    ->values();
+            
+                $nonZero = $bedroomCounts->filter(fn($count) => $count > 0)->sort()->values();
+                $zero = $bedroomCounts->filter(fn($count) => $count === 0);
+                $orderedBedroomCounts = $nonZero->merge($zero)->toArray();
+            
+                $typeLabels = array_map(fn($count) => $count == 0 ? 'Studio' : "{$count} Bed", $orderedBedroomCounts);
+                $ProjectFloorPlanTypes = array_merge($ProjectFloorPlanTypes, $typeLabels);
+            
+                // 🧩 Step 2: "All" group
+                $validPlansAll = $getProjectFloorPlans->filter(fn($item) => !empty(trim($item->floor_plan_url)));
+            
+                // Build names array (not unique, includes image)
+                $allTypeNames = $validPlansAll->map(function ($item) {
+                    $url2 = trim($item->floor_plan_url);
+                    $image = $url2 && str_starts_with($url2, 'http') ? $url2 : get_image_url($url2);
+                    return [
+                        'type' => $item->type,
+                        'image' => $image,
+                    ];
+                })->values()->toArray();
+            
+                $floorPlanData['All'] = $validPlansAll->map(function ($item) use ($allTypeNames) {
+                    $url = trim($item->floor_plan_url);
+                    $processedUrl = $url && str_starts_with($url, 'http') ? $url : get_image_url($url);
+            
                     return [
                         'type' => $item->type,
                         'area' => $item->area,
                         'price' => $item->price,
                         'price_per_square' => $item->price_per_square,
                         'floor_plan_url' => $processedUrl,
+                        // 🆕 names array (each item has type + image)
+                        'names' => $allTypeNames,
                     ];
-                })->values()->toArray(); // 🔑 Re-index to remove numeric keys
-              
-                // Step 3: Build type-specific groups in correct order
+                })->values()->toArray();
+            
+                // 🧩 Step 3: Bedroom-based groups
                 foreach ($orderedBedroomCounts as $count) {
                     $label = ($count == 0) ? 'Studio' : "{$count} Bed";
-
-                    // Filter by bedroom count first
-                    $plansForCount = $getProjectFloorPlans->where('no_of_bedrooms', $count);
-
-                    // Then filter valid URLs
-                    $validPlansForCount = $plansForCount->filter(function ($item) {
-                        return !empty(trim($item->floor_plan_url));
-                    });
-                
-                    $floorPlanData[$label] = $validPlansForCount->map(function ($item) {
+            
+                    $plansForCount = $getProjectFloorPlans->where('no_of_bedrooms', $count)
+                        ->filter(fn($item) => !empty(trim($item->floor_plan_url)));
+            
+                    // Build names array for this bedroom count (not unique, includes image)
+                    $namesForCount = $plansForCount->map(function ($item) {
                         $url2 = trim($item->floor_plan_url);
-                        $processedUrl2 = $url2 && str_starts_with($url2, 'http') 
-                            ? $url2 
-                            : get_image_url($url2);
-
+                        $image = $url2 && str_starts_with($url2, 'http') ? $url2 : get_image_url($url2);
+                        // $image = !empty($item->image) ? get_image_url($item->image) : null;
+                        return [
+                            'type' => $item->type,
+                            'image' => $image,
+                        ];
+                    })->values()->toArray();
+            
+                    $floorPlanData[$label] = $plansForCount->map(function ($item) use ($namesForCount) {
+                        $url2 = trim($item->floor_plan_url);
+                        $processedUrl2 = $url2 && str_starts_with($url2, 'http') ? $url2 : get_image_url($url2);
+            
                         return [
                             'type' => $item->type,
                             'area' => $item->area,
                             'price' => $item->price,
                             'price_per_square' => $item->price_per_square,
                             'floor_plan_url' => $processedUrl2,
+                            // 🆕 names array with type + image
+                            'names' => $namesForCount,
                         ];
                     })->values()->toArray();
                 }
             }
-    
+
             $projectCategoryIDs = array();
             $categoriesData = array();
             $getProjectCategories = ProjectCategories::where('project_id',$property->id)->get();
@@ -9038,7 +9122,7 @@ ProjectInterface $projectRepository)
                                 info('Failed to send floor plan email: ' . $e->getMessage());
                                 return $response
                                     ->setError()
-                                    ->setMessage('Failed to process or send floor plan.');
+                                    ->setMessage('Failed to process or send floor plan. '.$e->getMessage());
                             }
                         }
                     }
