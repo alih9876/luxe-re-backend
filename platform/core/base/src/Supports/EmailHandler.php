@@ -164,7 +164,7 @@ class EmailHandler
             if (empty($to)) {
                 $to = setting('admin_email', setting('email_from_address', config('mail.from.address')));
             }
-
+            
             $content = $this->prepareData($content);
             $title = $this->prepareData($title);
 
@@ -172,6 +172,7 @@ class EmailHandler
                 dispatch(new SendMailJob($content, $title, $to, $args, $debug));
             } else {
                 event(new SendMailEvent($content, $title, $to, $args, $debug));
+              
             }
         } catch (Exception $exception) {
             if ($debug) {
@@ -396,7 +397,7 @@ class EmailHandler
             return false;
         }
 
-       
+      
         $this->send($this->getTemplateContent($template), $this->getTemplateSubject($template), $email, $args, $debug);
 
         return true;

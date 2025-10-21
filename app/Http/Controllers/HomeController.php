@@ -4502,6 +4502,8 @@ class HomeController extends Controller
         $commercialPropertiesData = array();
         $totalProperties = Property::where('moderation_status','approved')->where('living_type','commercial')->count();
         $getCommercialProperties = Property::where('moderation_status','approved')->where('living_type','commercial')->orderBy('id','DESC')->paginate(9);
+        
+        
         if(!$getCommercialProperties->isEmpty()){
             foreach ($getCommercialProperties as $key => $value) {
                 $agentData2 = array();
@@ -4880,6 +4882,7 @@ class HomeController extends Controller
 
        
         $search_data = array();
+        $dubai_location_id = $request->dubai_location_id;
         $search_text = $request->search_text;
         $property_type_id = $request->property_type_id;
         $min_price = $request->min_price;
@@ -4893,6 +4896,7 @@ class HomeController extends Controller
 
       
         $search_data = [
+            'dubai_location_id' => $dubai_location_id,
             'text' => $search_text,
             'property_type_id' => $property_type_id,
             'min_price' => $min_price,
@@ -4969,6 +4973,7 @@ class HomeController extends Controller
                 'max_price' => $max_price,
                 'sort_by' => $sort,
                 'keyword' => $search_text,
+                'dubai_location_id' => $dubai_location_id,
                 'investor_id' => $investorDev->id,
             ];
         }
@@ -4982,6 +4987,7 @@ class HomeController extends Controller
                 'max_price' => $max_price,
                 'sort_by' => $sort,
                 'keyword' => $search_text,
+                'dubai_location_id' => $dubai_location_id,
             ];
         }
          
@@ -8955,8 +8961,11 @@ ProjectInterface $projectRepository)
             $request->merge(['is_floor_plan' => 0]);
         }
 
+       
         if($request->input('is_brochure')){
+          
                if($request->input('project_id')){
+              
                     $brochureLink = null;
                     $brochureAbsolutePath = null;
                     $propBrouchers = $checkProj->brochure;
@@ -8984,6 +8993,7 @@ ProjectInterface $projectRepository)
                         $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
                         $updatedWhatsApp = $updatedPhone;
 
+                          
                         if($userEmail){
                             try {
                                 \Mail::html("
@@ -9003,8 +9013,11 @@ ProjectInterface $projectRepository)
                                                 'mime' => mime_content_type($brochureAbsolutePath),
                                             ]);
                                 });
+                               
                             } catch (\Exception $e) {
+                              
                                 dd($e->getMessage());
+                              
                                 info('Failed to send brochure email: ' . $e->getMessage());
                                 // Log but don't stop execution
                             }
@@ -9113,6 +9126,7 @@ ProjectInterface $projectRepository)
                                             ]);
                                 });
                             
+                                  
                                 // 🔧 Cleanup: Only delete temp file if it was downloaded
                                 if (isset($cleanupTempFile) && $cleanupTempFile) {
                                     @unlink($attachmentPath);
@@ -9133,13 +9147,14 @@ ProjectInterface $projectRepository)
         
 
         if(!$request->input('is_brochure') && !$request->input('is_floor_plan')){
+           
             $rawPhone = $consult->phone;
             $consultPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
             $consultPhone = trim($consultPhone); // Just in case
             $rawEmail = trim($consult->email);
             $consultEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
             $consultWhatsApp = $consultPhone;
-
+         
             EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
                 ->setVariableValues([
                     'consult_name'    => $consult->name ?? 'N/A',
@@ -9152,6 +9167,7 @@ ProjectInterface $projectRepository)
                 ->sendUsingTemplate('notice', $sendTo);
         }
  
+    
         $consultRepository->createOrUpdate($consult);
 
         $mapped = $this->mapLead($consult);
@@ -9642,15 +9658,41 @@ $communities = DB::table(DB::raw("({$subQuery->toSql()}) as sub"))
 }
 
 
-public function getCommunityDetail(BaseHttpResponse $response , $community_id)
+public function getCommunityDetail(Request $request, BaseHttpResponse $response)
 {
+
+    $search_data = array();
+    $dubai_location_id = $request->dubai_location_id;
+    $search_text = $request->search_text;
+    $property_type_id = $request->property_type_id;
+    $min_price = $request->min_price;
+    $max_price = $request->max_price;
+    $number_bedrooms = $request->number_bedrooms;
+    $order_by = $request->order_by;
+    $sort_by_price = $request->sort_by_price;
+    $developerSlug = $request->developer_slug;
+    
+    
+     if (!$request->dubai_location_id) {
+        abort(404);
+     }
+    $search_data = [
+        'dubai_location_id' => $dubai_location_id,
+        'text' => $search_text,
+        'property_type_id' => $property_type_id,
+        'min_price' => $min_price,
+        'max_price' => $max_price,
+        'number_bedrooms' => $number_bedrooms,
+        'order_by' => $order_by,
+        'sort_by_price' => $sort_by_price,
+    ];  
 
     // Get pagination parameters
     $perPage = request()->get('per_page', 12);
     $page = request()->get('page', 1);
     $result_array = array();
  
-    $community = DubaiLocations::where('id',$community_id)->first();
+    $community = DubaiLocations::where('id',$dubai_location_id)->first();
     if($community == null){
         return $response
         ->setData($result_array)
@@ -9658,7 +9700,7 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_id)
         ->toApiResponse();
     }
 
-    $checkSlug = Slug::where('reference_id',$community_id)->where('reference_type','Botble\RealEstate\Models\DubaiLocations')
+    $checkSlug = Slug::where('reference_id',$dubai_location_id)->where('reference_type','Botble\RealEstate\Models\DubaiLocations')
     ->where('prefix','communities')->first();
     if (!$checkSlug) {
         // abort(404);
@@ -9914,8 +9956,75 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_id)
 
         $areaProjectSection = array();
         $areaProjects = array();
-        $totalAreaProperties = Project::where('status','selling')->where('dubai_location_id',$community->id)->count();
-        $getAreaProperties = Project::where('status','selling')->where('dubai_location_id',$community->id)->orderBy('id','DESC')->paginate(9);
+        // $totalAreaProperties = Project::where('status','selling')->where('dubai_location_id',$community->id)->count();
+        // $getAreaProperties = Project::where('status','selling')->where('dubai_location_id',$community->id)->orderBy('id','DESC')->paginate(9);
+
+        $query = Project::where('status','selling')->where('dubai_location_id',$community->id); // Initial condition
+        
+        if (!empty($search_text)) {
+            $query->where(function ($q) use ($search_text) {
+                // 1. Match in property title
+                $q->where('name', 'LIKE', '%' . $search_text . '%');
+            
+                // 2. Match in redubailocation.community via LEFT JOIN
+                $q->orWhereHas('dubai_location', function ($locQuery) use ($search_text) {
+                    $locQuery->where('community', 'LIKE', '%' . $search_text . '%');
+                });
+
+                $q->orWhereHas('investor', function ($invQuery) use ($search_text) {
+                    $invQuery->where('name', 'LIKE', '%' . $search_text . '%');
+                });
+            });
+        }
+         // Property Type
+        if (!empty($property_type_id)) {
+            $query->where('category_id', $property_type_id);
+        }
+        // Price Range
+        if (!empty($min_price)) {
+            $query->where('price_from', '>=', $min_price);
+        }
+        if (!empty($max_price)) {
+            $query->where('price_from', '<=', $max_price);
+        }
+
+        // Bedrooms
+        if (!empty($number_bedrooms)) {
+            $query->where('number_bedroom','>=', $number_bedrooms);
+        }
+
+         if(!empty($order_by)){
+            if($order_by == 1){  // ASCENDING
+                $query->orderBy('created_at', 'desc');
+            }
+            else if($order_by == 2){ // DESCENDING
+                $query->orderBy('created_at', 'asc');
+            }
+            else{
+               $query->orderBy('created_at', 'desc');
+            }
+        }
+        else{
+            $query->orderBy('created_at', 'desc');
+        }
+        
+
+        if(!empty($sort_by_price)){
+            if($sort_by_price == 1){  // ASCENDING
+                $query->orderBy('price_from', 'asc');
+            }
+            else if($sort_by_price == 2){ // DESCENDING
+                $query->orderBy('price_from', 'desc');
+            }
+            else{
+               $query->orderBy('price_from', 'asc');
+            }
+        }
+        else{
+            $query->orderBy('price_from', 'asc');
+        }
+        $totalAreaProperties = $query->count();
+        $getAreaProperties = $query->paginate(9)->appends($search_data);
         // $getRentProperties = Property::where('moderation_status','approved')->whereIn('purpose',['Rent','rent'])->orderBy('id','DESC')->limit(3)->get();
         if(!$getAreaProperties->isEmpty()){
             foreach ($getAreaProperties as $key => $top) {
@@ -10073,6 +10182,7 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_id)
         ];
 
         $result_array = [
+            'search_parameters' => $search_data,
             'id' => $community->id,
             'name' => $community->community,
             'page_description' => $community->description ?? null,

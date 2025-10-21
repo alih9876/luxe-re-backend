@@ -31,7 +31,8 @@ Route::group([
     Route::get('disclaimer', 'HomeController@disclaimer');
     Route::post('developers', 'HomeController@developers');
     Route::post('communities', 'HomeController@communities');
-     Route::get('community/{id}', 'HomeController@getCommunityDetail');
+    //  Route::get('community/{id}', 'HomeController@getCommunityDetail');
+    Route::post('community', 'HomeController@getCommunityDetail');
     Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
     Route::get('service', 'HomeController@service');
     Route::get('settings', 'HomeController@settings');
