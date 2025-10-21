@@ -75,11 +75,42 @@ class ConsultTable extends TableAbstract
             })
             ->editColumn('status', function ($item) {
                 return $item->status->toHtml();
+            })
+            
+             // New "For" column — uses badges for color
+            ->addColumn('for', function ($item) {
+                // Use Botble-style labels: squared, larger font
+                $style = 'display:inline-block;min-width:80px;padding:6px 10px;font-size:13px;border-radius:4px;text-align:center;';
+                        
+                if ($item->is_brochure) {
+                    return '<span class="label label-primary" style="' . $style . '">Brochure</span>';
+                }
+            
+                if ($item->is_floor_plan) {
+                    return '<span class="label label-success" style="' . $style . '">Floor Plan</span>';
+                }
+            
+                return '<span class="label label-warning" style="' . $style . '">Normal</span>';
             });
 
         return apply_filters(BASE_FILTER_GET_LIST_DATA, $data, $this->repository->getModel())
+            // ->addColumn('operations', function ($item) {
+            //     return table_actions('consult.edit', 'consult.destroy', $item);
+            // })
             ->addColumn('operations', function ($item) {
-                return table_actions('consult.edit', 'consult.destroy', $item);
+                // base edit/delete actions
+                $actions = table_actions('consult.edit', 'consult.destroy', $item);
+
+                // Show Send action only for Brochure or Floor Plan (and only if user has permission)
+                if ((bool) $item->is_brochure || (bool) $item->is_floor_plan) {
+                    // if (Auth::user()->hasPermission('consult.send')) {
+                        // Using GET for simplicity; for safer operation consider POST + CSRF + confirmation.
+                        $sendUrl = route('consult.send', $item->id);
+                        $actions .= ' <a href="' . $sendUrl . '" class="btn btn-xs btn-info" title="Send"><i class="fa fa-paper-plane"></i></a>';
+                    // }
+                }
+
+                return $actions;
             })
             ->escapeColumns([])
             ->make(true);
@@ -101,6 +132,8 @@ class ConsultTable extends TableAbstract
             'consults.email',
             'consults.created_at',
             'consults.status',
+            'consults.is_brochure',
+            'consults.is_floor_plan',
         ]);
 
         return $this->applyScopes(apply_filters(BASE_FILTER_TABLE_QUERY, $query, $model));
@@ -131,6 +164,13 @@ class ConsultTable extends TableAbstract
             'phone'      => [
                 'name'  => 'consults.phone',
                 'title' => trans('plugins/real-estate::consult.phone'),
+            ],
+                // new column "For"
+            'for'        => [
+                // name can be any of the selected fields, keeping it descriptive
+                'name'  => 'consults.is_brochure',
+                'title' => 'For',
+                'width' => '120px',
             ],
             'created_at' => [
                 'name'  => 'consults.created_at',

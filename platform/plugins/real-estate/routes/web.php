@@ -155,6 +155,9 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
 
         Route::group(['prefix' => 'consults', 'as' => 'consult.'], function () {
             Route::resource('', 'ConsultController')->parameters(['' => 'consult'])->except(['create', 'store']);
+            Route::get('/{id}/send','ConsultController@send')
+            ->name('send'); // optional permission middleware
+
             Route::delete('items/destroy', [
                 'as'         => 'deletes',
                 'uses'       => 'ConsultController@deletes',

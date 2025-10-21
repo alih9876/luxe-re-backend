@@ -6,6 +6,7 @@ use Botble\RealEstate\Enums\ConsultStatusEnum;
 use Botble\Base\Traits\EnumCastable;
 use Illuminate\Support\Facades\Crypt;
 use Botble\Base\Models\BaseModel;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Consult extends BaseModel
@@ -43,6 +44,13 @@ class Consult extends BaseModel
         'lead_date'
     ];
 
+
+     public function consultEmails(): HasMany
+    {
+        return $this->hasMany(ConsultEmail::class, 'consult_id');
+    }
+
+
      // Encrypt before saving to database
      public function setEmailAttribute($value)
      {
@@ -65,6 +73,19 @@ class Consult extends BaseModel
         return Crypt::decryptString($value);
     }
     
+
+
+     public function getEmailOriginalAttribute($value)
+    {
+        return Crypt::decryptString($value);
+    }
+
+    public function getPhoneOriginalAttribute($value)
+    {
+        return Crypt::decryptString($value);
+    }
+
+
     /**
      * @var array
      */

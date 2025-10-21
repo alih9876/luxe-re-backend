@@ -66,6 +66,7 @@ use Botble\RealEstate\Models\ProjectAttractions;
 use Botble\RealEstate\Models\PropertyAttractions;
 use Botble\RealEstate\Models\ProjectCategories;
 use Botble\RealEstate\Models\Project;
+
 use Botble\RealEstate\Models\DldTransaction;
 
 use Botble\RealEstate\Models\Testimonial;
@@ -95,6 +96,10 @@ use Botble\RealEstate\Imports\PropertiesImport;
 use Botble\RealEstate\Imports\ProjectImport;
 use Botble\RealEstate\Imports\InvestorImport;
 use Maatwebsite\Excel\Facades\Excel;
+
+use Botble\RealEstate\Models\Consult;
+use Botble\RealEstate\Models\ConsultEmail;
+
 use Botble\Career\Http\Requests\CareerRequest;
 use Botble\Career\Repositories\Interfaces\CareerInterface;
 use Botble\Career\Repositories\Interfaces\CareerApplicantInterface;
@@ -1073,19 +1078,19 @@ class HomeController extends Controller
         $totalPopularAreas = DubaiLocations::where('is_featured',1)->count();
         
         $query = Project::where('status','selling');
-        if(!empty($order_by)){
-            if($order_by == 1){  // ASCENDING
-                $query->orderBy('created_at', 'desc');
+        if(!empty($request->order_by)){
+            if($request->order_by == 1){  // ASCENDING
+                $query->orderBy('created_at', 'DESC');
             }
-            else if($order_by == 2){ // DESCENDING
-                $query->orderBy('created_at', 'asc');
+            else if($request->order_by == 2){ // DESCENDING
+                $query->orderBy('created_at', 'ASC');
             }
             else{
-               $query->orderBy('created_at', 'desc');
+               $query->orderBy('created_at', 'DESC');
             }
         }
         else{
-            $query->orderBy('created_at', 'desc');
+            $query->orderBy('created_at', 'DESC');
         }
 
         $totalProjects = $query->count();
@@ -1272,8 +1277,8 @@ class HomeController extends Controller
                 else{
                    $agentData2 = [];
                 }
-                if($value->default_image){
-                     $propertyDefaultImage = asset('storage/' . $value->default_image);
+                if($value->default){
+                     $propertyDefaultImage = asset('storage/' . $value->default);
                 }
                 else{
                      $propertyDefaultImage = null;
@@ -3289,7 +3294,8 @@ class HomeController extends Controller
             // $cvUrl =anchor_link(url('/').'/'. $contact->cv_file, 'Download');
             $cvUrl = url($contact->cv_file); // Full absolute URL: https://yoursite.com/applicants/CV_1234.pdf
             $jobName = $contact->career->name ?? 'Not specified';
-           $recipient = setting('admin_email');
+          
+            $recipient= setting('admin_email', setting('email_from_address', config('mail.from.address')));
         //    $recipient = 'ali.750hz@gmail.com';
         
             EmailHandler::setModule(CAREER_MODULE_SCREEN_NAME)
@@ -4957,6 +4963,7 @@ class HomeController extends Controller
         $order_by = $request->order_by;
         $sort_by_price = $request->sort_by_price;
         $developerSlug = $request->developer_slug;
+        $categoryName = $request->category;
       
         
 
@@ -4970,6 +4977,7 @@ class HomeController extends Controller
             'number_bedrooms' => $number_bedrooms,
             'order_by' => $order_by,
             'sort_by_price' => $sort_by_price,
+            'category' => $categoryName,
         ];  
         $result_array = array();
         $sale_projects = array();
@@ -5016,6 +5024,7 @@ class HomeController extends Controller
         }
 
 
+       
         if($developerSlug){
              $slugRepository = app(SlugInterface::class);
             $slugDev = $slugRepository->getFirstBy(['slugs.key' => $developerSlug, 'prefix' => 'investors']);
@@ -5057,6 +5066,75 @@ class HomeController extends Controller
             ];
         }
          
+
+
+        if($categoryName){
+            $categoryIDs = array();
+            $getRelatedCategories = Category::where('name',$categoryName)->get();
+            if(!$getRelatedCategories->isEmpty()){
+                foreach ($getRelatedCategories as $key => $related_category) {
+                    $categoryIDs[] = $related_category->id;
+                }
+            }
+            if($developerSlug){
+                $filters = [
+                    'status' => 'selling',
+                    'completion_status' => 'Offplan',
+                    'category_id' => $property_type_id,
+                    'bedroom' => $number_bedrooms,
+                    'min_price' => $min_price,
+                    'max_price' => $max_price,
+                    'sort_by' => $sort,
+                    'keyword' => $search_text,
+                    'dubai_location_id' => $dubai_location_id,
+                    'investor_id' => $investorDev->id,
+                    'category_ids' => $categoryIDs,
+                ];
+            }
+            else{
+                $filters = [
+                    'status' => 'selling',
+                    'completion_status' => 'Offplan',
+                    'category_id' => $property_type_id,
+                    'bedroom' => $number_bedrooms,
+                    'min_price' => $min_price,
+                    'max_price' => $max_price,
+                    'sort_by' => $sort,
+                    'keyword' => $search_text,
+                    'dubai_location_id' => $dubai_location_id,
+                    'category_ids' => $categoryIDs,
+                ];
+            }
+        }
+        else{
+            if($developerSlug){
+                $filters = [
+                    'status' => 'selling',
+                    'completion_status' => 'Offplan',
+                    'category_id' => $property_type_id,
+                    'bedroom' => $number_bedrooms,
+                    'min_price' => $min_price,
+                    'max_price' => $max_price,
+                    'sort_by' => $sort,
+                    'keyword' => $search_text,
+                    'dubai_location_id' => $dubai_location_id,
+                    'investor_id' => $investorDev->id,
+                ];
+            }
+            else{
+                $filters = [
+                    'status' => 'selling',
+                    'completion_status' => 'Offplan',
+                    'category_id' => $property_type_id,
+                    'bedroom' => $number_bedrooms,
+                    'min_price' => $min_price,
+                    'max_price' => $max_price,
+                    'sort_by' => $sort,
+                    'keyword' => $search_text,
+                    'dubai_location_id' => $dubai_location_id,
+                ];
+            }
+        }
 
         
 
@@ -9029,66 +9107,88 @@ ProjectInterface $projectRepository)
 
        
         if($request->input('is_brochure')){
-          
                if($request->input('project_id')){
-              
-                    $brochureLink = null;
-                    $brochureAbsolutePath = null;
-                    $propBrouchers = $checkProj->brochure;
-                    if(!empty($propBrouchers)){
-                        $storagePath = public_path('storage');
-                            // Filter existing files only, then map to URLs
-                        foreach ($propBrouchers as $relativePath) {
-                            $relativePath = trim($relativePath);
-                            if (empty($relativePath)) continue;
-                                    
-                            $fullPath = $storagePath . '/' . ltrim($relativePath, '/');
-                            if (file_exists($fullPath)) {
-                                $brochureAbsolutePath = $fullPath;
-                                break; // Use first existing file
-                            }
+                    $adminEmail= setting('admin_email', setting('email_from_address', config('mail.from.address')));
+                    if($adminEmail){
+                        try {
+                            \Mail::html("
+                                <h1>Request For Brochure From Project {$checkProj->name},</h1>
+                                <p>Name: <strong>{$request->name}</strong>.</p><br/>
+                                <p>Email: <strong>{$request->email}</strong>.</p><br/>
+                                <p>Phone: <strong>{$request->phone}</strong>.</p><br/>
+                            ", function ($message) use ($adminEmail, $checkProj) {
+                                $message->to($adminEmail)
+                                        ->subject("Brochure Request for {$checkProj->name}")
+                                        ->from(
+                                            setting('email_from_address', config('mail.from.address')),
+                                            setting('email_from_name', config('app.name'))
+                                        );
+                            });
+                           
+                        } catch (\Exception $e) {
+                          
+                            dd($e->getMessage());
+                            info('Failed to send brochure email: ' . $e->getMessage());
+                            // Log but don't stop execution
                         }
                     }
+                    // $brochureLink = null;
+                    // $brochureAbsolutePath = null;
+                    // $propBrouchers = $checkProj->brochure;
+                    // if(!empty($propBrouchers)){
+                    //     $storagePath = public_path('storage');
+                    //         // Filter existing files only, then map to URLs
+                    //     foreach ($propBrouchers as $relativePath) {
+                    //         $relativePath = trim($relativePath);
+                    //         if (empty($relativePath)) continue;
+                                    
+                    //         $fullPath = $storagePath . '/' . ltrim($relativePath, '/');
+                    //         if (file_exists($fullPath)) {
+                    //             $brochureAbsolutePath = $fullPath;
+                    //             break; // Use first existing file
+                    //         }
+                    //     }
+                    // }
                    
-                     if ($brochureAbsolutePath) {
+                    //  if ($brochureAbsolutePath) {
                        
-                        $rawPhone = $request->input('phone');
-                        $Phone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
-                        $updatedPhone = trim($Phone); // Just in case
-                        $rawEmail = trim($request->input('email'));
-                        $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
-                        $updatedWhatsApp = $updatedPhone;
+                    //     $rawPhone = $request->input('phone');
+                    //     $Phone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+                    //     $updatedPhone = trim($Phone); // Just in case
+                    //     $rawEmail = trim($request->input('email'));
+                    //     $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL) ? $rawEmail : null;
+                    //     $updatedWhatsApp = $updatedPhone;
 
                           
-                        if($userEmail){
-                            try {
-                                \Mail::html("
-                                    <h1>Hello,</h1>
-                                    <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
-                                    <p>Please find the brochure attached to this email.</p>
-                                    <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
-                                ", function ($message) use ($userEmail, $brochureAbsolutePath, $checkProj) {
-                                    $message->to($userEmail)
-                                            ->subject("Brochure for {$checkProj->name}")
-                                            ->from(
-                                                setting('email_from_address', config('mail.from.address')),
-                                                setting('email_from_name', config('app.name'))
-                                            )
-                                            ->attach($brochureAbsolutePath, [
-                                                'as' => 'Brochure-' . basename($brochureAbsolutePath),
-                                                'mime' => mime_content_type($brochureAbsolutePath),
-                                            ]);
-                                });
+                    //     if($userEmail){
+                    //         try {
+                    //             \Mail::html("
+                    //                 <h1>Hello,</h1>
+                    //                 <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
+                    //                 <p>Please find the brochure attached to this email.</p>
+                    //                 <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
+                    //             ", function ($message) use ($userEmail, $brochureAbsolutePath, $checkProj) {
+                    //                 $message->to($userEmail)
+                    //                         ->subject("Brochure for {$checkProj->name}")
+                    //                         ->from(
+                    //                             setting('email_from_address', config('mail.from.address')),
+                    //                             setting('email_from_name', config('app.name'))
+                    //                         )
+                    //                         ->attach($brochureAbsolutePath, [
+                    //                             'as' => 'Brochure-' . basename($brochureAbsolutePath),
+                    //                             'mime' => mime_content_type($brochureAbsolutePath),
+                    //                         ]);
+                    //             });
                                
-                            } catch (\Exception $e) {
+                    //         } catch (\Exception $e) {
                               
-                                dd($e->getMessage());
+                    //             dd($e->getMessage());
                               
-                                info('Failed to send brochure email: ' . $e->getMessage());
-                                // Log but don't stop execution
-                            }
-                        }
-                    }
+                    //             info('Failed to send brochure email: ' . $e->getMessage());
+                    //             // Log but don't stop execution
+                    //         }
+                    //     }
+                    // }
             }
         }
 
@@ -9098,120 +9198,147 @@ ProjectInterface $projectRepository)
    
         if ($request->input('is_floor_plan')) {
             if ($request->input('project_id')) {
-                    // Fetch all floor plans for project
-                    $getProjectFloorPlans = ProjectFloorPlan::where('project_id', $checkProj->id)->get();
-            
-                    // Filter only those with valid floor_plan_url
-                    $validFloorPlans = $getProjectFloorPlans->filter(function ($item) {
-                        return !empty(trim($item->floor_plan_url));
-                    });
-                
-                    if ($validFloorPlans->isEmpty()) {
-                        info("No valid floor plans found for project ID: {$checkProj->id}");
-                    } else {
-                        $rawEmail = trim($request->input('email'));
-                        $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
-                    
-                        if ($userEmail) {
-                            try {
-                                // We'll pick the first valid floor plan (you can extend to multiple later)
-                                $plan = $validFloorPlans->first();
-                                $url = trim($plan->floor_plan_url);
-                            
-                                $attachmentPath = null;
-                                $attachmentName = null;
-                                $attachmentMime = null;
-                            
-                                if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
-                                    // 🔽 EXTERNAL: Download from URL
-                                    $fileName = basename(parse_url($url, PHP_URL_PATH));
-                                    if (empty($fileName)) {
-                                        $fileName = "floor-plan-{$plan->id}.jpg";
-                                    }
-                                    $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileName);
-                                
-                                    $tempFilePath = sys_get_temp_dir() . '/' . $fileName;
-                                    $imageContent = @file_get_contents($url);
-                                
-                                    if ($imageContent === false) {
-                                        info("Failed to download floor plan from URL: {$url}");
-                                        return $response
-                                            ->setError()
-                                            ->setMessage('Could not download floor plan from the provided link.');
-                                    }
-                                
-                                    if (file_put_contents($tempFilePath, $imageContent) === false) {
-                                        info("Failed to save downloaded floor plan: {$tempFilePath}");
-                                        return $response
-                                            ->setError()
-                                            ->setMessage('Could not save downloaded floor plan.');
-                                    }
-                                
-                                    $attachmentPath = $tempFilePath;
-                                    $attachmentName = $fileName;
-                                    $attachmentMime = $this->guessMimeType($tempFilePath) ?? 'application/octet-stream';
-                                
-                                    // Flag to clean up temp file after email send
-                                    $cleanupTempFile = true;
-                                } else {
-                                    // 📁 INTERNAL: Local asset path (e.g. service/image.png)
-                                    $storagePath = public_path('storage');
-                                    $cleanPath = ltrim($url, '/'); // Remove leading slash
-                                    $fullLocalPath = $storagePath . '/' . $cleanPath;
-                                
-                                    if (!file_exists($fullLocalPath)) {
-                                        info("Local floor plan file not found: {$fullLocalPath}");
-                                        return $response
-                                            ->setError()
-                                            ->setMessage('Requested floor plan is not available locally.');
-                                    }
-                                
-                                    $attachmentPath = $fullLocalPath;
-                                    $attachmentName = basename($cleanPath);
-                                    $attachmentMime = mime_content_type($fullLocalPath) ?: 'application/octet-stream';
-                                
-                                    $cleanupTempFile = false; // No cleanup needed for local files
-                                }
-                            
-                                // ✉️ Send Email with Attachment
-                                \Mail::html("
-                                    <h1>Hello,</h1>
-                                    <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
-                                    <p>Please find the requested floor plan attached.</p>
-                                    <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
-                                ", function ($message) use ($userEmail, $attachmentPath, $attachmentName, $attachmentMime, $checkProj) {
-                                    $message->to($userEmail)
-                                            ->subject("Floor Plan: {$checkProj->name}")
-                                            ->from(
-                                                setting('email_from_address', config('mail.from.address')),
-                                                setting('email_from_name', config('app.name'))
-                                            )
-                                            ->attach($attachmentPath, [
-                                                'as' => $attachmentName,
-                                                'mime' => $attachmentMime,
-                                            ]);
-                                });
-                            
-                                  
-                                // 🔧 Cleanup: Only delete temp file if it was downloaded
-                                if (isset($cleanupTempFile) && $cleanupTempFile) {
-                                    @unlink($attachmentPath);
-                                }
-                            
-                            } catch (\Exception $e) {
-                                info('Failed to send floor plan email: ' . $e->getMessage());
-                                return $response
-                                    ->setError()
-                                    ->setMessage('Failed to process or send floor plan. '.$e->getMessage());
-                            }
+                    $adminEmail= setting('admin_email', setting('email_from_address', config('mail.from.address')));
+                 
+                    if($adminEmail){
+                        try {
+                            \Mail::html("
+                                <h1>Request For Floor Plan From Project {$checkProj->name},</h1>
+                                <p>Name: <strong>{$request->name}</strong>.</p><br/>
+                                <p>Email: <strong>{$request->email}</strong>.</p><br/>
+                                <p>Phone: <strong>{$request->phone}</strong>.</p><br/>
+                            ", function ($message) use ($adminEmail, $checkProj) {
+                                $message->to($adminEmail)
+                                        ->subject("Floor Plan Request for {$checkProj->name}")
+                                        ->from(
+                                            setting('email_from_address', config('mail.from.address')),
+                                            setting('email_from_name', config('app.name'))
+                                        );
+                            });
+                           
+                        } catch (\Exception $e) {
+                          
+                            dd($e->getMessage());
+                            info('Failed to send brochure email: ' . $e->getMessage());
+                            // Log but don't stop execution
                         }
                     }
+
+
+                    // $getProjectFloorPlans = ProjectFloorPlan::where('project_id', $checkProj->id)->get();
+                    // // Filter only those with valid floor_plan_url
+                    // $validFloorPlans = $getProjectFloorPlans->filter(function ($item) {
+                    //     return !empty(trim($item->floor_plan_url));
+                    // });
+                
+                    // if ($validFloorPlans->isEmpty()) {
+                    //     info("No valid floor plans found for project ID: {$checkProj->id}");
+                    // } 
+                    // else {
+                    //     $rawEmail = trim($request->input('email'));
+                    //     $userEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
+                    
+                    //     if ($userEmail) {
+                    //         try {
+                    //             // We'll pick the first valid floor plan (you can extend to multiple later)
+                    //             $plan = $validFloorPlans->first();
+                    //             $url = trim($plan->floor_plan_url);
+                            
+                    //             $attachmentPath = null;
+                    //             $attachmentName = null;
+                    //             $attachmentMime = null;
+                            
+                    //             if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+                    //                 // 🔽 EXTERNAL: Download from URL
+                    //                 $fileName = basename(parse_url($url, PHP_URL_PATH));
+                    //                 if (empty($fileName)) {
+                    //                     $fileName = "floor-plan-{$plan->id}.jpg";
+                    //                 }
+                    //                 $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileName);
+                                
+                    //                 $tempFilePath = sys_get_temp_dir() . '/' . $fileName;
+                    //                 $imageContent = @file_get_contents($url);
+                                
+                    //                 if ($imageContent === false) {
+                    //                     info("Failed to download floor plan from URL: {$url}");
+                    //                     return $response
+                    //                         ->setError()
+                    //                         ->setMessage('Could not download floor plan from the provided link.');
+                    //                 }
+                                
+                    //                 if (file_put_contents($tempFilePath, $imageContent) === false) {
+                    //                     info("Failed to save downloaded floor plan: {$tempFilePath}");
+                    //                     return $response
+                    //                         ->setError()
+                    //                         ->setMessage('Could not save downloaded floor plan.');
+                    //                 }
+                                
+                    //                 $attachmentPath = $tempFilePath;
+                    //                 $attachmentName = $fileName;
+                    //                 $attachmentMime = $this->guessMimeType($tempFilePath) ?? 'application/octet-stream';
+                                
+                    //                 // Flag to clean up temp file after email send
+                    //                 $cleanupTempFile = true;
+                    //             } else {
+                    //                 // 📁 INTERNAL: Local asset path (e.g. service/image.png)
+                    //                 $storagePath = public_path('storage');
+                    //                 $cleanPath = ltrim($url, '/'); // Remove leading slash
+                    //                 $fullLocalPath = $storagePath . '/' . $cleanPath;
+                                
+                    //                 if (!file_exists($fullLocalPath)) {
+                    //                     info("Local floor plan file not found: {$fullLocalPath}");
+                    //                     return $response
+                    //                         ->setError()
+                    //                         ->setMessage('Requested floor plan is not available locally.');
+                    //                 }
+                                
+                    //                 $attachmentPath = $fullLocalPath;
+                    //                 $attachmentName = basename($cleanPath);
+                    //                 $attachmentMime = mime_content_type($fullLocalPath) ?: 'application/octet-stream';
+                                
+                    //                 $cleanupTempFile = false; // No cleanup needed for local files
+                    //             }
+                            
+                    //             // ✉️ Send Email with Attachment
+                    //             \Mail::html("
+                    //                 <h1>Hello,</h1>
+                    //                 <p>Thank you for your interest in <strong>{$checkProj->name}</strong>.</p>
+                    //                 <p>Please find the requested floor plan attached.</p>
+                    //                 <p>Best regards,<br/>" . htmlspecialchars(setting('email_from_name', config('app.name'))) . "</p>
+                    //             ", function ($message) use ($userEmail, $attachmentPath, $attachmentName, $attachmentMime, $checkProj) {
+                    //                 $message->to($userEmail)
+                    //                         ->subject("Floor Plan: {$checkProj->name}")
+                    //                         ->from(
+                    //                             setting('email_from_address', config('mail.from.address')),
+                    //                             setting('email_from_name', config('app.name'))
+                    //                         )
+                    //                         ->attach($attachmentPath, [
+                    //                             'as' => $attachmentName,
+                    //                             'mime' => $attachmentMime,
+                    //                         ]);
+                    //             });
+                            
+                                  
+                    //             // 🔧 Cleanup: Only delete temp file if it was downloaded
+                    //             if (isset($cleanupTempFile) && $cleanupTempFile) {
+                    //                 @unlink($attachmentPath);
+                    //             }
+                            
+                    //         } catch (\Exception $e) {
+                    //             info('Failed to send floor plan email: ' . $e->getMessage());
+                    //             return $response
+                    //                 ->setError()
+                    //                 ->setMessage('Failed to process or send floor plan. '.$e->getMessage());
+                    //         }
+                    //     }
+                    // }
             }
         }
       
         $consult->fill($request->input());
         
-
+      
+     
         if(!$request->input('is_brochure') && !$request->input('is_floor_plan')){
            
             $rawPhone = $consult->phone;
@@ -9234,7 +9361,32 @@ ProjectInterface $projectRepository)
         }
  
     
-        $consultRepository->createOrUpdate($consult);
+        $CONSULT = $consultRepository->createOrUpdate($consult);
+        
+        $getConsult = Consult::where('id',$CONSULT->id)->first();
+
+        if($request->input('is_brochure')){
+            $checkConsultEmail = ConsultEmail::where('consult_id',$getConsult->id)->where('email',$request->input('email'))
+                                ->where('is_brochure',1)->first();
+            if(!$checkConsultEmail){
+                $newConsultEmail = new ConsultEmail;
+                $newConsultEmail->consult_id = $CONSULT->id;
+                $newConsultEmail->email = $request->input('email');
+                $newConsultEmail->is_brochure = 1;
+                $newConsultEmail->save();
+            }
+        }
+        else if($request->input('is_floor_plan')){
+            $checkConsultEmail = ConsultEmail::where('consult_id',$getConsult->id)->where('email',$request->input('email'))
+                                ->where('is_floor_plan',1)->first();
+            if(!$checkConsultEmail){
+                $newConsultEmail = new ConsultEmail;
+                $newConsultEmail->consult_id = $CONSULT->id;
+                $newConsultEmail->email = $request->input('email');
+                $newConsultEmail->is_floor_plan = 1;
+                $newConsultEmail->save();
+            }
+        }
 
         $mapped = $this->mapLead($consult);
         $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $consult->id;

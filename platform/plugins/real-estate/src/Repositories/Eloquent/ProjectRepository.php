@@ -18,6 +18,7 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
         $filters = array_merge([
             'keyword'   => null,
             'category_id' => null,
+            'category_ids' => [],
             'investor_id' => null,
             'dubai_location_id' => null,
             'is_featured'     => 0,
@@ -189,6 +190,15 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
                 $this->model = $this->model->where('re_projects.category_id', $filters['category_id']);
             }
 
+
+            if (!empty($filters['category_ids'])) {
+                if(is_array($filters['category_ids'])){
+                    $this->model = $this->model->whereIn('re_projects.category_id', $filters['category_ids']);
+                }
+                
+            }
+
+            
             if ($filters['investor_id'] !== null) {
                 $this->model = $this->model->where('re_projects.investor_id', $filters['investor_id']);
             }
@@ -354,6 +364,7 @@ public function countProjects($filters = [])
     $filters = array_merge([
         'keyword'             => null,
         'category_id'         => null,
+        'category_ids' => [],
         'investor_id'         => null,
         'dubai_location_id'   => null,
         'is_featured'         => 0,
@@ -414,6 +425,15 @@ public function countProjects($filters = [])
     if ($filters['category_id'] !== null) {
         $query = $query->where('re_projects.category_id', $filters['category_id']);
     }
+
+    if (!empty($filters['category_ids'])) {
+        if(is_array($filters['category_ids'])){
+            $query = $query->whereIn('re_projects.category_id', $filters['category_ids']);
+        }
+                
+    }
+
+
 
     if ($filters['investor_id'] !== null) {
         $query = $query->where('re_projects.investor_id', $filters['investor_id']);
