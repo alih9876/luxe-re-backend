@@ -10,10 +10,12 @@ Route::group([
 ], function () {
 
 
-    Route::get('home', 'HomeController@home')->name('home');
+    Route::post('home', 'HomeController@home')->name('home');
     Route::post('projects', 'HomeController@getProjects');
     Route::post('properties', 'HomeController@getProperties');
-    Route::get('commercial_properties', 'HomeController@getCommercialProperties');
+
+    Route::post('commercial_properties', 'HomeController@getCommercialProperties');
+
     Route::get('project_detail/{id}', 'HomeController@getProjectDetail')->name('project_detail');
     Route::get('about-us', 'HomeController@about_us');
     Route::get('our-team', 'HomeController@ourTeam');

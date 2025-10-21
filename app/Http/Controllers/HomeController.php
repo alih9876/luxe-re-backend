@@ -648,7 +648,11 @@ class HomeController extends Controller
         $offPlanProjects = array();
         $projectRepository = app(ProjectInterface::class);
      
-      
+        $search_data = array();
+        $search_data = [
+            'order_by' => $request->order_by,
+        ];
+
         $filters = [
             // 'completion_status' => 'off_plan',
             'status' => 'selling',
@@ -1067,8 +1071,28 @@ class HomeController extends Controller
         // $totalLaunches = Property::where('new_launch',1)->count();
         $totalLaunches = Project::where('new_launch',1)->count();
         $totalPopularAreas = DubaiLocations::where('is_featured',1)->count();
-        $totalProjects = Project::where('status','selling')->count();
-        $getTopProjects = Project::where('status','selling')->orderBy('id','DESC')->limit(3)->get();
+        
+        $query = Project::where('status','selling');
+        if(!empty($order_by)){
+            if($order_by == 1){  // ASCENDING
+                $query->orderBy('created_at', 'desc');
+            }
+            else if($order_by == 2){ // DESCENDING
+                $query->orderBy('created_at', 'asc');
+            }
+            else{
+               $query->orderBy('created_at', 'desc');
+            }
+        }
+        else{
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $totalProjects = $query->count();
+        $getTopProjects = $query->limit(3)->get();
+        // $getTopProjects = Project::where('status','selling')->orderBy('id','DESC')->limit(3)->get();
+        
+
         if(!$getTopProjects->isEmpty()){
             foreach ($getTopProjects as $key => $top) {
                 $agentData = array();
@@ -1608,6 +1632,7 @@ class HomeController extends Controller
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
             // 'logo_image' => $logo,
+            'search_parameters' => $search_data,
             'id' => $HomePage->id,
             'page_name' => $HomePage->name,
             'page_title' => $HomePage->page_title,
@@ -4500,9 +4525,49 @@ class HomeController extends Controller
 
         $sale_properties = array();
         $commercialPropertiesData = array();
-        $totalProperties = Property::where('moderation_status','approved')->where('living_type','commercial')->count();
-        $getCommercialProperties = Property::where('moderation_status','approved')->where('living_type','commercial')->orderBy('id','DESC')->paginate(9);
+
+        $search_data = array();
+        $order_by = $request->order_by;
+        $sort_by_price = $request->sort_by_price;
+        $search_data = [
+            'order_by' => $order_by,
+            'sort_by_price' => $sort_by_price,
+        ];  
+        $query = Property::where('moderation_status', 'approved')->where('living_type','commercial');
+        if(!empty($order_by)){
+            if($order_by == 1){  // ASCENDING
+                $query->orderBy('created_at', 'desc');
+            }
+            else if($order_by == 2){ // DESCENDING
+                $query->orderBy('created_at', 'asc');
+            }
+            else{
+               $query->orderBy('created_at', 'desc');
+            }
+        }
+        else{
+            $query->orderBy('created_at', 'desc');
+        }
         
+
+        if(!empty($sort_by_price)){
+            if($sort_by_price == 1){  // ASCENDING
+                $query->orderBy('price', 'asc');
+            }
+            else if($sort_by_price == 2){ // DESCENDING
+                $query->orderBy('price', 'desc');
+            }
+            else{
+               $query->orderBy('price', 'asc');
+            }
+        }
+        else{
+            $query->orderBy('price', 'asc');
+        }
+
+        $totalProperties = $query->count();
+        $getCommercialProperties = $query->paginate(9)->appends($search_data);
+      
         
         if(!$getCommercialProperties->isEmpty()){
             foreach ($getCommercialProperties as $key => $value) {
@@ -4801,6 +4866,7 @@ class HomeController extends Controller
         }
 
         $result_array = [
+            'search_parameters' => $search_data,
             'id' => $PropertyPage->id,
             'page_name' => $pageName,
             'page_title' => $PropertyPage->page_title,
