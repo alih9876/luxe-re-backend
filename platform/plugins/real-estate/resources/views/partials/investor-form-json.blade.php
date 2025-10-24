@@ -35,7 +35,7 @@
         @endphp
 
         @if(count($items) > 0)
-            @foreach($items as $index => $item)
+            {{-- @foreach($items as $index => $item)
                 <div class="form-row feature-row" id="feature-row-{{ $index + 1 }}">
                     <!-- Image Upload -->
                     <div class="col-md-2 custom-feature-icon-input">
@@ -75,6 +75,50 @@
                             <button type="button" class="btn btn-sm btn-primary add-feature" data-row="{{ $index + 1 }}">+</button>
                         @else
                             <button type="button" class="btn btn-sm btn-danger remove-feature" data-row="{{ $index + 1 }}">-</button>
+                        @endif
+                    </div>
+                </div>
+            @endforeach --}}
+            @foreach(array_values($items) as $i => $item)
+                <div class="form-row feature-row" id="feature-row-{{ $i + 1 }}">
+                    <!-- Image Upload -->
+                    <div class="col-md-2 custom-feature-icon-input">
+                        <img src="{{ !empty($item['image']) ? get_image_url($item['image']) : asset('images/placeholder-icon.jpg') }}"
+                             class="custom-feature-icon-preview"
+                             id="feature-icon-preview-{{ $i + 1 }}">
+                        <input type="file"
+                               name="json_content[image][]"
+                               onchange="previewFeatureIcon(this, {{ $i + 1 }})">
+                        @if(!empty($item['image']))
+                            <input type="hidden"
+                                   name="json_content[existing_image][]"
+                                   value="{{ \Illuminate\Support\Str::after($item['image'], '/storage/') }}">
+                        @endif
+                    </div>
+                
+                    <!-- Title -->
+                    <div class="col-md-4">
+                        <input type="text"
+                               name="json_content[title][]"
+                               class="form-control"
+                               placeholder="Title"
+                               value="{{ $item['title'] ?? '' }}">
+                    </div>
+                
+                    <!-- Description -->
+                    <div class="col-md-4">
+                        <textarea name="json_content[description][]"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Enter description">{{ $item['description'] ?? '' }}</textarea>
+                    </div>
+                
+                    <!-- Buttons -->
+                    <div class="col-md-2 text-right">
+                        @if($i === 0)
+                            <button type="button" class="btn btn-sm btn-primary add-feature" data-row="{{ $i + 1 }}">+</button>
+                        @else
+                            <button type="button" class="btn btn-sm btn-danger remove-feature" data-row="{{ $i + 1 }}">-</button>
                         @endif
                     </div>
                 </div>

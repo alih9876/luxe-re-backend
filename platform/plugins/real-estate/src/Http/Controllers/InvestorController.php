@@ -75,16 +75,48 @@ class InvestorController extends BaseController
      */
     public function store(InvestorRequest $request, BaseHttpResponse $response)
     {
-         $request->merge(['developer_logo' => json_encode($request->input('developer_logo'))]);
-         $request->merge(['banner_image' => json_encode($request->input('banner_image'))]);
-        $investor = $this->investorRepository->createOrUpdate($request->input());
+    
+            if($request->input('banner_image')){
+                if(is_string($request->input('banner_image'))){
+                    $clean1 = trim($request->input('banner_image'), '"');
+                }
+                else{
+                    $clean1 = json_encode($request->input('banner_image'),true);
+                }
+            }
+            else{
+                $clean1 = null;
+            }
 
+        
+            if($request->input('developer_logo')){
+                if(is_string($request->input('developer_logo'))){
+                    $clean2 = trim($request->input('developer_logo'), '"');
+                }
+                else{
+                    $clean2 = json_encode($request->input('developer_logo'),true);
+                }
+            }
+            else{
+                $clean2 = null;
+            }
+    
+            $request->merge(['developer_logo' => $clean2]);
+            $request->merge(['banner_image' => $clean1]);
+            
+      
+          
+        $investor = $this->investorRepository->createOrUpdate($request->except(['json_content']));
+
+      
+           
         $titles = $request->input('json_content.title', []);
         $descriptions = $request->input('json_content.description', []);
         $existingImages = $request->input('json_content.existing_image', []);
          $data = [];
           // Get uploaded files from $_FILES (this is where real uploads live)
         $uploadedFiles = $request->file('json_content.image'); // ✅ Should work
+         
         foreach ($titles as $i => $title) {
             $title = trim($title);
             $description = $descriptions[$i] ?? '';
@@ -178,8 +210,9 @@ class InvestorController extends BaseController
     public function update($id, InvestorRequest $request, BaseHttpResponse $response)
     {
         $investor = $this->investorRepository->findOrFail($id);
-    
-        $investor->fill($request->input());
+     
+        // $investor->fill($request->input());
+          $investor->fill($request->except(['json_content','developer_logo','banner_image']));
     
      
         $titles         = $request->input('json_content.title', []);
@@ -254,6 +287,49 @@ class InvestorController extends BaseController
         $this->investorRepository->createOrUpdate($investor);
         $checkInvestor = Investor::where('id',$investor->id)->first();
         if($checkInvestor){
+            $bannerImage = $request->banner_image;
+            $developerLogo = $request->developer_logo;
+
+            if($bannerImage){
+                if(is_string($bannerImage)){
+                    $clean1 = trim($bannerImage, '"');
+                }
+                else{
+                    $clean1 = json_encode($bannerImage,true);
+                }
+            }
+            else{
+                $bannerImage = $checkInvestor->banner_image;
+                if(is_string($bannerImage)){
+                    $clean1 = trim($bannerImage, '"');
+                }
+                else{
+                    $clean1 = json_encode($bannerImage,true);
+                }
+            }
+
+
+            if($developerLogo){
+                if(is_string($developerLogo)){
+                    $clean2 = trim($developerLogo, '"');
+                }
+                else{
+                    $clean2 = json_encode($developerLogo,true);
+                }
+            }
+            else{
+                $developerLogo = $checkInvestor->developer_logo;
+                if(is_string($developerLogo)){
+                    $clean2 = trim($developerLogo, '"');
+                }
+                else{
+                    $clean2 = json_encode($developerLogo,true);
+                }
+            }
+
+           
+            $checkInvestor->banner_image = $clean1;
+            $checkInvestor->developer_logo = $clean2;
             $checkInvestor->json_content = $jsonContent;
             $checkInvestor->save();
         }

@@ -14,6 +14,7 @@
 </a>
 @php
     $object_imag = old('attraction_secondary_image', !empty($object) ? $object->attraction_secondary_image : null);
+
 @endphp
 
 <div class="images-wrapper">

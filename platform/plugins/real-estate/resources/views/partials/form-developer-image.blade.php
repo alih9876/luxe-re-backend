@@ -2,7 +2,9 @@
     <a href="#" class="add-new-object-image js-btn-trigger-add-image"
        data-name="developer_logo">Add Image
     </a>
-    @php $object_images = old('developer_logo', !empty($object) ? $object->developer_logo : null); @endphp
+    @php $object_images = old('developer_logo', !empty($object) ? $object->developer_logo : null); 
+   
+    @endphp
     <div class="images-wrapper">
         <div data-name="developer_logo" class="text-center cursor-pointer js-btn-trigger-add-image default-placeholder-object-image @if ( !empty($object_images)) hidden @endif">
             <img src="{{ url('vendor/core/images/placeholder.png') }}" alt="{{ __('Image') }}" width="120">
