@@ -4979,6 +4979,7 @@ class HomeController extends Controller
             'sort_by_price' => $sort_by_price,
             'category' => $categoryName,
         ];  
+     
         $result_array = array();
         $sale_projects = array();
         $saleProjects = array();
@@ -5070,12 +5071,24 @@ class HomeController extends Controller
 
         if($categoryName){
             $categoryIDs = array();
-            $getRelatedCategories = Category::where('name',$categoryName)->get();
-            if(!$getRelatedCategories->isEmpty()){
-                foreach ($getRelatedCategories as $key => $related_category) {
+            // $getRelatedCategories = Category::where('name',$categoryName)->get();
+            // if(!$getRelatedCategories->isEmpty()){
+            //     foreach ($getRelatedCategories as $key => $related_category) {
+            //         $categoryIDs[] = $related_category->id;
+            //     }
+            // }
+            // Use LIKE operator for partial match
+            $getRelatedCategories = Category::whereRaw("
+                LOWER(REPLACE(name, ' ', '_')) LIKE ?
+            ", ['%' . $categoryName . '%'])->get();
+
+         
+            if ($getRelatedCategories->isNotEmpty()) {
+                foreach ($getRelatedCategories as $related_category) {
                     $categoryIDs[] = $related_category->id;
                 }
             }
+            
             if($developerSlug){
                 $filters = [
                     'status' => 'selling',
