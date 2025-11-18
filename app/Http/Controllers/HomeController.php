@@ -13,6 +13,7 @@ use DOMDocument;
 use App\PushLead;
 use Illuminate\Support\Arr;
 
+
 use DOMXPath;
 use App\Services\LeadPushService;
 use Illuminate\Support\Facades\Http;
@@ -851,14 +852,20 @@ class HomeController extends Controller
                 }
                 else
                 {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($top1->name);
-                    $newSlug->reference_id = $top1->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
-                    $newSlug->prefix = 'investors';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
+                    $CHECK = Slug::where('key',Str::slug($top1->name))->first();
+                    if($CHECK){
+                         $slugDat = $CHECK->key;
+                    }
+                    else{
+                        $newSlug = new Slug;
+                        $newSlug->key = Str::slug($top1->name);
+                        $newSlug->reference_id = $top1->id;
+                        $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
+                        $newSlug->prefix = 'investors';
+                        $newSlug->created_at = Carbon::now();
+                        $newSlug->save();
+                        $slugDat = $newSlug->key;
+                    }   
                 }
 
 
@@ -1108,14 +1115,22 @@ class HomeController extends Controller
                 }
                 else
                 {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($top->name);
-                    $newSlug->reference_id = $top->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
-                    $newSlug->prefix = 'projects';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
+                    $CHECK = Slug::where('key',Str::slug($top->name))->first();
+                    if($CHECK){
+                         $slugDat = $CHECK->key;
+                    }
+                    else{
+                        $newSlug = new Slug;
+                        $newSlug->key = Str::slug($top->name);
+                        $newSlug->reference_id = $top->id;
+                        $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
+                        $newSlug->prefix = 'projects';
+                        $newSlug->created_at = Carbon::now();
+                        $newSlug->save();
+                        $slugDat = $newSlug->key;
+                    }   
+
+                   
                 }
 
         
@@ -1242,14 +1257,22 @@ class HomeController extends Controller
                 }
                 else
                 {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($value->name);
-                    $newSlug->reference_id = $value->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
-                    $newSlug->prefix = 'properties';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
+                    $CHECK = Slug::where('key',Str::slug($value->name))->first();
+                    if($CHECK){
+                         $slugDat = $CHECK->key;
+                    }
+                    else{
+                        $newSlug = new Slug;
+                        $newSlug->key = Str::slug($value->name);
+                        $newSlug->reference_id = $value->id;
+                        $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
+                        $newSlug->prefix = 'properties';
+                        $newSlug->created_at = Carbon::now();
+                        $newSlug->save();
+                        $slugDat = $newSlug->key;
+                    } 
+
+                    
                 }
                 //////////////////////////////////////////////////////////////////
 
@@ -1368,14 +1391,22 @@ class HomeController extends Controller
                 }
                 else
                 {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($value4->name);
-                    $newSlug->reference_id = $value4->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
-                    $newSlug->prefix = 'properties';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
+                    $CHECK = Slug::where('key',Str::slug($value4->name))->first();
+                    if($CHECK){
+                         $slugDat = $CHECK->key;
+                    }
+                    else{
+                        $newSlug = new Slug;
+                        $newSlug->key = Str::slug($value4->name);
+                        $newSlug->reference_id = $value4->id;
+                        $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
+                        $newSlug->prefix = 'properties';
+                        $newSlug->created_at = Carbon::now();
+                        $newSlug->save();
+                        $slugDat = $newSlug->key;
+                    }
+
+                 
                 }
                 //////////////////////////////////////////////////////////////////
 
@@ -1745,14 +1776,22 @@ class HomeController extends Controller
                 }
                 else
                 {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($top1->name);
-                    $newSlug->reference_id = $top1->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
-                    $newSlug->prefix = 'investors';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
+                    $CHECK = Slug::where('key',Str::slug($top1->name))->first();
+                    if($CHECK){
+                         $slugDat = $CHECK->key;
+                    }
+                    else{
+                        $newSlug = new Slug;
+                        $newSlug->key = Str::slug($top1->name);
+                        $newSlug->reference_id = $top1->id;
+                        $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
+                        $newSlug->prefix = 'investors';
+                        $newSlug->created_at = Carbon::now();
+                        $newSlug->save();
+                        $slugDat = $newSlug->key;
+                    }
+
+                    
                 }
 
 
@@ -1939,42 +1978,119 @@ class HomeController extends Controller
             $developersDataResult = array();
             $developersData = array();
               
-            $query = Investor::where('status','published')
-              ->whereHas('slug', function ($query) {
-                    $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
-                          ->where('prefix', 'investors');
-                })
-                ->whereNotNull('developer_logo');
+            // $query = Investor::where('status','published')
+            //   ->whereHas('slug', function ($query) {
+            //         $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+            //               ->where('prefix', 'investors');
+            //     })
+            //     ->whereNotNull('developer_logo');
 
-                  // Apply search filter on developer name
-            if (!empty($search_text)) {
-                $query->where('name', 'LIKE', '%' . $search_text . '%');
-            }
+            //       // Apply search filter on developer name
+            // if (!empty($search_text)) {
+            //     $query->where('name', 'LIKE', '%' . $search_text . '%');
+            // }
      
 
-            // Apply community filter by checking if developer has projects in that community
-            if (!empty($order_by)) {
-                if($order_by == 1){
-                    // $query->orderBy('created_at', 'DESC');
-                    $query->orderBy('id', 'DESC');
-                }
-                else if($order_by == 2){
-                    // $query->orderBy('created_at', 'ASC');
-                    $query->orderBy('id', 'ASC');
-                }
-                else{
-                    // $query->orderBy('created_at', 'DESC');
-                    $query->orderBy('id', 'DESC');
-                }
-            }
-            else{
-                // $query->orderBy('created_at', 'DESC');
-                $query->orderBy('id', 'DESC');
-            }
+            // // Apply community filter by checking if developer has projects in that community
+            // if (!empty($order_by)) {
+            //     if($order_by == 1){
+            //         // $query->orderBy('created_at', 'DESC');
+            //         $query->orderBy('id', 'DESC');
+            //     }
+            //     else if($order_by == 2){
+            //         // $query->orderBy('created_at', 'ASC');
+            //         $query->orderBy('id', 'ASC');
+            //     }
+            //     else{
+            //         // $query->orderBy('created_at', 'DESC');
+            //         $query->orderBy('id', 'DESC');
+            //     }
+            // }
+            // else{
+            //     // $query->orderBy('created_at', 'DESC');
+            //     $query->orderBy('id', 'DESC');
+            // }
 
-             $getDevelopers = $query->paginate(16);
+            //  $getDevelopers = $query->paginate(16);
 
         
+
+            // ------- BASE QUERY -------
+        $storagePath = public_path('storage');
+
+        $baseQuery = Investor::where('status', 'published')
+            ->whereHas('slug', function ($q) {
+                $q->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                  ->where('prefix', 'investors');
+            });
+        
+        // Search
+        if (!empty($search_text)) {
+            $baseQuery->where('name', 'LIKE', '%' . $search_text . '%');
+        }
+
+        // Ordering
+        $orderDirection = 'DESC';
+        if (!empty($order_by)) {
+            if ($order_by == 1) $orderDirection = 'DESC';
+            elseif ($order_by == 2) $orderDirection = 'ASC';
+        }
+
+        // ------- FETCH BASE CANDIDATES -------
+        $candidates = $baseQuery
+            ->whereNotNull('developer_logo')
+            ->orderBy('id', $orderDirection)
+            ->get(['id', 'developer_logo']);
+
+        // Fetch slugs separately (avoids N+1 queries)
+        $slugs = Slug::where('prefix', 'investors')
+            ->whereIn('reference_id', $candidates->pluck('id'))
+            ->pluck('key', 'reference_id'); // [id => slug]
+
+        // ------- FILTER: FILE EXISTS + DISTINCT BY SLUG -------
+        $uniqueSlugs = [];
+        $validIds = [];
+
+        foreach ($candidates as $cand) {
+        
+            // Skip if slug missing
+            if (!isset($slugs[$cand->id])) {
+                continue;
+            }
+        
+            $slug = $slugs[$cand->id];
+        
+            // Normalize logo path
+            $logoPath = trim($cand->developer_logo, "\"\\/ \t\n\r\0\x0B");
+            $fullPath = $storagePath . '/' . ltrim($logoPath, '/');
+        
+            // Skip if logo file missing
+            // if (!file_exists($fullPath)) {
+            //     continue;
+            // }
+        
+            // DISTINCT BY SLUG
+            if (!isset($uniqueSlugs[$slug])) {
+                $uniqueSlugs[$slug] = true;
+                $validIds[] = $cand->id;
+            }
+        }
+
+        // ------- FINAL PAGINATED RESULT -------
+        if (empty($validIds)) {
+            $getDevelopers = new LengthAwarePaginator([], 0, 16, 1, [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+            ]);
+        } else {
+            $finalQuery = Investor::whereIn('id', $validIds)
+                ->whereHas('slug', function ($q) {
+                    $q->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                      ->where('prefix', 'investors');
+                })
+                ->orderBy('id', $orderDirection);
+            
+            $getDevelopers = $finalQuery->paginate(16);
+        }
 
             $pagination = [
                 'current_page' => $getDevelopers->currentPage(),
@@ -4215,14 +4331,22 @@ class HomeController extends Controller
                 }
                 else
                 {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($value->name);
-                    $newSlug->reference_id = $value->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
-                    $newSlug->prefix = 'properties';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
+                    $CHECK = Slug::where('key',Str::slug($value->name))->first();
+                    if($CHECK){
+                         $slugDat = $CHECK->key;
+                    }
+                    else{
+                        $newSlug = new Slug;
+                        $newSlug->key = Str::slug($value->name);
+                        $newSlug->reference_id = $value->id;
+                        $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
+                        $newSlug->prefix = 'properties';
+                        $newSlug->created_at = Carbon::now();
+                        $newSlug->save();
+                        $slugDat = $newSlug->key;
+                    }
+
+                    
                 }
                 //////////////////////////////////////////////////////////////////
 
@@ -4608,14 +4732,22 @@ class HomeController extends Controller
                 }
                 else
                 {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($value->name);
-                    $newSlug->reference_id = $value->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
-                    $newSlug->prefix = 'properties';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
+                    $CHECK = Slug::where('key',Str::slug($value->name))->first();
+                    if($CHECK){
+                         $slugDat = $CHECK->key;
+                    }
+                    else{
+                        $newSlug = new Slug;
+                        $newSlug->key = Str::slug($value->name);
+                        $newSlug->reference_id = $value->id;
+                        $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
+                        $newSlug->prefix = 'properties';
+                        $newSlug->created_at = Carbon::now();
+                        $newSlug->save();
+                        $slugDat = $newSlug->key;
+                    }
+
+                    
                 }
                 //////////////////////////////////////////////////////////////////
 
@@ -5027,12 +5159,14 @@ class HomeController extends Controller
 
        
         if($developerSlug){
-             $slugRepository = app(SlugInterface::class);
-            $slugDev = $slugRepository->getFirstBy(['slugs.key' => $developerSlug, 'prefix' => 'investors']);
+            $slugRepository = app(SlugInterface::class);
+            $slugDev = Slug::where('key',$developerSlug)->where('prefix','investors')->orderBy('id','DESC')->first();
+            // $slugDev = $slugRepository->getFirstBy(['slugs.key' => $developerSlug, 'prefix' => 'investors']);
             if (!$slugDev) {
                 abort(404);
             }
         
+           
             $investorDev = Investor::where('id',$slugDev->reference_id)
             ->first();
         
@@ -5197,14 +5331,22 @@ class HomeController extends Controller
                 }
                 else
                 {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($top->name);
-                    $newSlug->reference_id = $top->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
-                    $newSlug->prefix = 'projects';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
+                    $CHECK = Slug::where('key',Str::slug($top->name))->first();
+                    if($CHECK){
+                         $slugDat = $CHECK->key;
+                    }
+                    else{
+                        $newSlug = new Slug;
+                        $newSlug->key = Str::slug($top->name);
+                        $newSlug->reference_id = $top->id;
+                        $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
+                        $newSlug->prefix = 'projects';
+                        $newSlug->created_at = Carbon::now();
+                        $newSlug->save();
+                        $slugDat = $newSlug->key;
+                    }
+
+                    
                 }
 
                 $dubaiLocationLat = null;
@@ -5234,9 +5376,11 @@ class HomeController extends Controller
                 if($top->investor){
                     $getDeveloper = $top->investor;
                     $developerName=$getDeveloper->name;
+                    $developerID = $top->investor_id;
                 }
                 else{
                     $developerName= null;
+                    $developerID = null;
                 }
 
                 if($top->agent){
@@ -5319,6 +5463,7 @@ class HomeController extends Controller
                     'lat' => $dubaiLocationLat,
                     'lng' => $dubaiLocationLng,
                     'devevloper' => $developerName,
+                    'investor_id' => $developerID,
                     'handover' => $top->date_finish,
                     'agent_data' => $agentData,
                     'categories' => $categoriesData,
@@ -5554,7 +5699,9 @@ class HomeController extends Controller
 
         // $property = $propertyRepository->getProperty($property_id);
         $slugRepository = app(SlugInterface::class);
-        $slug = $slugRepository->getFirstBy(['slugs.key' => $property_slug, 'prefix' => SlugHelper::getPrefix(Property::class)]);
+
+        $slug = Slug::where('key',$property_slug)->where('prefix',SlugHelper::getPrefix(Property::class))->orderBy('id','DESC')->first();
+        // $slug = $slugRepository->getFirstBy(['slugs.key' => $property_slug, 'prefix' => SlugHelper::getPrefix(Property::class)]);
         if (!$slug) {
             abort(404);
         }
@@ -5789,7 +5936,8 @@ class HomeController extends Controller
             $investorProp = Investor::where('id',$property->investor_id)->first();
        
             if ($investorProp) {
-                $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->investor_id, 'prefix' => 'investors']);
+                $slugDev = Slug::where('reference_id',$property->investor_id)->where('prefix','investors')->orderBy('id','DESC')->first();
+                // $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->investor_id, 'prefix' => 'investors']);
                 if($slugDev){
                     $devSlug = $slugDev->key;
                 }
@@ -6071,14 +6219,22 @@ class HomeController extends Controller
                         }
                         else
                         {
-                            $newSlug = new Slug;
-                            $newSlug->key = Str::slug($value->name);
-                            $newSlug->reference_id = $value->id;
-                            $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
-                            $newSlug->prefix = 'properties';
-                            $newSlug->created_at = Carbon::now();
-                            $newSlug->save();
-                            $slugDat = $newSlug->key;
+                            $CHECK = Slug::where('key',Str::slug($value->name))->first();
+                            if($CHECK){
+                                 $slugDat = $CHECK->key;
+                            }
+                            else{
+                                $newSlug = new Slug;
+                                $newSlug->key = Str::slug($value->name);
+                                $newSlug->reference_id = $value->id;
+                                $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
+                                $newSlug->prefix = 'properties';
+                                $newSlug->created_at = Carbon::now();
+                                $newSlug->save();
+                                $slugDat = $newSlug->key;
+                            }
+
+                           
                         }
                         //////////////////////////////////////////////////////////////////
                     
@@ -6350,7 +6506,9 @@ class HomeController extends Controller
 
         // $property = $propertyRepository->getProperty($property_id);
         $slugRepository = app(SlugInterface::class);
-        $slug = $slugRepository->getFirstBy(['slugs.key' => $project_slug, 'prefix' => SlugHelper::getPrefix(Project::class)]);
+
+        $slug = Slug::where('key',$project_slug)->where('prefix',SlugHelper::getPrefix(Project::class))->orderBy('id','DESC')->first();
+        // $slug = $slugRepository->getFirstBy(['slugs.key' => $project_slug, 'prefix' => SlugHelper::getPrefix(Project::class)]);
         if (!$slug) {
             abort(404);
         }
@@ -6728,7 +6886,8 @@ class HomeController extends Controller
 
 
             if ($communityProj) {
-                $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->dubai_location_id, 'prefix' => 'communities']);
+                $slugDev = Slug::where('reference_id',$property->dubai_location_id)->where('prefix','communities')->orderBy('id','DESC')->first();
+                // $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->dubai_location_id, 'prefix' => 'communities']);
                 if($slugDev){
                     $devSlug2 = $slugDev->key;
                 }
@@ -6775,14 +6934,22 @@ class HomeController extends Controller
                             }
                             else
                             {
-                                $newSlug = new Slug;
-                                $newSlug->key = Str::slug($top->name);
-                                $newSlug->reference_id = $top->id;
-                                $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
-                                $newSlug->prefix = 'projects';
-                                $newSlug->created_at = Carbon::now();
-                                $newSlug->save();
-                                $slugDat = $newSlug->key;
+                                $CHECK = Slug::where('key',Str::slug($top->name))->first();
+                                if($CHECK){
+                                     $slugDat = $CHECK->key;
+                                }
+                                else{
+                                    $newSlug = new Slug;
+                                    $newSlug->key = Str::slug($top->name);
+                                    $newSlug->reference_id = $top->id;
+                                    $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
+                                    $newSlug->prefix = 'projects';
+                                    $newSlug->created_at = Carbon::now();
+                                    $newSlug->save();
+                                    $slugDat = $newSlug->key;
+                                }
+
+                                
                             }
                         
                             if($top->location){
@@ -7249,7 +7416,8 @@ class HomeController extends Controller
             
                 $nonZero = $bedroomCounts->filter(fn($count) => $count > 0)->sort()->values();
                 $zero = $bedroomCounts->filter(fn($count) => $count === 0);
-                $orderedBedroomCounts = $nonZero->merge($zero)->toArray();
+                // $orderedBedroomCounts = $nonZero->merge($zero)->toArray();
+                $orderedBedroomCounts = $zero->merge($nonZero)->toArray();
             
                 $typeLabels = array_map(fn($count) => $count == 0 ? 'Studio' : "{$count} Bed", $orderedBedroomCounts);
                 $ProjectFloorPlanTypes = array_merge($ProjectFloorPlanTypes, $typeLabels);
@@ -7267,20 +7435,7 @@ class HomeController extends Controller
                     ];
                 })->values()->toArray();
             
-                $floorPlanData['All'] = $validPlansAll->map(function ($item) use ($allTypeNames) {
-                    $url = trim($item->floor_plan_url);
-                    $processedUrl = $url && str_starts_with($url, 'http') ? $url : get_image_url($url);
-            
-                    return [
-                        'type' => $item->type,
-                        'area' => $item->area,
-                        'price' => $item->price,
-                        'price_per_square' => $item->price_per_square,
-                        'floor_plan_url' => $processedUrl,
-                        // 🆕 names array (each item has type + image)
-                        'names' => $allTypeNames,
-                    ];
-                })->values()->toArray();
+               
             
                 // 🧩 Step 3: Bedroom-based groups
                 foreach ($orderedBedroomCounts as $count) {
@@ -7315,6 +7470,24 @@ class HomeController extends Controller
                         ];
                     })->values()->toArray();
                 }
+
+
+
+                $floorPlanData['All'] = $validPlansAll->map(function ($item) use ($allTypeNames) {
+                    $url = trim($item->floor_plan_url);
+                    $processedUrl = $url && str_starts_with($url, 'http') ? $url : get_image_url($url);
+            
+                    return [
+                        'type' => $item->type,
+                        'area' => $item->area,
+                        'price' => $item->price,
+                        'price_per_square' => $item->price_per_square,
+                        'floor_plan_url' => $processedUrl,
+                        // 🆕 names array (each item has type + image)
+                        'names' => $allTypeNames,
+                    ];
+                })->values()->toArray();
+
             }
 
             $projectCategoryIDs = array();
@@ -7670,7 +7843,9 @@ class HomeController extends Controller
         }
 
         $slugRepository = app(SlugInterface::class);
-        $slug = $slugRepository->getFirstBy(['slugs.key' => $project_slug, 'prefix' => SlugHelper::getPrefix(Project::class)]);
+
+        $slug = Slug::where('key',$project_slug)->where('prefix',SlugHelper::getPrefix(Project::class))->orderBy('id','DESC')->first();
+        // $slug = $slugRepository->getFirstBy(['slugs.key' => $project_slug, 'prefix' => SlugHelper::getPrefix(Project::class)]);
         if (!$slug) {
             return $response
             ->setError()
@@ -8352,7 +8527,8 @@ class HomeController extends Controller
         // $property = $propertyRepository->getProperty($property_id);
         $slugRepository = app(SlugInterface::class);
      
-        $slug = $slugRepository->getFirstBy(['slugs.key' => $developer_slug, 'prefix' => 'investors']);
+        $slug = Slug::where('key',$developer_slug)->where('prefix','investors')->orderBy('id','DESC')->first();
+        // $slug = $slugRepository->getFirstBy(['slugs.key' => $developer_slug, 'prefix' => 'investors']);
         if (!$slug) {
             abort(404);
         }
@@ -8520,14 +8696,22 @@ class HomeController extends Controller
                     }
                     else
                     {
-                        $newSlug = new Slug;
-                        $newSlug->key = Str::slug($top->name);
-                        $newSlug->reference_id = $top->id;
-                        $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
-                        $newSlug->prefix = 'projects';
-                        $newSlug->created_at = Carbon::now();
-                        $newSlug->save();
-                        $slugDat = $newSlug->key;
+                        $CHECK = Slug::where('key',Str::slug($top->name))->first();
+                        if($CHECK){
+                             $slugDat = $CHECK->key;
+                        }
+                        else{
+                            $newSlug = new Slug;
+                            $newSlug->key = Str::slug($top->name);
+                            $newSlug->reference_id = $top->id;
+                            $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
+                            $newSlug->prefix = 'projects';
+                            $newSlug->created_at = Carbon::now();
+                            $newSlug->save();
+                            $slugDat = $newSlug->key;
+                        }
+
+                        
                     }
 
                     $dubaiLocationLat = null;
@@ -9935,14 +10119,22 @@ public function getCommunityDetail(Request $request, BaseHttpResponse $response)
     ->where('prefix','communities')->first();
     if (!$checkSlug) {
         // abort(404);
-        $newSlug = new Slug;
-        $newSlug->key = Str::slug($community->community);
-        $newSlug->reference_id = $community->id;
-        $newSlug->reference_type = 'Botble\RealEstate\Models\DubaiLocations';
-        $newSlug->prefix = 'communities';
-        $newSlug->created_at = Carbon::now();
-        $newSlug->save();
-        $slugDat = $newSlug->key;
+        $CHECK = Slug::where('key',Str::slug($community->community))->first();
+        if($CHECK){
+             $slugDat = $CHECK->key;
+        }
+        else{
+            $newSlug = new Slug;
+            $newSlug->key = Str::slug($community->community);
+            $newSlug->reference_id = $community->id;
+            $newSlug->reference_type = 'Botble\RealEstate\Models\DubaiLocations';
+            $newSlug->prefix = 'communities';
+            $newSlug->created_at = Carbon::now();
+            $newSlug->save();
+            $slugDat = $newSlug->key;
+        }
+
+       
     }
 
   
@@ -10267,14 +10459,22 @@ public function getCommunityDetail(Request $request, BaseHttpResponse $response)
                 }
                 else
                 {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($top->name);
-                    $newSlug->reference_id = $top->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
-                    $newSlug->prefix = 'projects';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
+                    $CHECK = Slug::where('key',Str::slug($top->name))->first();
+                    if($CHECK){
+                         $slugDat = $CHECK->key;
+                    }
+                    else{
+                         $newSlug = new Slug;
+                        $newSlug->key = Str::slug($top->name);
+                        $newSlug->reference_id = $top->id;
+                        $newSlug->reference_type = 'Botble\RealEstate\Models\Project';
+                        $newSlug->prefix = 'projects';
+                        $newSlug->created_at = Carbon::now();
+                        $newSlug->save();
+                        $slugDat = $newSlug->key;
+                    }
+
+                   
                 }
 
                 $dubaiLocationLat = null;
